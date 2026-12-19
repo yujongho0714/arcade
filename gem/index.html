@@ -185,8 +185,8 @@ function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.to
 const others = t => { const i = TY.indexOf(t); return [1, 2, 3, 4].map(k => TY[(i + k) % 5]); };
 const PAT = {
   1: [[0, { o1: 1, o2: 1, o3: 1, o4: 1 }], [0, { o1: 1, o2: 2, o3: 1, o4: 1 }], [0, { o1: 2, o2: 2, o4: 1 }], [0, { s: 1, o1: 3, o3: 1 }], [0, { o2: 2, o3: 1 }], [0, { o1: 2, o4: 2 }], [0, { o3: 3 }], [1, { o2: 4 }]],
-  2: [[1, { o1: 3, o2: 2, o3: 2 }], [1, { s: 2, o1: 3, o3: 3 }], [2, { o2: 4, o3: 2, o4: 1 }], [2, { o1: 5, o2: 3 }], [2, { o3: 5 }], [3, { s: 6 }]],
-  3: [[3, { o1: 3, o2: 3, o3: 5, o4: 3 }], [4, { o1: 7 }], [4, { s: 3, o1: 6, o2: 3 }], [5, { s: 3, o1: 7 }]]
+  2: [[1, { o1: 3, o2: 2, o3: 1 }], [2, { s: 2, o1: 3, o3: 2 }], [2, { o2: 4, o3: 2, o4: 1 }], [2, { o1: 5, o2: 2 }], [2, { o3: 5 }], [3, { s: 6 }]],
+  3: [[4, { o1: 3, o2: 3, o3: 4, o4: 3 }], [4, { o1: 7 }], [4, { s: 3, o1: 5, o2: 3 }], [5, { s: 3, o1: 7 }]]
 };
 function makeCards(){
   const out = { 1: [], 2: [], 3: [] }; let id = 0;
@@ -213,7 +213,8 @@ function start(){
   G = { n, bank, decks: { 1: K.shuffle(cards[1]), 2: K.shuffle(cards[2]), 3: K.shuffle(cards[3]) }, board: { 1: [], 2: [], 3: [] }, nobles: makeNobles(n + 1), turn: 0, last: false, over: false, round: 1,
     seats: NAMES.slice(0, n).map((a, i) => ({ nm: a[0], k: a[1], ai: i > 0, tok: { f: 0, w: 0, g: 0, e: 0, p: 0, m: 0 }, cards: [], res: [], nob: [], pts: 0 })) };
   for(const t of [1, 2, 3]) for(let i = 0; i < 4; i++) G.board[t].push(G.decks[t].pop() || null);
-  SEL = []; BUSY = false; show('s-game'); render(); K.snd('turn');
+  G.first = G.turn = Math.floor(Math.random() * n);   // 먼저 하는 사람은 무작위
+  SEL = []; BUSY = false; show('s-game'); render(); toast(G.first ? G.seats[G.first].nm + '부터 시작해요' : '내가 먼저 해요'); if(G.seats[G.turn].ai) setTimeout(() => aiTurn(G.turn), 1400); else K.snd('turn');
 }
 const bonus = s => { const b = {}; TY.forEach(t => b[t] = 0); s.cards.forEach(c => b[c.t]++); return b; };
 const tokN = s => ALL.reduce((a, t) => a + s.tok[t], 0);
@@ -406,8 +407,8 @@ function openDiscard(){
 function next(si){
   if(G.seats[si].pts >= 15) G.last = true;
   let nt = (si + 1) % G.n;
-  if(G.last && nt === 0){ return end(); }
-  if(nt === 0) G.round++;
+  if(G.last && nt === G.first){ return end(); }
+  if(nt === G.first) G.round++;
   G.turn = nt; BUSY = false; render();
   if(G.seats[nt].ai) setTimeout(() => aiTurn(nt), 900 + Math.random() * 400); else K.snd('turn');
 }
@@ -426,7 +427,7 @@ function aiTurn(si){
   const can = all.filter(c => canBuy(s, c)).map(c => ({ c, v: cardValue(s, c) + (lv === 0 ? Math.random() * 4 : 0) })).sort((a, b) => b.v - a.v);
   // 쉬움은 가끔 안 사고 주얼만 가져와요
   if(can.length && !(lv === 0 && Math.random() < .35)){
-    const best = can[0]; if(best.c.pt > 0 || can.length && (lv < 2 || best.v > 1.5 || tokN(s) >= 8)) return doBuy(si, best.c.id);
+    const best = can[0]; const useful = best.c.pt > 0 || s.cards.length < 6 + G.n || cardValue(s, best.c) > 2.2 || tokN(s) >= 8; if(useful || lv === 0) return doBuy(si, best.c.id);
   }
   const want = aiWant(s); if(lv === 0) TY.forEach(t => want[t] += Math.random() * 3);
   const avail = TY.filter(t => G.bank[t] > 0).sort((a, b) => want[b] - want[a]);

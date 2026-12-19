@@ -142,11 +142,11 @@ $('hw').innerHTML = TY.map(t => `<img src="${T[t].gem}">`).join('');
 ['CHARMANDER', 'SQUIRTLE', 'PIKACHU', 'BULBASAUR', 'GENGAR'].forEach(k => { const w = document.createElement('div'); $('mmons').appendChild(w); const d = document.createElement('div'); w.appendChild(d); K.sprite(d, k, { sc: 2 }); });
 /* ---------- 타입 효과 ---------- */
 const TRAIT = {
-  f: { th: [2, 4, 6], v: [.2, .45, .8], txt: v => `공격 +${Math.round(v * 100)}%` },
-  w: { th: [2, 4, 6], v: [.2, .45, .8], txt: v => `체력 +${Math.round(v * 100)}%` },
-  g: { th: [2, 4, 6], v: [.02, .04, .07], txt: v => `매초 ${Math.round(v * 100)}% 회복` },
-  e: { th: [2, 4, 6], v: [.2, .45, .8], txt: v => `공격 속도 +${Math.round(v * 100)}%` },
-  p: { th: [2, 4, 6], v: [.3, .7, 1.2], txt: v => `기술 +${Math.round(v * 100)}%` }
+  f: { th: [2, 4, 6], v: [.15, .32, .55], txt: v => `공격 +${Math.round(v * 100)}%` },
+  w: { th: [2, 4, 6], v: [.25, .55, .9], txt: v => `체력 +${Math.round(v * 100)}%` },
+  g: { th: [2, 4, 6], v: [.04, .07, .11], txt: v => `매초 ${Math.round(v * 100)}% 회복` },
+  e: { th: [2, 4, 6], v: [.15, .35, .6], txt: v => `공격 속도 +${Math.round(v * 100)}%` },
+  p: { th: [2, 4, 6], v: [.6, 1.2, 2], txt: v => `기술 +${Math.round(v * 100)}%` }
 };
 /* ---------- 포켓몬 ---------- */
 const UNITS = K.POOL.map((p, i) => ({ ...p, i, cost: p.t === 'L' ? 5 : p.tier }));
@@ -371,7 +371,7 @@ function result(F){ const a = F.units.filter(u => u.side === 0 && u.hp > 0), b =
 function makeFight(pa, pb){ const F = { units: fighters(pa, false).concat(fighters(pb, true)), t: 0, claim: {} }; F.units.forEach(u => F.claim[u.c + ',' + u.r] = u); return F; }
 function settle(pa, pb, res){
   const loser = res.win === 0 ? pb : pa, winner = res.win === 0 ? pa : pb;
-  const dmg = 2 + Math.floor(G.round / 4) + res.left.reduce((s, u) => s + u.star, 0);
+  const dmg = 3 + Math.floor(G.round / 2.5) + res.left.reduce((s, u) => s + u.star, 0) * 2;
   if(!loser.ghost) loser.hp -= dmg; if(!winner.ghost) winner.streak = Math.max(1, winner.streak + 1); if(!loser.ghost) loser.streak = 0;
   return dmg;
 }

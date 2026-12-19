@@ -91,7 +91,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
   <div class="scr on" id="s-menu">
     <div class="logo"><div class="t">포켓몬 듀엘</div><div class="s">카드로 포켓몬을 불러 상대 대장을 쓰러뜨려요</div></div>
     <div class="vs"><div class="a" id="vsa"></div><div class="x">VS</div><div class="b" id="vsb"></div></div>
-    <div class="how"><b>내 차례에</b><br>· 카드를 눌러 <b>반짝이는 칸</b>에 포켓몬을 불러요 (마나만큼)<br>· 내 포켓몬을 누르고 파란 칸으로 이동, 빨간 표시를 눌러 공격<br>· 불꽃: 바로 공격 · 물: 대장 회복 · 풀: 매 턴 회복<br>· 전기: 나오자마자 번개 · 에스퍼: 멀리서도 공격<br>· 상대 <b>대장</b>의 체력을 0으로 만들면 이겨요</div>
+    <div class="how"><b>내 차례에</b><br>· 카드를 눌러 <b>반짝이는 칸</b>에 포켓몬을 불러요 (마나만큼)<br>· 내 포켓몬을 누르고 파란 칸으로 이동, 빨간 표시를 눌러 공격<br>· 불꽃: 바로 공격 · 물: 대장 회복 · 풀: 매 턴 회복<br>· 전기: 나오자마자 번개 · 에스퍼: 3칸 밖에서도 공격<br>· 상대 <b>대장</b>의 체력을 0으로 만들면 이겨요</div>
     <div class="big" id="go">대결 시작</div>
     <div class="big" id="back">오락실로</div>
   </div>
@@ -150,7 +150,7 @@ function cardOf(p){
   return { id: UID++, nm: p.nm, k: p.k, t: p.t, tier: p.tier, ai: p.ai, cost, atk, hp };
 }
 const AB = { f: '돌진', w: '대장 회복', g: '매 턴 회복', e: '번개', p: '원거리', L: '전설' };
-const ABD = { f: '불꽃 · 나오자마자 공격할 수 있어요', w: '물 · 나올 때 내 대장 체력 +3', g: '풀 · 내 차례가 끝나면 체력 1 회복', e: '전기 · 나올 때 상대 하나에 번개 2', p: '에스퍼 · 판 어디든 공격해요', L: '전설 · 나올 때 상대 포켓몬 모두 2 피해, 바로 공격' };
+const ABD = { f: '불꽃 · 나오자마자 공격할 수 있어요', w: '물 · 나올 때 내 대장 체력 +4', g: '풀 · 내 차례가 끝나면 체력 2 회복', e: '전기 · 나올 때 상대 하나에 번개 2', p: '에스퍼 · 3칸 떨어져도 공격해요', L: '전설 · 나올 때 상대 포켓몬 모두 2 피해, 바로 공격' };
 function makeDeck(){ const pool = K.POOL; const pickT = (tier, n) => K.shuffle(pool.filter(p => p.tier === tier)).slice(0, n);
   return K.shuffle(pickT(1, 11).concat(pickT(2, 8), pickT(3, 5), pickT(4, 1)).map(cardOf)); }
 /* ---------- 상태 ---------- */
@@ -160,13 +160,14 @@ async function start(){
   await K.loadDex(); show('s-play');
   const ek = K.pick(GENS), ee = K.entry(ek);
   G = { turn: 0, no: 0, over: false, units: [], pl: [0, 1].map(i => ({ deck: makeDeck(), hand: [], mana: 0, max: 1, rep: false })) };
-  G.units.push(mkUnit({ nm: '피카츄', k: 'PIKACHU', t: 'e', atk: 2, hp: 25 }, 0, 2, 8, true));
-  G.units.push(mkUnit({ nm: (ee && ee.nm) || '대장', k: ek, t: 'p', atk: 2, hp: 25 }, 1, 2, 0, true));
+  G.units.push(mkUnit({ nm: '피카츄', k: 'PIKACHU', t: 'e', atk: 2, hp: window.GEN_HP || 36 }, 0, 2, 8, true));
+  G.units.push(mkUnit({ nm: (ee && ee.nm) || '대장', k: ek, t: 'p', atk: 2, hp: window.GEN_HP || 36 }, 1, 2, 0, true));
   for(const p of G.pl) for(let i = 0; i < 4; i++) p.hand.push(p.deck.pop());
-  G.pl[1].hand.push(G.pl[1].deck.pop());
   $('units').innerHTML = ''; G.units.forEach(mount);
   SELU = null; SELC = -1; HL = {}; draw();
-  beginTurn(0);
+  G.first = window.FIRST != null ? window.FIRST : (Math.random() < .5 ? 0 : 1);   // 먼저 하는 쪽은 무작위, 나중 쪽은 첫 차례에 마나 +2
+  G.pl[1 - G.first].hand.push(G.pl[1 - G.first].deck.pop());
+  beginTurn(G.first);
 }
 function mkUnit(c, side, col, row, gen){ return { id: UID++, nm: c.nm, k: c.k, t: c.t, atk: c.atk, hp: c.hp, max: c.hp, side, c: col, r: row, gen: !!gen, moved: false, acted: false, born: -1, ai: c.ai }; }
 const unitAt = (c, r) => G.units.find(u => u.c === c && u.r === r && u.hp > 0);
@@ -192,9 +193,10 @@ function moveTiles(u){
   return out;
 }
 const ranged = u => u.t === 'p' && !u.gen;
+const RR = () => window.RANGE || 3;
 const near = (a, b) => Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)) === 1;
 function canAttackNow(u){ return !u.acted && (u.born !== G.no || u.rush); }
-function targets(u){ if(!canAttackNow(u)) return []; return G.units.filter(o => o.hp > 0 && o.side !== u.side && (ranged(u) || near(u, o))); }
+function targets(u){ if(!canAttackNow(u)) return []; return G.units.filter(o => o.hp > 0 && o.side !== u.side && (ranged(u) ? dist(u, o) <= RR() : near(u, o))); }
 function sumTiles(side){ const out = []; const mine = G.units.filter(u => u.side === side && u.hp > 0); for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){ if(unitAt(c, r)) continue; if(mine.some(u => Math.max(Math.abs(u.c - c), Math.abs(u.r - r)) === 1)) out.push([c, r]); } return out; }
 /* ---------- 그리기 (패·정보) ---------- */
 function paintHUD(){
@@ -267,7 +269,7 @@ async function summon(side, i, c, r){
   const u = mkUnit(card, side, c, r); u.born = G.no; u.rush = card.t === 'f' || card.t === 'L'; G.units.push(u); mount(u);
   const m = P2(c, r, .5, .62); K.fx($('stage'), card.t === 'L' ? 'p_holy_pillar' : 'p_mana_burst', m.x, m.y - 10, (card.t === 'L' ? 170 : 110) * m.k);
   sfx(card.t === 'L' ? 'legend' : 'summon'); paintHUD(); await sleep(420);
-  if(card.t === 'w'){ const g = gen(side); heal(g, 3); fxAt(g, 'p_frost_nova', 100); }
+  if(card.t === 'w'){ const g = gen(side); heal(g, 4); fxAt(g, 'p_frost_nova', 100); }
   if(card.t === 'e'){ const foes = G.units.filter(o => o.side !== side && o.hp > 0); const tgt = foes.filter(o => !o.gen && o.hp <= 2)[0] || K.pick(foes); if(tgt){ fxAt(tgt, 'p_lightning_strike', 120); sfx('hit2'); hurt(tgt, 2); await sleep(380); } }
   if(card.t === 'L'){ for(const o of G.units.filter(o => o.side !== side && !o.gen && o.hp > 0)){ fxAt(o, 'p_big_explosion', 110); hurt(o, 2); } sfx('hit1'); await sleep(420); }
   if(await cleanup()) return; BUSY = false; paintHUD();
@@ -279,45 +281,45 @@ async function attack(a, d){
   const fxn = ranged(a) ? 'p_dark_explosion' : (K.TYPE_FX[a.t] && a.t !== 'p' ? { f: 'p_big_explosion', w: 'p_frost_nova', g: 'p_crit_hit', e: 'p_thunderclap' }[a.t] || 'p_crit_hit' : 'p_crit_hit');
   fxAt(d, fxn, 110); sfx(Math.random() < .5 ? 'hit1' : 'hit2'); hurt(d, a.atk); await sleep(320);
   // 반격
-  if(d.hp > 0 && (near(a, d) || ranged(d))){ face(d, a.c, a.r); K.play(d.sp, 'attack'); await sleep(260); fxAt(a, 'p_crit_hit', 90); sfx('hit1', 1.15); hurt(a, d.atk); await sleep(300); rest(d); }
+  if(d.hp > 0 && (near(a, d) || (ranged(d) && dist(a, d) <= RR()))){ face(d, a.c, a.r); K.play(d.sp, 'attack'); await sleep(260); fxAt(a, 'p_crit_hit', 90); sfx('hit1', 1.15); hurt(a, d.atk); await sleep(300); rest(d); }
   rest(a); if(await cleanup()) return; BUSY = false; paintHUD();
 }
 function beginTurn(side){
   if(!G || G.over) return; G.turn = side; G.no++;
-  const p = G.pl[side]; p.max = Math.min(9, p.max + 1); p.mana = p.max; p.rep = false;
+  const p = G.pl[side]; p.max = Math.min(9, p.max + 1); p.mana = p.max + (side !== G.first && G.no === 2 ? (window.P2BONUS != null ? window.P2BONUS : 2) : 0); p.rep = false;
   if(p.deck.length && p.hand.length < 6) p.hand.push(p.deck.pop());
   G.units.forEach(u => { if(u.side === side){ u.moved = false; u.acted = false; } });
-  const b = $('banner'); b.textContent = side ? '상대 차례' : '내 차례'; b.style.color = side ? '#ffb3b3' : '#bff0ff'; b.style.display = 'flex'; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; setTimeout(() => b.style.display = 'none', 1100);
+  const b = $('banner'); b.textContent = (G.no === 1 ? (side ? '상대가 먼저! ' : '내가 먼저! ') : '') + (side ? '상대 차례' : '내 차례'); b.style.color = side ? '#ffb3b3' : '#bff0ff'; b.style.display = 'flex'; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; setTimeout(() => b.style.display = 'none', 1100);
   if(!side) sfx('turn'); paintHUD(); info(side ? '' : '카드를 내거나 포켓몬을 움직여요');
-  if(side) setTimeout(aiTurn, 1100);
+  if(side || window.DUEL_AUTO) setTimeout(() => aiTurn(side), window.DUEL_AUTO ? 0 : 1100);
 }
 async function endTurn(){
   const side = G.turn; BUSY = true;
-  for(const u of G.units.filter(u => u.side === side && u.t === 'g' && !u.gen && u.hp > 0 && u.hp < u.max)){ heal(u, 1); }
+  for(const u of G.units.filter(u => u.side === side && u.t === 'g' && !u.gen && u.hp > 0 && u.hp < u.max)){ heal(u, 2); }
   await sleep(250); BUSY = false; beginTurn(1 - side);
 }
 /* ---------- 컴퓨터 ---------- */
 function dist(a, b){ return Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)); }
-async function aiTurn(){
-  if(!G || G.over || G.turn !== 1) return; const p = G.pl[1], foeG = gen(0), myG = gen(1);
+async function aiTurn(S = 1){
+  if(!G || G.over || G.turn !== S) return; const p = G.pl[S], foeG = gen(1 - S), myG = gen(S);
   // 1) 카드 내기
   for(let guard = 0; guard < 6; guard++){
     const play = p.hand.map((c, i) => ({ c, i })).filter(x => x.c.cost <= p.mana).sort((a, b) => b.c.cost - a.c.cost)[0]; if(!play) break;
-    const tiles = sumTiles(1); if(!tiles.length) break;
+    const tiles = sumTiles(S); if(!tiles.length) break;
     // 원거리는 뒤에, 나머지는 상대 쪽으로
     tiles.sort((a, b) => { const da = Math.abs(a[0] - foeG.c) + Math.abs(a[1] - foeG.r), db = Math.abs(b[0] - foeG.c) + Math.abs(b[1] - foeG.r); return play.c.t === 'p' ? db - da : da - db; });
-    await summon(1, play.i, tiles[0][0], tiles[0][1]); if(G.over) return; await sleep(450);
+    await summon(S, play.i, tiles[0][0], tiles[0][1]); if(G.over) return; await sleep(450);
   }
   // 2) 포켓몬 움직이고 공격 (대장은 마지막)
-  const order = G.units.filter(u => u.side === 1 && u.hp > 0).sort((a, b) => (a.gen ? 1 : 0) - (b.gen ? 1 : 0));
+  const order = G.units.filter(u => u.side === S && u.hp > 0).sort((a, b) => (a.gen ? 1 : 0) - (b.gen ? 1 : 0));
   for(const u of order){
     if(G.over || u.hp <= 0) continue;
     let tg = bestTarget(u);
     if(!tg && !u.moved && u.born !== G.no){
       const mv = moveTiles(u); if(mv.length){
         let goal = u.gen ? null : foeG;
-        if(u.gen){ const threats = G.units.filter(o => o.side === 0 && !o.gen && dist(o, u) <= 2); if(threats.length && u.hp > 8) goal = threats[0]; else if(u.hp > 14) goal = foeG; }
-        if(goal){ const score = ([c, r]) => { const fake = { c, r }; let s = Math.max(Math.abs(c - goal.c), Math.abs(r - goal.r)); if(G.units.some(o => o.side === 0 && o.hp > 0 && Math.max(Math.abs(o.c - c), Math.abs(o.r - r)) === 1)) s -= .5; return s; };
+        if(u.gen){ const threats = G.units.filter(o => o.side !== S && !o.gen && dist(o, u) <= 2); if(threats.length && u.hp > 8) goal = threats[0]; else if(u.hp > 14) goal = foeG; }
+        if(goal){ const score = ([c, r]) => { const fake = { c, r }; let s = Math.max(Math.abs(c - goal.c), Math.abs(r - goal.r)); if(G.units.some(o => o.side !== S && o.hp > 0 && Math.max(Math.abs(o.c - c), Math.abs(o.r - r)) === 1)) s -= .5; return s; };
           mv.sort((a, b) => score(a) - score(b)); const cur = Math.max(Math.abs(u.c - goal.c), Math.abs(u.r - goal.r));
           if(score(mv[0]) < cur){ await moveU(u, mv[0][0], mv[0][1]); await sleep(200); } }
       }
