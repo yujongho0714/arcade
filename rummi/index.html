@@ -14,11 +14,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hd{font-family:'Black Han Sans',sans-serif;font-weight:400}
 /* 패 */
 .tl{position:absolute;background:#fbf6e9;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 1px 0 #ece3cc,0 2px 0 #e3d8bd,0 3px 0 #d9cdae,0 4px 0 #cfc29f,0 5px 0 #b9ab86,0 7px 5px rgba(0,0,0,.45);transition:left .18s,top .18s,transform .12s}
-.tl b{font-family:'Roboto Slab','Black Han Sans',serif;font-weight:800;line-height:1}
-.tl i{border-radius:50%;border:2px solid currentColor;display:block}
-.tl.c0{color:#c62f2a}.tl.c1{color:#1f5fae}.tl.c2{color:#c46a00}.tl.c3{color:#1d1d1d}
+.tl b{font-family:'Black Han Sans','Roboto Slab',sans-serif;font-weight:400;line-height:1;-webkit-text-stroke:.6px currentColor;letter-spacing:-1px}
+.tl i{border-radius:50%;background:currentColor;display:block;opacity:.9}
+.tl::after{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:3px;border-radius:2px;background:currentColor;opacity:.85}
+.tl.jk::after{background:linear-gradient(90deg,#d42a20,#1660c8,#e8a100,#111)}
+.tl.c0{color:#d4231a}.tl.c1{color:#1460d0}.tl.c2{color:#e89a00}.tl.c3{color:#151515}
+.tl.c2 b{text-shadow:0 1px 0 rgba(120,60,0,.35)}
 .tl.jk b{font-family:'Black Han Sans';color:#c62f2a}
-.tl.jk i{border:0;width:auto!important;height:auto!important;font-style:normal;font-size:9px;color:#1d1d1d;font-family:'Do Hyeon'}
+.tl.jk i{background:none!important;opacity:1;border:0;width:auto!important;height:auto!important;font-style:normal;font-size:9px;color:#1d1d1d;font-family:'Do Hyeon'}
 .tl.sel{box-shadow:0 0 0 3px #f5c542,0 5px 0 #b9ab86,0 9px 8px rgba(0,0,0,.5);transform:translateY(-5px)}
 .tl.new{box-shadow:0 0 0 3px #67e0a3,0 5px 0 #b9ab86,0 7px 5px rgba(0,0,0,.45)}
 .tl.bad{box-shadow:0 0 0 3px #ff5a5a,0 5px 0 #b9ab86,0 7px 5px rgba(0,0,0,.45);animation:shk .35s}
@@ -108,7 +111,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rack .tl.can{transform:translateY(-8px);box-shadow:0 0 0 2px #f5c542,inset 0 -6px 0 #e5dbc2,0 4px 0 #b9ab86,0 10px 10px rgba(0,0,0,.45)}
 .rack .tl.can::before{content:"";position:absolute;inset:-7px;border-radius:10px;padding:3px;background:conic-gradient(from var(--fa),#fff6c8 0deg,#f5c542 40deg,rgba(245,197,66,0) 110deg,rgba(245,197,66,0) 180deg,#fff6c8 200deg,#f5c542 240deg,rgba(245,197,66,0) 310deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:flow 4.5s linear infinite;pointer-events:none}
 @keyframes flow{to{--fa:360deg}}
-.rack .tl.cant{filter:brightness(.5) saturate(.55)}
+.rack .tl.cant{opacity:.42}
 .rack .tl.mate{box-shadow:0 0 0 3px #67e0a3,inset 0 -6px 0 #e5dbc2,0 4px 0 #b9ab86;transform:translateY(-8px)}
 .rack .tl.can.sel{transform:translateY(-14px)}
 .cell.tgt{background:rgba(245,197,66,.22);outline:2px dashed #f5c542;outline-offset:-2px;animation:tgt 1.2s ease-in-out infinite}
@@ -117,6 +120,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hintmsg{position:absolute;left:50%;top:540px;transform:translateX(-50%);background:rgba(245,197,66,.92);color:#3a2a00;font-size:14px;padding:4px 12px;border-radius:10px;white-space:nowrap;z-index:4;display:none}
 .hintmsg.on{display:block}
 @media (prefers-reduced-motion:reduce){.rack .tl.can::before,.cell.tgt{animation:none}}
+
+.tl.their{box-shadow:0 0 0 3px #4fc3ff,0 5px 0 #b9ab86,0 7px 5px rgba(0,0,0,.45);animation:their 1.4s ease-in-out infinite}
+@keyframes their{50%{box-shadow:0 0 0 3px rgba(79,195,255,.35),0 5px 0 #b9ab86,0 7px 5px rgba(0,0,0,.45)}}
+.say{position:absolute;transform:translateX(-50%);background:#fffaf0;color:#3a2716;font-size:13px;padding:3px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:6;animation:say 2.8s ease-out forwards}
+.say:before{content:"";position:absolute;top:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#fffaf0}
+.say b{font-family:'Black Han Sans';font-weight:400;color:#1460d0}
+@keyframes say{0%{opacity:0;transform:translate(-50%,6px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -191,7 +201,7 @@ const COLN = ['빨강', '파랑', '주황', '검정'];
 function tileEl(id, w, h, cls = ''){
   const t = T(id), d = document.createElement('div');
   d.className = `tl ${t.j ? 'jk' : 'c' + t.c} ${cls}`; d.dataset.id = id; d.style.width = w + 'px'; d.style.height = h + 'px';
-  const fs = Math.round(h * (t.n >= 10 ? .38 : .44)), ring = Math.max(7, Math.round(h * .19));
+  const fs = Math.round(h * (t.n >= 10 ? .44 : .52)), ring = Math.max(5, Math.round(h * .13));
   d.innerHTML = t.j ? `<b style="font-size:${Math.round(h * .42)}px">J</b><i>조커</i>` : `<b style="font-size:${fs}px">${t.n}</b><i style="width:${ring}px;height:${ring}px"></i>`;
   return d;
 }
@@ -256,7 +266,8 @@ function paintTable(){
   for(const k in grid){ const id = grid[k]; if(id === null || id === undefined) continue; const [r, c] = k.split('_').map(Number);
     const el = tileEl(id, TW, TH); el.style.left = (c * CW) + 'px'; el.style.top = (r * CH) + 'px';
     if(W && W.sel.has(id)) el.classList.add('sel');
-    if(!W && lastNew.has(id)) el.classList.add('new');
+    if(lastNew.has(id) && G.last.seat !== ME && !(W && W.fromRack.has(id))) el.classList.add('their');
+    else if(!W && lastNew.has(id)) el.classList.add('new');
     if(W && W.fromRack.has(id)) el.classList.add('new');
     if(freshIds.has(id)) el.classList.add('fresh');
     g.appendChild(el); }
@@ -375,6 +386,9 @@ function computeHint(){
   if(!G.opened[ME]){
     const best = bestCombo(W.rack, true), already = openVal();
     if(best.pts + already >= 30){ best.sets.forEach(ids => ids.forEach(id => { can.add(id); mates.set(id, new Set(ids)); })); }
+    /* 이번 차례에 내가 낸 묶음에는 붙일 수 있음 (첫 등록 전이어도) */
+    const mine = sets.filter(s => s.ids.every(id => W.fromRack.has(id)));
+    for(const id of W.rack) for(const s of mine) if(canJoin(s.ids, id)) can.add(id);
   } else {
     candidates(W.rack).forEach(ids => ids.forEach(id => { can.add(id); const m = mates.get(id) || new Set(); ids.forEach(x => m.add(x)); mates.set(id, m); }));
     for(const id of W.rack) for(const s of sets) if(canJoin(s.ids, id)) can.add(id);
@@ -385,11 +399,11 @@ const emptyAt = (r, c) => c < 0 || c >= COLS || W.grid[key(r, c)] === undefined 
 /* 고른 패를 놓을 자리 */
 function targetsFor(sel){
   const out = []; if(!W || !sel.length) return out;
-  if(sel.length === 1 && G.opened[ME]){
+  if(sel.length === 1){
     const id = sel[0];
-    for(const s of setsOf(W.grid)){ if(!check(s.ids).ok || s.ids.includes(id)) continue; const L = s.ids.length;
+    for(const s of setsOf(W.grid)){ if(!check(s.ids).ok || s.ids.includes(id)) continue; if(!G.opened[ME] && !s.ids.every(x => W.fromRack.has(x))) continue; const L = s.ids.length;
       if(check(s.ids.concat(id)).ok && s.c + L < COLS && emptyAt(s.r, s.c + L) && emptyAt(s.r, s.c + L + 1)) out.push([s.r, s.c + L]);
-      if(check([id].concat(s.ids)).ok && s.c - 1 >= 0 && emptyAt(s.r, s.c - 1) && emptyAt(s.r, s.c - 2)) out.push([s.r, s.c - 1]); }
+      if(check([id].concat(s.ids)).ok){ if(s.c - 1 >= 0 && emptyAt(s.r, s.c - 1) && emptyAt(s.r, s.c - 2)) out.push([s.r, s.c - 1]); else if(s.c + L < COLS && emptyAt(s.r, s.c + L) && emptyAt(s.r, s.c + L + 1)) out.push([s.r, s.c, 'pre']); } }
   }
   const ar = arrange(sel);
   if(ar){ const sp = freeSpot(W.grid, ar.length); if(sp) for(let k = 0; k < ar.length; k++) out.push([sp[0], sp[1] + k]); }
@@ -495,6 +509,9 @@ function onUp(e){
   if(d.id !== null){ if(W.sel.has(d.id)) W.sel.delete(d.id); else W.sel.add(d.id); snd('x_tap', 1.2, .4); paintTable(); paintRack(); paintHint(); return; }
   if(W.sel.size){ const at = locate(e.clientX, e.clientY);
     const ids = [...W.sel];
+    if(ids.length === 1 && at && at.kind === 'cell'){ const pre = targetsFor(ids).find(t => t[2] === 'pre' && t[0] === at.r && t[1] === at.c);
+      if(pre){ const s0 = setsOf(W.grid).find(s => s.r === at.r && s.c === at.c); if(s0){ const id = ids[0]; const k0 = posOf(id); if(k0) delete W.grid[k0]; const ri = W.rack.indexOf(id); if(ri >= 0){ W.rack.splice(ri, 1); W.fromRack.add(id); }
+        const all = [id].concat(s0.ids); s0.ids.forEach((_, k) => delete W.grid[key(s0.r, s0.c + k)]); all.forEach((x, k) => W.grid[key(s0.r, s0.c + k)] = x); freshIds.add(id); place(); W.sel.clear(); paintAll(); return; } } }
     if(at && at.kind === 'cell'){ if(moveTo(ids, at.r, at.c)) place(); W.sel.clear(); paintAll(); }
     else if(at && at.kind === 'rack'){ if(toRack(ids, rackIndexAt(e.clientX, e.clientY))) place(); W.sel.clear(); paintAll(); } }
 }
@@ -564,6 +581,7 @@ function freeSpot(grid, n, pref){
   const free = (r, c) => c >= 0 && c < COLS && (grid[key(r, c)] === undefined || grid[key(r, c)] === null);
   const tryAt = (r, c) => { if(c < 0 || c + n > COLS) return false; if(c > 0 && !free(r, c - 1)) return false; if(c + n < COLS && !free(r, c + n)) return false; for(let k = 0; k < n; k++) if(!free(r, c + k)) return false; return true; };
   if(pref && tryAt(pref[0], pref[1])) return pref;
+  for(let r = 0; r < ROWS; r++) for(let c = 1; c + n <= COLS - 1; c++) if(tryAt(r, c)) return [r, c];
   for(let r = 0; r < ROWS; r++) for(let c = 0; c + n <= COLS; c++) if(tryAt(r, c)) return [r, c];
   return null;
 }
@@ -613,7 +631,7 @@ async function aiTurn(si){
     if(!G || G.turn !== si || G.over) return;
     if(!placed.length){ await drawTurnAI(si); return; }
     /* 한 묶음씩 보여 주기 */
-    for(const st of steps){ LIVE = st; const prev = new Set(Object.values(G.grid)); Object.values(st).forEach(id => { if(!prev.has(id)) freshIds.add(id); }); paintTable(); place(); await sleep(420); }
+    for(const st of steps){ LIVE = st; const prev = new Set(Object.values(G.grid)); Object.values(st).forEach(id => { if(!prev.has(id)) freshIds.add(id); }); paintTable(); place(); await sleep(750); }
     LIVE = null;
     g.racks[si] = rack; g.opened[si] = true; g.last = { seat: si, ids: placed, drew: false }; g.passes = 0;
     await commit(advance(g));
@@ -638,12 +656,12 @@ function onState(local){
   LIVE = LIVE && !myTurn() ? LIVE : null;
   const tk = G.n + ':' + G.turn + ':' + G.v;
   if(myTurn()){ if(!W || lastTurnKey !== tk) beginMyTurn(); } else W = null;
-  if(lastTurnKey !== tk){ lastTurnKey = tk;
+  if(lastTurnKey !== tk){ lastTurnKey = tk; sayLast();
     if(G.last && G.last.seat !== ME && G.last.ids && G.last.ids.length && !local) { G.last.ids.forEach(id => freshIds.add(id)); place(); }
   }
   paintAll();
   if(G.over){ showEnd(); return; }
-  if(G.seats[G.turn].ai && IS_HOST){ const si = G.turn, n = G.n; setTimeout(() => { if(G && G.turn === si && G.n === n && !G.over) aiTurn(si); }, 50); }
+  if(G.seats[G.turn].ai && IS_HOST){ const si = G.turn, n = G.n; setTimeout(() => { if(G && G.turn === si && G.n === n && !G.over) aiTurn(si); }, 900); }
 }
 function showEnd(){
   if(showEnd.done === G.v) return; showEnd.done = G.v;
@@ -656,6 +674,20 @@ function showEnd(){
   $('e-menu').onclick = () => { $('mod').classList.remove('on'); if(!ONLINE){ $('s-game').classList.remove('on'); $('s-menu').classList.add('on'); } };
   $('e-again').onclick = () => { $('mod').classList.remove('on'); if(!ONLINE) startLocal(); };
   try{ if(P) P.postMessage({ wgRummi: 'end', win, score: o.sc[ME], place: order.indexOf(ME) + 1, n: G.seats.length }, '*'); }catch(e){}
+}
+
+/* 상대가 한 일 말풍선 */
+function sayLast(){
+  const L = G && G.last; if(!L || L.seat === ME || L.seat == null) return;
+  setTimeout(() => {
+    const order = []; for(let k = 1; k < G.seats.length; k++) order.push((ME + k) % G.seats.length);
+    const el = $('opps').children[order.indexOf(L.seat)]; if(!el) return;
+    const b = document.createElement('div'); b.className = 'say';
+    b.innerHTML = L.ids && L.ids.length ? `<b>${L.ids.length}장</b> 냈어요` : L.drew ? '한 장 뽑았어요' : '넘겼어요';
+    const st = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect();
+    b.style.left = ((r.left - st.left) / FIT + r.width / FIT / 2) + 'px'; b.style.top = ((r.bottom - st.top) / FIT + 4) + 'px';
+    $('s-game').appendChild(b); setTimeout(() => b.remove(), 2900);
+  }, 80);
 }
 
 /* ---------- 혼자 하기 ---------- */
