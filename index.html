@@ -21246,6 +21246,12 @@ html body #online-ov .wgsc-bd.thm .wgsc-t.hint::before{animation-iteration-count
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel{background:none;box-shadow:none;transform:translateY(-6px) scale(1.1)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel::before{animation:wgthW .5s linear infinite;filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 3px #fff)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
+
+/* [v397] 사천성: 누르는 느낌 빠르고 자연스럽게 */
+html body #online-ov .wgsc-t{contain:layout style;transition:transform .09s ease-out;will-change:transform}
+html body #online-ov .wgsc-t:active{transform:none}
+html body #online-ov .wgsc-t.down{transform:translateY(2px) scale(.96)}
+html body #online-ov .wgsc-bd{will-change:transform}
 #online-ov .wgx-av.wgx-full{width:100%;aspect-ratio:242/272;object-fit:contain}
 /* v381 상점·분장실 버튼 (v388 폰 화면에서 목록이 잘리지 않게 조정) */
 #wgav-shop .wgc .wgav-tabs button{height:44px!important;font-size:18px!important}
@@ -26279,7 +26285,7 @@ window.OX_Q = [
         seed: -1, G: null, sel: null, combo: 0, lastAt: 0, score: 0, clears: 0, shuf: 3, idle: 0, hint: null, timer: 0, left: 0,
         init(d){
             this.seed = -1; clearInterval(this.timer);
-            const bd = $('wgsc-bd'); bd.onpointerdown = e => { const b = e.target.closest('button[data-r]'); if(b){ e.preventDefault(); this.tap(+b.dataset.r, +b.dataset.c); } };
+            const bd = $('wgsc-bd'); bd.onpointerdown = e => { const b = e.target.closest('button[data-r]'); if(b){ e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); this.tap(+b.dataset.r, +b.dataset.c); } };
             $('wgsc-hint').onclick = () => this.showHint(true); $('wgsc-shuf').onclick = () => this.shuffle(true);
             this.timer = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'sc' || d2.status !== 'playing' || !$('wgsc-bd')){ clearInterval(this.timer); return; } this.sync(d2); }, 100);
             this.sync(d);
@@ -26295,14 +26301,16 @@ window.OX_Q = [
             if(full){ bd.querySelectorAll('button').forEach(b => b.remove());
                 let h = ''; for(let r = 1; r <= ROWS; r++) for(let c = 1; c <= COLS; c++){ h += `<button type="button" class="wgsc-t" data-r="${r}" data-c="${c}" aria-label="타일"><img alt="" draggable="false" src="${SA}${NAMES[this.G[r * PC + c]]}.png"></button>`; }
                 bd.insertAdjacentHTML('beforeend', h); bd.style.gridTemplateColumns = `repeat(${COLS},1fr)`; }
+            /* [v397] 바뀐 칸만 고침 (전에는 누를 때마다 모든 칸을 다시 칠해서 폰에서 늦게 눌렸음) */
             bd.querySelectorAll('button.wgsc-t').forEach(b => { const r = +b.dataset.r, c = +b.dataset.c, k = this.G[r * PC + c];
-                b.classList.toggle('gone', k < 0); b.classList.toggle('sel', !!this.sel && this.sel[0] === r && this.sel[1] === c);
-                b.classList.toggle('hint', !!this.hint && this.hint.some(p => p[0] === r && p[1] === c));
+                const sel = !!this.sel && this.sel[0] === r && this.sel[1] === c, hint = !!this.hint && this.hint.some(p => p[0] === r && p[1] === c);
+                const st = k + '|' + (sel ? 1 : 0) + '|' + (hint ? 1 : 0); if(b._st === st) return; b._st = st;
+                b.classList.toggle('gone', k < 0); b.classList.toggle('sel', sel); b.classList.toggle('hint', hint);
                 const im = b.firstChild; if(k >= 0){ b.style.setProperty('--h', (k * 37 + 12) % 360); const u = SA + NAMES[k] + '.png'; if(im.getAttribute('src') !== u) im.setAttribute('src', u); } });
             $('wgsc-sn').textContent = this.shuf;
             const th = WG.theme(); bd.classList.toggle('thm', th !== 'jelly'); bd.dataset.th = th;
             const tb = $('wgsc-th'); if(tb){ tb.textContent = '타일 · ' + WG.THEMES.find(x => x[0] === th)[1]; if(!tb._b){ tb._b = 1; tb.onclick = () => { WG.themeNext(); this.draw(false); }; } }
-            if(th !== 'jelly') bd.querySelectorAll('button.wgsc-t').forEach(b => { const k = this.G[+b.dataset.r * PC + +b.dataset.c]; if(k >= 0) b.style.setProperty('--ts', `url(assets/arcade/th/${th}_${k % 7 + 1}.png)`); });
+            if(th !== 'jelly') bd.querySelectorAll('button.wgsc-t').forEach(b => { const k = this.G[+b.dataset.r * PC + +b.dataset.c]; if(k >= 0){ const u = `url(assets/arcade/th/${th}_${k % 7 + 1}.png)`; if(b._ts !== u){ b._ts = u; b.style.setProperty('--ts', u); } } });
             if(!bd._wb){ bd._wb = setInterval(() => { if(!document.body.contains(bd)){ clearInterval(bd._wb); return; } if(!bd.classList.contains('thm')) return; const a = [...bd.querySelectorAll('button.wgsc-t:not(.gone)')]; for(let i = 0; i < 3 && a.length; i++){ const t = a[Math.floor(Math.random() * a.length)]; t.classList.add('wb'); setTimeout(() => t.classList.remove('wb'), 650); } }, 1500); }
         },
         remain(){ let n = 0; for(let r = 1; r <= ROWS; r++) for(let c = 1; c <= COLS; c++) if(this.G[r * PC + c] >= 0) n++; return n; },
@@ -27545,6 +27553,31 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
 #online-ov .wbm-x{align-self:center;padding:8px 18px;color:#b59ac0;font-size:15px}
 #online-ov .wbwd .wgmb-fr,#online-ov .wgwd .wgmb-fr,#online-ov .wgrk .wgmb-fr{background:#000}`;
     document.head.appendChild(st);
+})();
+
+/* ===== [v397] 상점·분장실: 내 캐릭터 크게 (책상에 가려지지 않게) · 누르면 크게 보기 ===== */
+(function(){
+    const st = document.createElement('style');
+    st.textContent = `#wgav-shop .wgc .wgav-stage .desk{display:none!important}
+#wgav-shop .wgc .wgav-stage .bust{left:-4%!important;width:108%!important;bottom:-2%!important}
+#wgav-shop .wgc .wgav-stage{cursor:zoom-in}
+#wgav-shop .wgc .wgav-stage::after{content:"크게";position:absolute;right:4px;bottom:4px;font-size:11px;padding:1px 6px;background:rgba(10,20,50,.75);color:#fff;border-radius:6px;pointer-events:none}
+#wgav-zoom{position:fixed;inset:0;z-index:100000;background:rgba(6,10,28,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#wgav-zoom .zbox{width:min(88vw,420px);aspect-ratio:242/278;background:#1b2b5a center top/100% auto no-repeat;border:4px solid #0b2f73;border-radius:14px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#wgav-zoom canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+#wgav-zoom button{font:18px 'Black Han Sans','Do Hyeon',sans-serif;color:#fff;background:#2f6fd6;border:0;border-radius:10px;padding:10px 28px;box-shadow:0 4px 0 #1d4a96}`;
+    document.head.appendChild(st);
+    document.addEventListener('click', e => {
+        const stg = e.target.closest && e.target.closest('#wgav-shop .wgav-stage'); if(!stg) return;
+        const cv = stg.querySelector('canvas.bust'); if(!cv) return;
+        const old = document.getElementById('wgav-zoom'); if(old) old.remove();
+        const z = document.createElement('div'); z.id = 'wgav-zoom';
+        const bg = getComputedStyle(stg).backgroundImage;
+        z.innerHTML = `<div class="zbox" style="background-image:${bg && bg !== 'none' ? bg.replace(/"/g, "'") : 'none'}"></div><button type="button">닫기</button>`;
+        const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; try{ c2.getContext('2d').drawImage(cv, 0, 0); }catch(_){}
+        z.querySelector('.zbox').appendChild(c2);
+        z.onclick = () => z.remove(); document.body.appendChild(z);
+    }, true);
 })();
 
 /* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
