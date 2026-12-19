@@ -21247,36 +21247,26 @@ html body #online-ov .wgsc-bd.thm .wgsc-t.sel{background:none;box-shadow:none;tr
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel::before{animation:wgthW .5s linear infinite;filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 3px #fff)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
 #online-ov .wgx-av.wgx-full{width:100%;aspect-ratio:242/272;object-fit:contain}
-/* v381 상점·분장실 버튼 키움 */
-#wgav-shop .wgc .wgav-tabs button{height:48px!important;font-size:19px!important}
-#wgav-shop .wgc-chips button{height:42px!important;padding:0 18px!important;font-size:17px!important;border-radius:21px!important}
-#wgav-shop .wgc-pager button{width:64px!important;height:48px!important;font-size:21px!important}
-#wgav-shop button:not(.wgav-x):not([class*="close"]){min-height:44px}
-#wgav-shop .wgav-bt,#wgav-shop .wgav-act button,#wgav-shop .wgc-act button{min-height:52px!important;font-size:18px!important}
-
-/* v382 장바구니 · 할인 */
-#wgav-shop .wgs-note{font-size:14px;color:#ffe37a;background:#0d2f6e;border-radius:8px;padding:5px 10px;margin-bottom:6px;text-align:center}
-#wgav-shop .wgc-card .tg.sale{left:auto;right:4px;background:#e8290b}
-#wgav-shop .wgc-card .tg.cart{left:4px;top:auto;bottom:34px;background:#2468d8}
-#wgav-shop .wgc-btn.c{background:linear-gradient(#8fd1a0,#2f9e48);flex:.7}
-#wgav-cart{position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.72);display:flex;align-items:center;justify-content:center;padding:12px}
-#wgav-cart .wgct-box{width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;background:#eaf2ff;border:3px solid #0a2a62;border-radius:14px;overflow:hidden;font-family:'Do Hyeon',Pretendard,sans-serif}
-#wgav-cart header{display:flex;align-items:center;background:#2468d8;color:#fff;padding:10px 14px}
-#wgav-cart header h2{flex:1;margin:0;font-size:22px;font-weight:400}
-#wgav-cart .wgct-x{width:44px;height:44px;border:0;border-radius:10px;background:#0a2a62;color:#fff;font-size:20px}
-#wgav-cart .wgct-list{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-#wgav-cart .wgct-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #9bbcf0;border-radius:10px;padding:6px 8px}
-#wgav-cart .wgct-row .ic{width:56px;height:56px;flex:none;background:#e6efff;border-radius:8px;display:grid;place-items:center}
-#wgav-cart .wgct-row .ic img{max-width:90%;max-height:90%}
-#wgav-cart .nm{flex:1;min-width:0}#wgav-cart .nm b{display:block;font-size:17px;font-weight:400;color:#16264a}#wgav-cart .nm small{color:#5a6f99;font-size:13px}
-#wgav-cart .pr{text-align:right;font-size:17px;color:#16264a}#wgav-cart .pr s{display:block;font-size:12px;color:#8a97b3}#wgav-cart .pr b{font-weight:400}
-#wgav-cart .wgct-row button{min-width:56px;height:44px;border:0;border-radius:10px;background:#c9d6ee;color:#16264a;font-size:16px}
-#wgav-cart .wgct-empty{text-align:center;color:#5a6f99;padding:30px 10px;line-height:1.6;font-size:17px}
-#wgav-cart footer{padding:10px 12px 12px;background:#d5e4ff;border-top:2px solid #9bbcf0}
-#wgav-cart .sum{display:flex;align-items:baseline;gap:8px;font-size:17px;color:#16264a;margin-bottom:4px}#wgav-cart .sum span{flex:1}#wgav-cart .sum b{font-weight:400;font-size:20px}#wgav-cart .sum s{color:#8a97b3;font-size:13px}
-#wgav-cart .bt{display:flex;gap:8px;margin-top:8px}
-#wgav-cart .bt button{flex:1;height:54px;border:0;border-radius:12px;color:#fff;font-size:21px;font-family:inherit}
-#wgav-cart .bt .o{background:linear-gradient(#ffb23f,#e86a00)}#wgav-cart .bt .b{background:linear-gradient(#6ab4ff,#2468d8)}#wgav-cart .bt button:disabled{opacity:.45}
+/* v381 상점·분장실 버튼 (v388 폰 화면에서 목록이 잘리지 않게 조정) */
+#wgav-shop .wgc .wgav-tabs button{height:44px!important;font-size:18px!important}
+#wgav-shop .wgc-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;flex:none;scrollbar-width:none}
+#wgav-shop .wgc-chips button{flex:none;white-space:nowrap}
+#wgav-shop .wgc-chips button{height:38px!important;padding:0 14px!important;font-size:16px!important;border-radius:19px!important}
+#wgav-shop .wgc-pager button{width:56px!important;height:42px!important;font-size:20px!important}
+#wgav-shop .wgs-note{font-size:13px;padding:3px 8px;margin-bottom:0}
+#wgav-shop .wgc .wgav-stage{max-width:190px!important}
+#wgav-shop .wgav-box.wgc{overflow:hidden}
+#wgav-shop .wgc-panel{flex:1 1 0!important;min-height:0!important}
+#wgav-shop .wgc-grid{flex:1 1 0!important;min-height:96px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#wgav-shop .wgc-btn{min-height:50px}
+#wgav-shop .wgc-mid{align-items:start!important;align-content:start!important;grid-template-rows:auto!important;height:auto!important;flex:none!important}
+#wgav-shop .wgc-pv,#wgav-shop .wgc-tiles{height:auto!important;align-self:start!important;align-content:start!important}
+#wgav-shop .wgc .wgav-stage{max-width:150px!important}
+#wgav-shop .wgc-tiles{grid-template-rows:auto auto!important}
+#wgav-shop .wgc-tile{min-height:0!important}
+#wgav-shop .wgc-grid{grid-template-rows:none!important;grid-auto-rows:min-content!important}
+#wgav-shop .wgc-card{height:auto!important;min-height:112px!important;flex:none!important}
+html[data-devfit="on"] .scn{width:calc(100vw / var(--dev-s,1))!important;right:auto!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -29572,7 +29562,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const L = MK.mine || [];
             body = L.length ? L.map(x => { const it = BY[x.id]; if(!it) return '';
                 const st = x.st === 'on' ? '판매 중' : x.st === 'sold' ? `${esc(x.b || '')} 님이 샀어요${x.paid ? ' · 골드 받음' : ''}` : '내림';
-                return card(it, `<em>${(x.p || 0).toLocaleString()}골드 · ${st}</em>`, x.st === 'on' ? `<button type="button" class="mk-b ghost" onclick="WG.mktOff('${x.k}')">내리기</button>` : ''); }).join('') : '<div class="mk-msg">올린 물건이 없어요</div>';
+                return card(it, `<em>${(x.p || 0).toLocaleString()}골드 · ${st}</em>`, x.st === 'on' ? `<button type="button" class="mk-b" onclick="WG.mktEdit('${x.k}')">가격 수정</button><button type="button" class="mk-b ghost" onclick="WG.mktOff('${x.k}')">등록 취소</button>` : ''); }).join('') : '<div class="mk-msg">올린 물건이 없어요</div>';
         }
         o.innerHTML = `<div class="mk-box"><header><h2>거래소</h2><span class="mk-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold.toLocaleString()}</b></span><button type="button" class="mk-x" onclick="WG.mktClose()">X</button></header>
             <nav class="mk-tabs">${[['buy', '사기'], ['sell', '팔기'], ['mine', '내가 올린 것']].map(([k, n]) => `<button type="button" class="${MK.tab === k ? 'on' : ''}" onclick="WG.mktTab('${k}')">${n}</button>`).join('')}</nav>
@@ -29610,6 +29600,24 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             }catch(e){ toast('사지 못했어요'); }
             MK.busy = 0; WG.mktLoad();
         }, '그만두기');
+    };
+    WG.mktEdit = function(k){
+        const x = (MK.mine || []).find(y => y.k === k); if(!x || x.st !== 'on') return; const it = BY[x.id]; if(!it) return;
+        const o = $('wgmk'); if(!o) return; const d = document.createElement('div'); d.className = 'mk-ask';
+        d.innerHTML = `<div><p>${esc(it.nm)} 가격 수정<br><small>${mkMin(it).toLocaleString()} ~ ${mkMax(it).toLocaleString()} 골드</small></p><input class="wg-in" inputmode="numeric" value="${x.p || mkMin(it)}"><div class="mk-row"><button type="button" class="mk-b ghost">그만두기</button><button type="button" class="mk-b">바꾸기</button></div></div>`;
+        const bs = d.querySelectorAll('button'), inp = d.querySelector('input');
+        bs[0].onclick = () => d.remove();
+        bs[1].onclick = async () => {
+            const p = Math.round(+String(inp.value || '').replace(/\D/g, ''));
+            if(!(p >= mkMin(it) && p <= mkMax(it))) return toast(`가격은 ${mkMin(it).toLocaleString()} ~ ${mkMax(it).toLocaleString()} 사이로 정해 주세요`);
+            if(MK.busy) return; MK.busy = 1; d.remove();
+            try{ const db = await fbReady(); const mk = myKey();
+                const r = await db.ref('market/' + k).transaction(c => { if(!c || c.st !== 'on' || c.sk !== mk) return; c.p = p; return c; });
+                toast(r.committed ? `${p.toLocaleString()}골드로 바꿨어요` : '이미 팔렸거나 내려간 물건이에요');
+            }catch(e){ toast('바꾸지 못했어요'); }
+            MK.busy = 0; WG.mktMine();
+        };
+        o.appendChild(d); setTimeout(() => { try{ inp.focus(); inp.select(); }catch(e){} }, 50);
     };
     WG.mktOff = async function(k){
         if(MK.busy) return; MK.busy = 1;
