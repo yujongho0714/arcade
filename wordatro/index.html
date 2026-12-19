@@ -126,8 +126,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .tbar{height:10px;background:#3e2850;border:3px solid #2a1838;position:relative}
 .tbar i{position:absolute;left:0;top:0;bottom:0;background:#7fd39a;width:100%}
 .tbar i.low{background:#ff5a78}
-.subacts{display:flex;gap:6px}
-.subacts .btn{flex:1;height:40px;font-size:14px}
 .pickh{text-align:center;font-size:26px;color:#fff;margin-top:10px;text-shadow:3px 0 #5b3d6e,-3px 0 #5b3d6e,0 3px #5b3d6e,0 -3px #5b3d6e,3px 3px #5b3d6e,-3px -3px #5b3d6e,4px 5px 0 #2a1838}
 .pickp{text-align:center;font-size:14px}
 .offer{display:flex;flex-direction:column;gap:10px}
@@ -148,6 +146,44 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .modal .rcard{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}
 .tip{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:15;background:#fffaf0;border:3px solid #2a1838;padding:8px 10px;box-shadow:0 4px 0 #2a1838;font-size:13px;display:none}
 .tip.on{display:block}
+
+.hprow{display:flex;align-items:center;gap:6px}
+.hprow .hp{flex:1}
+.mnm,.mh{display:none}
+.mh{gap:2px}.mh i{width:12px;height:11px;background:#3e2850;clip-path:polygon(25% 0,50% 25%,75% 0,100% 25%,100% 50%,50% 100%,0 50%,0 25%)}.mh i.on{background:#ff5a78}
+.mon img.pk{image-rendering:pixelated;max-height:150px}
+.mon img.dg{image-rendering:auto}
+.mons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mons button{height:40px;background:#fffaf0;font-size:14px}
+.mons button.on{background:#5b3d6e;color:#fff}
+.swapb{width:62px;flex:none;font-size:13px;height:auto}
+.swapb small{font-size:10px}
+.fxs{position:absolute;pointer-events:none;z-index:8;background-repeat:no-repeat;image-rendering:pixelated}
+/* 키보드가 올라와 화면이 좁을 때 */
+#stage.tight .top{display:none}
+#stage.tight .mnm{display:block;font-size:12px;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.tight .mh{display:flex}
+#stage.tight .scr{gap:5px;padding:6px 10px 6px}
+#stage.tight .arena{min-height:90px}
+#stage.tight .hp{height:16px;border-width:2px}#stage.tight .hp b{font-size:10px;line-height:12px}
+#stage.tight .wrow{position:absolute;left:0;right:0;bottom:0;min-height:0;z-index:5}
+#stage.tight .wrow .tile{width:46px;height:48px;font-size:24px}
+#stage.tight .wrow .tile.en{width:36px;font-size:22px}
+#stage.tight .cards{min-height:0;padding:3px;gap:4px}
+#stage.tight .cd,#stage.tight .cempty{width:56px;height:34px}
+#stage.tight .cd .art{height:100%;border-bottom:0;font-size:15px}
+#stage.tight .cd .nm{display:none}
+#stage.tight .sc .box{display:flex;align-items:center;gap:4px;padding:2px 4px}
+#stage.tight .box .l{font-size:11px;white-space:nowrap}
+#stage.tight .box .v{flex:1;font-size:17px;line-height:22px;border-width:2px}
+#stage.tight .combo{padding:2px;display:flex;align-items:center;justify-content:center;gap:4px}
+#stage.tight .combo b{font-size:17px}
+#stage.tight .x{font-size:16px}
+#stage.tight .msg{min-height:14px;font-size:12px}
+#stage.tight .tbar{height:8px;border-width:2px}
+#stage.tight .inrow .btn{height:48px}
+#stage.tight .prompt b{font-size:24px}
+#stage.tight .inbox input{font-size:20px}
 @media (prefers-reduced-motion:reduce){.tile,.cd,.mon img{animation:none}}
 </style>
 </head>
@@ -167,6 +203,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <button type="button" class="px" id="lg-ko"><b>한글 쿵쿵따</b><span>세 글자 이어 말하기</span></button>
     <button type="button" class="px" id="lg-en"><b>ENGLISH</b><span>끝 알파벳으로 잇기</span></button>
   </div>
+  <div class="sec">몬스터 고르기</div>
+  <div class="mons" id="mons"><button type="button" class="px" data-v="mix">섞어서</button><button type="button" class="px" data-v="pk">포켓몬</button><button type="button" class="px" data-v="dg">디지몬</button><button type="button" class="px" data-v="px">도트 몬스터</button></div>
   <div style="flex:1"></div>
   <button type="button" class="btn b-blue" id="go" style="height:62px;font-size:22px">싸우러 가기</button>
 </section>
@@ -178,8 +216,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <button type="button" class="icob px" id="snd" aria-label="소리 켜고 끄기"></button>
   </div>
   <div class="arena" id="arena">
-    <div class="hp" id="hp"><i class="ghost" id="hp-g"></i><i class="front" id="hp-f"></i><b id="hp-t"></b></div>
+    <div class="hprow"><span class="mnm" id="t-mn"></span><div class="hp" id="hp"><i class="ghost" id="hp-g"></i><i class="front" id="hp-f"></i><b id="hp-t"></b></div><div class="mh" id="t-h"></div></div>
     <div class="mon" id="mon"><div class="shadow"></div></div>
+    <div class="wrow" id="wrow"></div>
     <div class="big" id="big"></div>
     <div class="banner" id="banner"></div>
   </div>
@@ -190,15 +229,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <div class="box m"><div class="l">배수</div><div class="v" id="v-m">0</div></div>
     <div class="panel px combo"><span>연속</span><b id="v-c">0</b></div>
   </div>
-  <div class="wrow" id="wrow"></div>
   <div class="msg" id="msg"></div>
   <div class="tbar"><i id="tbar"></i></div>
   <form class="inrow" id="form" autocomplete="off">
     <div class="prompt" id="prompt"><span>제시어</span><b id="pr-c">가</b><small id="pr-d"></small></div>
     <label class="inbox" id="inbox"><input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="단어 입력" placeholder="세 글자 단어"></label>
     <button type="submit" class="btn b-red atkb" id="atk">공격</button>
+    <button type="button" class="btn b-white swapb" id="swap">바꾸기<small id="swap-n">3번</small></button>
   </form>
-  <div class="subacts"><button type="button" class="btn b-white" id="swap">제시어 바꾸기<small id="swap-n">3번</small></button></div>
 </section>
 
 <section class="scr" id="s-pick">
@@ -235,8 +273,15 @@ const BOSSMODE = Q.get('mode') === 'boss';
 const P = (() => { try{ return window.parent !== window ? window.parent : null; }catch(e){ return null; } })();
 
 /* ---------- 화면: 가로 420에 맞추고 세로는 남는 만큼 (키보드가 올라와도 맞게) ---------- */
-function fit(){ const vw = innerWidth, vh = (window.visualViewport ? visualViewport.height : innerHeight); const s = Math.min(vw / 420, 1.6); const st = $('stage'); st.style.transform = `scale(${s})`; st.style.height = (vh / s) + 'px'; st.style.left = Math.max(0, (vw - 420 * s) / 2) + 'px'; }
-addEventListener('resize', fit); if(window.visualViewport) visualViewport.addEventListener('resize', fit); fit();
+function visible(){
+  /* 오락실 안에서 열리면 부모 화면의 보이는 부분(키보드 위)만 씀 */
+  try{ const fe = window.frameElement, pv = P && P.visualViewport; if(fe && pv){ const r = fe.getBoundingClientRect(); const top = Math.max(0, pv.offsetTop - r.top); const bot = Math.min(innerHeight, pv.offsetTop + pv.height - r.top); if(bot - top > 150) return { top, h: bot - top }; } }catch(e){}
+  const vv = window.visualViewport; return vv ? { top: vv.offsetTop || 0, h: vv.height } : { top: 0, h: innerHeight };
+}
+function fit(){ const vw = innerWidth, v = visible(); const s = Math.min(vw / 420, 1.6); const st = $('stage'); const h = v.h / s; st.style.transform = `scale(${s})`; st.style.height = h + 'px'; st.style.top = v.top + 'px'; st.style.left = Math.max(0, (vw - 420 * s) / 2) + 'px'; st.classList.toggle('tight', h < 640); }
+addEventListener('resize', fit); if(window.visualViewport) visualViewport.addEventListener('resize', fit);
+try{ if(P && P.visualViewport){ P.visualViewport.addEventListener('resize', fit); P.visualViewport.addEventListener('scroll', fit); } }catch(e){}
+fit(); setInterval(fit, 700);
 
 /* ---------- 소리 ---------- */
 let AC = null, muted = false; const BUF = {};
@@ -302,6 +347,51 @@ async function loadMon(){
 }
 const MOB_NM = ['장난꾸러기', '심술쟁이', '떠돌이', '힘센 녀석', '꼬마 대장', '수문장', '말썽쟁이', '배고픈 녀석', '졸린 녀석', '골목대장', '방랑자', '보물 지킴이'];
 
+
+/* ---------- 몬스터: 포켓몬 · 디지몬 · 도트 ---------- */
+const PK = [[1,"이상해씨","gp",318],[2,"이상해풀","gp",405],[3,"이상해꽃","gp",525],[4,"파이리","f",309],[5,"리자드","f",405],[6,"리자몽","fy",534],[7,"꼬부기","w",314],[8,"어니부기","w",405],[9,"거북왕","w",530],[10,"캐터피","b",195],[11,"단데기","b",205],[12,"버터플","by",395],[13,"뿔충이","bp",195],[14,"딱충이","bp",205],[15,"독침붕","bp",395],[16,"구구","oy",251],[17,"피죤","oy",349],[18,"피죤투","oy",479],[19,"꼬렛","o",253],[20,"레트라","o",413],[21,"깨비참","oy",262],[22,"깨비드릴조","oy",442],[23,"아보","p",288],[24,"아보크","p",448],[25,"피카츄","e",320],[26,"라이츄","e",485],[27,"모래두지","n",300],[28,"고지","n",450],[29,"니드런♀","p",275],[30,"니드리나","p",365],[31,"니드퀸","pn",505],[32,"니드런♂","p",273],[33,"니드리노","p",365],[34,"니드킹","pn",505],[35,"삐삐","a",323],[36,"픽시","a",483],[37,"식스테일","f",299],[38,"나인테일","f",505],[39,"푸린","oa",270],[40,"푸크린","oa",435],[41,"주뱃","py",245],[42,"골뱃","py",455],[43,"뚜벅쵸","gp",320],[44,"냄새꼬","gp",395],[45,"라플레시아","gp",490],[46,"파라스","bg",285],[47,"파라섹트","bg",405],[48,"콘팡","bp",305],[49,"도나리","bp",450],[50,"디그다","n",265],[51,"닥트리오","n",425],[52,"나옹","o",290],[53,"페르시온","o",440],[54,"고라파덕","w",320],[55,"골덕","w",500],[56,"망키","t",305],[57,"성원숭","t",455],[58,"가디","f",350],[59,"윈디","f",555],[60,"발챙이","w",300],[61,"슈륙챙이","w",385],[62,"강챙이","wt",510],[63,"캐이시","s",310],[64,"윤겔라","s",400],[65,"후딘","s",500],[66,"알통몬","t",305],[67,"근육몬","t",405],[68,"괴력몬","t",505],[69,"모다피","gp",300],[70,"우츠동","gp",390],[71,"우츠보트","gp",490],[72,"왕눈해","wp",335],[73,"독파리","wp",515],[74,"꼬마돌","rn",300],[75,"데구리","rn",390],[76,"딱구리","rn",495],[77,"포니타","f",410],[78,"날쌩마","f",500],[79,"야돈","ws",315],[80,"야도란","ws",490],[81,"코일","em",325],[82,"레어코일","em",465],[83,"파오리","oy",377],[84,"두두","oy",310],[85,"두트리오","oy",470],[86,"쥬쥬","w",325],[87,"쥬레곤","wi",475],[88,"질퍽이","p",325],[89,"질뻐기","p",500],[90,"셀러","w",305],[91,"파르셀","wi",525],[92,"고오스","hp",310],[93,"고우스트","hp",405],[94,"팬텀","hp",500],[95,"롱스톤","rn",385],[96,"슬리프","s",328],[97,"슬리퍼","s",483],[98,"크랩","w",325],[99,"킹크랩","w",475],[100,"찌리리공","e",330],[101,"붐볼","e",490],[102,"아라리","gs",325],[103,"나시","gs",530],[104,"탕구리","n",320],[105,"텅구리","n",425],[106,"시라소몬","t",455],[107,"홍수몬","t",455],[108,"내루미","o",385],[109,"또가스","p",340],[110,"또도가스","p",490],[111,"뿔카노","nr",345],[112,"코뿌리","nr",485],[113,"럭키","o",450],[114,"덩쿠리","g",435],[115,"캥카","o",490],[116,"쏘드라","w",295],[117,"시드라","w",440],[118,"콘치","w",320],[119,"왕콘치","w",450],[120,"별가사리","w",340],[121,"아쿠스타","ws",520],[122,"마임맨","sa",460],[123,"스라크","by",500],[124,"루주라","is",455],[125,"에레브","e",490],[126,"마그마","f",495],[127,"쁘사이저","b",500],[128,"켄타로스","o",490],[129,"잉어킹","w",200],[130,"갸라도스","wy",540],[131,"라프라스","wi",535],[132,"메타몽","o",288],[133,"이브이","o",325],[134,"샤미드","w",525],[135,"쥬피썬더","e",525],[136,"부스터","f",525],[137,"폴리곤","o",395],[138,"암나이트","rw",355],[139,"암스타","rw",495],[140,"투구","rw",355],[141,"투구푸스","rw",495],[142,"프테라","ry",515],[143,"잠만보","o",540],[144,"프리져","iy",580],[145,"썬더","ey",580],[146,"파이어","fy",580],[147,"미뇽","d",300],[148,"신뇽","d",420],[149,"망나뇽","dy",600],[150,"뮤츠","s",680],[151,"뮤","s",600],[152,"치코리타","g",318],[153,"베이리프","g",405],[154,"메가니움","g",525],[155,"브케인","f",309],[156,"마그케인","f",405],[157,"블레이범","f",534],[158,"리아코","w",314],[159,"엘리게이","w",405],[160,"장크로다일","w",530],[161,"꼬리선","o",215],[162,"다꼬리","o",415],[163,"부우부","oy",262],[164,"야부엉","oy",452],[165,"레디바","by",265],[166,"레디안","by",390],[167,"페이검","bp",250],[168,"아리아도스","bp",400],[169,"크로뱃","py",535],[170,"초라기","we",330],[171,"랜턴","we",460],[172,"피츄","e",205],[173,"삐","a",218],[174,"푸푸린","oa",210],[175,"토게피","a",245],[176,"토게틱","ay",405],[177,"네이티","sy",320],[178,"네이티오","sy",470],[179,"메리프","e",280],[180,"보송송","e",365],[181,"전룡","e",510],[182,"아르코","g",490],[183,"마릴","wa",250],[184,"마릴리","wa",420],[185,"꼬지모","r",410],[186,"왕구리","w",500],[187,"통통코","gy",250],[188,"두코","gy",340],[189,"솜솜코","gy",460],[190,"에이팜","o",360],[191,"해너츠","g",180],[192,"해루미","g",425],[193,"왕자리","by",390],[194,"우파","wn",210],[195,"누오","wn",430],[196,"에브이","s",525],[197,"블래키","k",525],[198,"니로우","ky",405],[199,"야도킹","ws",490],[200,"무우마","h",435],[201,"안농","s",336],[202,"마자용","s",405],[203,"키링키","os",455],[204,"피콘","b",290],[205,"쏘콘","bm",465],[206,"노고치","o",415],[207,"글라이거","ny",430],[208,"강철톤","mn",510],[209,"블루","a",300],[210,"그랑블루","a",450],[211,"침바루","wp",440],[212,"핫삼","bm",500],[213,"단단지","br",505],[214,"헤라크로스","bt",500],[215,"포푸니","ki",430],[216,"깜지곰","o",330],[217,"링곰","o",500],[218,"마그마그","f",250],[219,"마그카르고","fr",430],[220,"꾸꾸리","in",250],[221,"메꾸리","in",450],[222,"코산호","wr",410],[223,"총어","w",300],[224,"대포무노","w",480],[225,"딜리버드","iy",330],[226,"만타인","wy",485],[227,"무장조","my",465],[228,"델빌","kf",330],[229,"헬가","kf",500],[230,"킹드라","wd",540],[231,"코코리","n",330],[232,"코리갑","n",500],[233,"폴리곤2","o",515],[234,"노라키","o",465],[235,"루브도","o",250],[236,"베루키","t",210],[237,"카포에라","t",455],[238,"뽀뽀라","is",305],[239,"에레키드","e",360],[240,"마그비","f",365],[241,"밀탱크","o",490],[242,"해피너스","o",540],[243,"라이코","e",580],[244,"엔테이","f",580],[245,"스이쿤","w",580],[246,"애버라스","rn",300],[247,"데기라스","rn",410],[248,"마기라스","rk",600],[249,"루기아","sy",680],[250,"칠색조","fy",680],[251,"세레비","sg",600],[252,"나무지기","g",310],[253,"나무돌이","g",405],[254,"나무킹","g",530],[255,"아차모","f",310],[256,"영치코","ft",405],[257,"번치코","ft",530],[258,"물짱이","w",310],[259,"늪짱이","wn",405],[260,"대짱이","wn",535],[261,"포챠나","k",220],[262,"그라에나","k",420],[263,"지그제구리","o",240],[264,"직구리","o",420],[265,"개무소","b",195],[266,"실쿤","b",205],[267,"뷰티플라이","by",395],[268,"카스쿤","b",205],[269,"독케일","bp",385],[270,"연꽃몬","wg",220],[271,"로토스","wg",340],[272,"로파파","wg",480],[273,"도토링","g",220],[274,"잎새코","gk",340],[275,"다탱구","gk",480],[276,"테일로","oy",270],[277,"스왈로","oy",455],[278,"갈모매","wy",270],[279,"패리퍼","wy",440],[280,"랄토스","sa",198],[281,"킬리아","sa",278],[282,"가디안","sa",518],[283,"비구술","bw",269],[284,"비나방","by",454],[285,"버섯꼬","g",295],[286,"버섯모","gt",460],[287,"게을로","o",280],[288,"발바로","o",440],[289,"게을킹","o",670],[290,"토중몬","bn",266],[291,"아이스크","by",456],[292,"껍질몬","bh",236],[293,"소곤룡","o",240],[294,"노공룡","o",360],[295,"폭음룡","o",490],[296,"마크탕","t",237],[297,"하리뭉","t",474],[298,"루리리","oa",190],[299,"코코파스","r",375],[300,"에나비","o",260],[301,"델케티","o",400],[302,"깜까미","kh",380],[303,"입치트","ma",380],[304,"가보리","mr",330],[305,"갱도라","mr",430],[306,"보스로라","mr",530],[307,"요가랑","ts",280],[308,"요가램","ts",410],[309,"썬더라이","e",295],[310,"썬더볼트","e",475],[311,"플러시","e",405],[312,"마이농","e",405],[313,"볼비트","b",430],[314,"네오비트","b",430],[315,"로젤리아","gp",400],[316,"꼴깍몬","p",302],[317,"꿀꺽몬","p",467],[318,"샤프니아","wk",305],[319,"샤크니아","wk",460],[320,"고래왕자","w",400],[321,"고래왕","w",500],[322,"둔타","fn",305],[323,"폭타","fn",460],[324,"코터스","f",470],[325,"피그점프","s",330],[326,"피그킹","s",470],[327,"얼루기","o",360],[328,"톱치","n",290],[329,"비브라바","nd",340],[330,"플라이곤","nd",520],[331,"선인왕","g",335],[332,"밤선인","gk",475],[333,"파비코","oy",310],[334,"파비코리","dy",490],[335,"쟝고","o",458],[336,"세비퍼","p",458],[337,"루나톤","rs",460],[338,"솔록","rs",460],[339,"미꾸리","wn",288],[340,"메깅","wn",468],[341,"가재군","w",308],[342,"가재장군","wk",468],[343,"오뚝군","ns",300],[344,"점토도리","ns",500],[345,"릴링","rg",355],[346,"릴리요","rg",495],[347,"아노딥스","rb",355],[348,"아말도","rb",495],[349,"빈티나","w",200],[350,"밀로틱","w",540],[351,"캐스퐁","o",420],[352,"켈리몬","o",440],[353,"어둠대신","h",295],[354,"다크펫","h",455],[355,"해골몽","h",295],[356,"미라몽","h",455],[357,"트로피우스","gy",460],[358,"치렁","s",455],[359,"앱솔","k",465],[360,"마자","s",260],[361,"눈꼬마","i",300],[362,"얼음귀신","i",480],[363,"대굴레오","iw",290],[364,"씨레오","iw",410],[365,"씨카이저","iw",530],[366,"진주몽","w",345],[367,"헌테일","w",485],[368,"분홍장이","w",485],[369,"시라칸","wr",485],[370,"사랑동이","w",330],[371,"아공이","d",300],[372,"쉘곤","d",420],[373,"보만다","dy",600],[374,"메탕","ms",300],[375,"메탕구","ms",420],[376,"메타그로스","ms",600],[377,"레지락","r",580],[378,"레지아이스","i",580],[379,"레지스틸","m",580],[380,"라티아스","ds",600],[381,"라티오스","ds",600],[382,"가이오가","w",670],[383,"그란돈","n",670],[384,"레쿠쟈","dy",680],[385,"지라치","ms",600],[386,"테오키스","s",600],[387,"모부기","g",318],[388,"수풀부기","g",405],[389,"토대부기","gn",525],[390,"불꽃숭이","f",309],[391,"파이숭이","ft",405],[392,"초염몽","ft",534],[393,"팽도리","w",314],[394,"팽태자","w",405],[395,"엠페르트","wm",530],[396,"찌르꼬","oy",245],[397,"찌르버드","oy",340],[398,"찌르호크","oy",485],[399,"비버니","o",250],[400,"비버통","ow",410],[401,"귀뚤뚜기","b",194],[402,"귀뚤톡크","b",384],[403,"꼬링크","e",263],[404,"럭시오","e",363],[405,"렌트라","e",523],[406,"꼬몽울","gp",280],[407,"로즈레이드","gp",515],[408,"두개도스","r",350],[409,"램펄드","r",495],[410,"방패톱스","rm",350],[411,"바리톱스","rm",495],[412,"도롱충이","b",224],[413,"도롱마담","bg",424],[414,"나메일","by",424],[415,"세꿀버리","by",244],[416,"비퀸","by",474],[417,"파치리스","e",405],[418,"브이젤","w",330],[419,"플로젤","w",495],[420,"체리버","g",275],[421,"체리꼬","g",450],[422,"깝질무","w",325],[423,"트리토돈","wn",475],[424,"겟핸보숭","o",482],[425,"흔들풍손","hy",348],[426,"둥실라이드","hy",498],[427,"이어롤","o",350],[428,"이어롭","o",480],[429,"무우마직","h",495],[430,"돈크로우","ky",505],[431,"나옹마","o",310],[432,"몬냥이","o",452],[433,"랑딸랑","s",285],[434,"스컹뿡","pk",329],[435,"스컹탱크","pk",479],[436,"동미러","ms",300],[437,"동탁군","ms",500],[438,"꼬지지","r",290],[439,"흉내내","sa",310],[440,"핑복","o",220],[441,"페라페","oy",411],[442,"화강돌","hk",485],[443,"딥상어동","dn",300],[444,"한바이트","dn",410],[445,"한카리아스","dn",600],[446,"먹고자","o",390],[447,"리오르","t",285],[448,"루카리오","tm",525],[449,"히포포타스","n",330],[450,"하마돈","n",525],[451,"스콜피","pb",330],[452,"드래피온","pk",500],[453,"삐딱구리","pt",300],[454,"독개굴","pt",490],[455,"무스틈니","g",454],[456,"형광어","w",330],[457,"네오라이트","w",460],[458,"타만타","wy",345],[459,"눈쓰개","gi",334],[460,"눈설왕","gi",494],[461,"포푸니라","ki",510],[462,"자포코일","em",535],[463,"내룸벨트","o",515],[464,"거대코뿌리","nr",535],[465,"덩쿠림보","g",535],[466,"에레키블","e",540],[467,"마그마번","f",540],[468,"토게키스","ay",545],[469,"메가자리","by",515],[470,"리피아","g",525],[471,"글레이시아","i",525],[472,"글라이온","ny",510],[473,"맘모꾸리","in",530],[474,"폴리곤Z","o",535],[475,"엘레이드","st",518],[476,"대코파스","rm",525],[477,"야느와르몽","h",525],[478,"눈여아","ih",480],[479,"로토무","eh",440],[480,"유크시","s",580],[481,"엠라이트","s",580],[482,"아그놈","s",580],[483,"디아루가","md",680],[484,"펄기아","wd",680],[485,"히드런","fm",600],[486,"레지기가스","o",670],[487,"기라티나","hd",680],[488,"크레세리아","s",580],[489,"피오네","w",480],[490,"마나피","w",600],[491,"다크라이","k",600],[492,"쉐이미","g",600],[493,"아르세우스","o",720]];
+const PK_BOSS = [144, 145, 146, 150, 243, 244, 245, 249, 250, 377, 378, 379, 380, 381, 382, 383, 384, 483, 484, 487];
+const DG = { Agumon: '아구몬', Gabumon: '파피몬', Patamon: '파닥몬', Tentomon: '텐타몬', Palmon: '팔몬', Gomamon: '쉬라몬', Piyomon: '피요몬', Tailmon: '가트몬', Greymon: '그레이몬', Garurumon: '가루몬', Angemon: '엔젤몬', 'V-mon': '브이몬', Guilmon: '길몬', Terriermon: '테리어몬', Renamon: '레나몬', Impmon: '임프몬', Gaomon: '가오몬', Lalamon: '라라몬', Wormmon: '추추몬', Hawkmon: '호크몬', Armadimon: '아르마몬', Lopmon: '로프몬', Elecmon: '에렉몬', Kabuterimon: '캅테리몬', Birdramon: '버드라몬', Leomon: '레오몬', Numemon: '워매몬', Betamon: '베타몬', Floramon: '플로라몬', Hagurumon: '톱니몬', Plotmon: '플롯몬', Tokomon: '토코몬', Koromon: '코로몬', Shoutmon: '샤우트몬', Monodramon: '모노드라몬', Falcomon: '팰코몬', Kudamon: '쿠다몬', Coronamon: '코로나몬', Lunamon: '루나몬', Kamemon: '카메몬', Penmon: '펭몬', Otamamon: '오타마몬' };
+const DG_BOSS = { WarGreymon: '워그레이몬', MetalGarurumon: '메탈가루몬', Omegamon: '오메가몬', Lucemon: '루체몬', Leomon: '레오몬', Kabuterimon: '캅테리몬', Greymon: '그레이몬' };
+let MTHEME = 'mix'; try{ const t = localStorage.getItem('wd_mon'); if(t) MTHEME = t; }catch(e){}
+const PK_IMG = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${id}.gif`;
+const PK_ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const DG_IMG = n => `https://digi-api.com/images/digimon/w/${encodeURIComponent(n)}.png`;
+function pickMonster(st, boss){
+  const th = MTHEME === 'mix' ? pick(['pk', 'pk', 'dg', 'px']) : MTHEME;
+  if(th === 'pk'){
+    if(boss){ const id = pick(PK_BOSS); const p = PK.find(x => x[0] === id) || PK[149]; return { img: PK_IMG(p[0]), alt: PK_ART(p[0]), nm: p[1], cls: 'pk' }; }
+    const lo = [0, 180, 300, 360, 0, 400, 440, 480, 0][st], hi = [0, 330, 420, 480, 0, 520, 560, 600, 0][st];
+    const pool = PK.filter(x => x[3] >= lo && x[3] <= hi && !PK_BOSS.includes(x[0])); const p = pick(pool.length ? pool : PK);
+    return { img: PK_IMG(p[0]), alt: PK_ART(p[0]), nm: p[1], cls: 'pk' };
+  }
+  if(th === 'dg'){
+    if(boss){ const k = pick(Object.keys(DG_BOSS)); return { img: DG_IMG(k), alt: DG_IMG('Greymon'), nm: DG_BOSS[k], cls: 'dg' }; }
+    const k = pick(Object.keys(DG)); return { img: DG_IMG(k), alt: DG_IMG('Agumon'), nm: DG[k], cls: 'dg' };
+  }
+  if(boss){ const pool = (MON.bosses || []).filter(p => p && p.length); const k = rnd(Math.max(1, pool.length)); return { img: pool.length ? pool[k][0] : '', nm: ['대왕 보스', '마왕', '최종 보스'][st === 8 ? 2 : rnd(2)], cls: 'px' }; }
+  const pools = (MON.mobs || []).filter(p => p && p.length); const pi = rnd(Math.max(1, pools.length)); return { img: pools.length ? pick(pools[pi]) : '', nm: MOB_NM[rnd(MOB_NM.length)], cls: 'px' };
+}
+
+/* ---------- 효과 (오락실에 있는 효과 그림 시트) ---------- */
+const VFX4 = { hit: 'fx_hit.webp', kick: 'fx_kick.webp', bomb: 'fx_bomb.webp', combo: 'fx_combo.webp', spd: 'fx_spd.webp', legend: 'fx_legend.webp', lvup: 'fx_lvup.webp', confetti: 'fx_confetti.webp', ok: 'fx_ok.webp', bad: 'fx_bad.webp', warn: 'fx_warn.webp' };
+Object.values(VFX4).forEach(f => { const i = new Image(); i.src = '../assets/arcade/vfx/' + f; });
+let DLX = null;
+fetch('../jd-dlx-fx.txt').then(r => r.text()).then(t => { const i = t.indexOf('{'); let d = 0, e = 0; for(let k = i; k < t.length; k++){ if(t[k] === '{') d++; else if(t[k] === '}'){ d--; if(!d){ e = k + 1; break; } } } DLX = JSON.parse(t.slice(i, e)); }).catch(() => {});
+function fxAt(x, y, size, sheet, frames, cols, rows, fps, flip){
+  const d = document.createElement('div'); d.className = 'fxs';
+  d.style.cssText += `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;background-image:url(${sheet});background-size:${cols * 100}% ${rows * 100}%;${flip ? 'transform:scaleX(-1);' : ''}`;
+  $('stage').appendChild(d); let f = 0;
+  const step = () => { if(f >= frames){ d.remove(); return; } d.style.backgroundPosition = `${cols > 1 ? (f % cols) * 100 / (cols - 1) : 0}% ${rows > 1 ? Math.floor(f / cols) * 100 / (rows - 1) : 0}%`; f++; setTimeout(step, 1000 / fps); };
+  step();
+}
+function fx(name, el, size, dx = 0, dy = 0){
+  const a = el ? stageXY(el) : { x: 210, y: 300, w: 0, h: 0 }; const x = a.x + a.w / 2 + dx, y = a.y + a.h / 2 + dy;
+  if(VFX4[name]) return fxAt(x, y, size, '../assets/arcade/vfx/' + VFX4[name], 16, 4, 4, 28);
+  const D = DLX && DLX[name]; if(!D) return;
+  const rows = Math.ceil(D.n / D.c); fxAt(x, y, size, D.src, D.n, D.c, rows, 30, Math.random() < .5);
+}
+
 /* ---------- 특수 카드 ---------- */
 /* t: 글자마다 → {p, m} · w: 단어 끝 → {p, m, x} · lv만큼 세짐 */
 const KO_HUNT = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅎ'.split(''), KO_VOW = 'ㅏㅓㅗㅜㅡㅣ'.split('');
@@ -347,7 +437,7 @@ function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.to
 function cardHTML(C, cls = ''){ const D = CBY[C.id]; return `<div class="cd c${D.c} ${cls}" data-uid="${C.uid}"><div class="art">${D.art(C)}</div><div class="nm">${D.nm}</div>${C.lv > 1 ? `<span class="lv">Lv${C.lv}</span>` : ''}</div>`; }
 function paintCards(){ const el = $('cards'); let h = S.cards.map(C => cardHTML(C)).join(''); for(let i = S.cards.length; i < MAXC; i++) h += '<div class="cempty"></div>'; el.innerHTML = h;
   el.querySelectorAll('.cd').forEach(c => c.onclick = () => { const C = S.cards.find(x => x.uid == c.dataset.uid); if(!C) return; const t = $('tip'); t.innerHTML = `<b>${CBY[C.id].nm}</b> · ${CBY[C.id].d(C)}`; t.classList.add('on'); clearTimeout(t.T); t.T = setTimeout(() => t.classList.remove('on'), 2600); }); }
-function paintHearts(){ let h = ''; for(let i = 0; i < S.maxH; i++) h += `<i class="${i < S.hearts ? 'on' : ''}"></i>`; $('p-hearts').innerHTML = h; }
+function paintHearts(){ let h = ''; for(let i = 0; i < S.maxH; i++) h += `<i class="${i < S.hearts ? 'on' : ''}"></i>`; $('p-hearts').innerHTML = h; $('t-h').innerHTML = h; }
 function paintHP(){ const pc = Math.max(0, R.hp / R.max * 100); $('hp-f').style.width = pc + '%'; setTimeout(() => { $('hp-g').style.width = pc + '%'; }, 20); $('hp-t').textContent = `${fmt(Math.max(0, R.hp))} / ${fmt(R.max)}`; }
 function setPM(p, m, bump){ const a = $('v-p'), b = $('v-m'); a.textContent = fmt(p); b.textContent = String(Math.round(m * 10) / 10); if(bump) [a, b].forEach(x => { x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); }); }
 function paintPrompt(){ $('pr-c').textContent = R.prompt; const d = S.L === 'ko' ? dueum(R.prompt) : null; $('pr-d').textContent = d ? '(' + d + ')' : ''; $('swap-n').textContent = R.swaps + '번'; $('swap').disabled = !R.swaps || R.busy; $('in').placeholder = S.L === 'ko' ? R.prompt + '(으)로 시작하는 세 글자' : R.prompt + '(으)로 시작하는 단어'; }
@@ -371,16 +461,16 @@ function banner(t){ const b = $('banner'); b.textContent = t; b.classList.remove
 async function startStage(){
   const st = S.stage, boss = !!BOSS_ST[st] || BOSSMODE;
   await loadMon();
-  let img = '', nm = '';
+  let img = '', nm = '', alt = '', cls = 'px';
   if(BOSSMODE){ img = WB.img; nm = WB.nm; }
-  else if(boss){ const pool = (MON.bosses || []).filter(p => p && p.length); const k = rnd(Math.max(1, pool.length)); img = pool.length ? pool[k][0] : ''; nm = ['대왕 보스', '마왕', '최종 보스'][st === 8 ? 2 : rnd(2)]; }
-  else { const pools = (MON.mobs || []).filter(p => p && p.length); const pi = rnd(Math.max(1, pools.length)), ii = rnd(4); img = pools.length ? pools[pi][ii] : ''; nm = MOB_NM[rnd(MOB_NM.length)]; }
+  else { const m = pickMonster(st, boss); img = m.img; nm = m.nm; alt = m.alt || ''; cls = m.cls; }
   const hp = BOSSMODE ? WB.hp : HP[st - 1];
   R = { max: BOSSMODE ? WB.max : hp, hp, img, nm, rule: BOSSMODE ? null : BOSS_ST[st] || null, prompt: '', swaps: 3, combo: 0, t0: 0, dl: 0, busy: false };
   $('p-stg').classList.toggle('boss', boss);
   $('p-stn').textContent = BOSSMODE ? '월드 보스' : `${st} / ${STAGES} 스테이지${boss ? ' · 보스' : ''}`;
-  $('p-mn').textContent = nm;
-  $('mon').innerHTML = `<div class="shadow"></div>${img ? `<img alt="" src="${img}">` : ''}`;
+  $('p-mn').textContent = nm; $('t-mn').textContent = nm;
+  $('mon').innerHTML = `<div class="shadow"></div>${img ? `<img alt="" class="${cls}" src="${img}">` : ''}`;
+  const im = $('mon').querySelector('img'); if(im && alt) im.onerror = () => { im.onerror = null; im.src = alt; im.classList.remove('pk'); };
   $('hp-g').style.transition = 'none'; paintHP(); requestAnimationFrame(() => requestAnimationFrame(() => { $('hp-g').style.transition = ''; }));
   paintHearts(); paintCards(); setPM(0, 0); $('v-c').textContent = 0;
   show('s-play'); fit();
@@ -398,6 +488,7 @@ function newPrompt(fresh, ch){
   if(fresh){ $('msg').textContent = S.L === 'ko' ? `'${R.prompt}'(으)로 시작하는 세 글자!` : `${R.prompt}(으)로 시작하는 단어!`; $('msg').className = 'msg'; }
 }
 function focusIn(){ try{ $('in').focus({ preventScroll: true }); }catch(e){} }
+$('in').addEventListener('focus', () => { setTimeout(fit, 250); setTimeout(fit, 600); }); $('in').addEventListener('blur', () => setTimeout(fit, 300));
 
 /* ---------- 점수 ---------- */
 function ctxOf(word, sec){ const last = word[word.length - 1] || ''; const onehit = S.L === 'ko' && word.length === 3 && !!Dict.ko3 && Dict.count('ko', last) === 0; return { word, sec, combo: R ? R.combo + 1 : 1, onehit }; }
@@ -446,14 +537,15 @@ async function attack(){
   let p = 0, m = 0; const pace = Math.max(90, 210 - word.length * 10);
   for(const e of r.ev){
     if(e.k === 'base'){ p = e.p; m = e.m; setPM(p, m, true); await sleep(pace); }
-    else if(e.k === 'ch'){ const t = tiles[e.i]; t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); const c = slots[e.i].querySelector('.chip'); c.textContent = '+' + e.p; c.classList.add('on'); p += e.p; setPM(p, m, true); snd('x_pop2', 1 + e.i * .1, .5); snd('r_hit2', 1.1 + Math.random() * .3, .25); dmgNum(Math.round(p * m), 22 + Math.min(14, Math.log10(p * m + 1) * 4)); await sleep(pace); }
-    else if(e.k === 'ct'){ const ce = cardsEl()[e.ci]; if(ce){ ce.classList.remove('pop'); void ce.offsetWidth; ce.classList.add('pop'); } p += e.p; m += e.m; setPM(p, m, true); flt(tiles[e.i], (e.p ? '+' + e.p : '') + (e.p && e.m ? ' ' : '') + (e.m ? '배수+' + e.m : ''), e.m ? '#d9485f' : '#3b6d96'); snd(e.m ? 'x_chime' : 'x_ding', 1 + e.i * .08, .5); dmgNum(Math.round(p * m), 26); await sleep(pace); }
-    else if(e.k === 'bonus'){ if(e.m) m += e.m; if(e.x) m *= e.x; setPM(p, m, true); flt($('v-m'), e.t, '#b07a16'); snd('x_rise', 1.1, .45); await sleep(pace + 140); }
-    else if(e.k === 'cw'){ const ce = cardsEl()[e.ci]; if(ce){ ce.classList.remove('pop'); void ce.offsetWidth; ce.classList.add('pop'); } p = e.after.p; m = e.after.m; setPM(p, m, true); if(ce) flt(ce, e.x ? 'x' + (Math.round(e.x * 10) / 10) : (e.p ? '+' + e.p : '') + (e.m ? ' 배수+' + e.m : ''), e.x ? '#b07a16' : '#d9485f'); snd('x_chime', 1.2, .55); dmgNum(Math.round(p * m), 28); await sleep(pace + 140); }
+    else if(e.k === 'ch'){ const t = tiles[e.i]; t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); const c = slots[e.i].querySelector('.chip'); c.textContent = '+' + e.p; c.classList.add('on'); p += e.p; setPM(p, m, true); snd('x_pop2', 1 + e.i * .1, .5); snd('r_hit2', 1.1 + Math.random() * .3, .25); fx(e.i % 2 ? 'clawslash' : 'impact', $('mon'), 110, (Math.random() - .5) * 90, (Math.random() - .5) * 50); dmgNum(Math.round(p * m), 22 + Math.min(14, Math.log10(p * m + 1) * 4)); await sleep(pace); }
+    else if(e.k === 'ct'){ const ce = cardsEl()[e.ci]; if(ce){ ce.classList.remove('pop'); void ce.offsetWidth; ce.classList.add('pop'); } p += e.p; m += e.m; setPM(p, m, true); flt(tiles[e.i], (e.p ? '+' + e.p : '') + (e.p && e.m ? ' ' : '') + (e.m ? '배수+' + e.m : ''), e.m ? '#d9485f' : '#3b6d96'); if(ce) fx(e.m ? 'blueelec' : 'greenhit', ce, 80); snd(e.m ? 'x_chime' : 'x_ding', 1 + e.i * .08, .5); dmgNum(Math.round(p * m), 26); await sleep(pace); }
+    else if(e.k === 'bonus'){ if(e.m) m += e.m; if(e.x) m *= e.x; setPM(p, m, true); flt($('v-m'), e.t, '#b07a16'); fx(e.x ? 'phoenix' : /연속/.test(e.t) ? 'combo' : 'spd', e.x ? $('mon') : $('v-m'), e.x ? 220 : 140); snd('x_rise', 1.1, .45); await sleep(pace + 140); }
+    else if(e.k === 'cw'){ const ce = cardsEl()[e.ci]; if(ce){ ce.classList.remove('pop'); void ce.offsetWidth; ce.classList.add('pop'); } p = e.after.p; m = e.after.m; setPM(p, m, true); if(ce) fx(e.x ? 'whitehot' : 'blueelec', ce, 90); if(ce) flt(ce, e.x ? 'x' + (Math.round(e.x * 10) / 10) : (e.p ? '+' + e.p : '') + (e.m ? ' 배수+' + e.m : ''), e.x ? '#b07a16' : '#d9485f'); snd('x_chime', 1.2, .55); dmgNum(Math.round(p * m), 28); await sleep(pace + 140); }
   }
   const total = r.total; S.best = Math.max(S.best, total); S.dmgTot += total;
   const big = $('big'); big.textContent = fmt(total); big.classList.remove('go'); void big.offsetWidth; big.classList.add('go');
   snd('r_slam', 1, .6); snd('r_crit', 1, .35); dmgNum(total, 44);
+  fx(total >= 2000 ? 'crossslash' : total >= 600 ? 'fireimpact' : 'hit', $('mon'), total >= 2000 ? 300 : 230); if(total >= 5000) fx('legend', $('mon'), 320);
   const arena = $('arena'); arena.classList.remove('stage-shake'); void arena.offsetWidth; arena.classList.add('stage-shake');
   R.hp = Math.max(0, R.hp - total); paintHP();
   if(BOSSMODE){ try{ P && P.postMessage({ wgWordatro: 'dmg', v: total, word }, '*'); }catch(e){} }
@@ -485,7 +577,7 @@ async function monsterHits(){
   await sleep(250);
   const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
   const st = $('s-play'); st.classList.remove('stage-shake'); void st.offsetWidth; st.classList.add('stage-shake');
-  snd('r_hit1', 1, .6); S.hearts--; paintHearts();
+  snd('r_hit1', 1, .6); fx('slashfrenzy', $('inbox'), 260); S.hearts--; paintHearts();
   const all = Dict.list(S.L, R.prompt), com = S.L === 'ko' && Dict.common ? all.filter(w => Dict.common.has(w)) : [];
   const ex = pick(com.length ? com : all.slice(0, 300)) || '';
   $('msg').textContent = ex ? `시간 끝! 예를 들면 '${S.L === 'en' ? ex.toUpperCase() : ex}'` : '시간 끝!'; $('msg').className = 'msg no';
@@ -498,7 +590,7 @@ async function monsterHits(){
 /* ---------- 카드 고르기 ---------- */
 let OFFER = null, picked = -1;
 async function stageClear(){
-  const mon = $('mon'); mon.classList.add('dead'); snd('x_win2', 1, .55); banner('잡았다!');
+  const mon = $('mon'); fx('bomb', mon, 300); mon.classList.add('dead'); snd('x_win2', 1, .55); banner('잡았다!'); setTimeout(() => fx('confetti', $('arena'), 380), 400);
   const heal = 1 + lvOf('life'); S.hearts = Math.min(S.maxH, S.hearts + heal);
   try{ $('in').blur(); }catch(e){}
   await sleep(1300); mon.classList.remove('dead');
@@ -548,7 +640,10 @@ function paintLang(){ $('lg-ko').classList.toggle('on', L === 'ko'); $('lg-en').
   $('demo').innerHTML = w.map((c, i) => `<div class="tile ${L === 'en' ? 'en' : ''}" style="transform:rotate(${[-5, 3, -2][i]}deg)">${c}<span class="pt">${chPts(c, L)}</span></div>`).join(''); }
 $('lg-ko').onclick = () => { L = 'ko'; try{ localStorage.setItem('wd_lang2', L); }catch(e){} snd('x_tap'); paintLang(); };
 $('lg-en').onclick = () => { L = 'en'; try{ localStorage.setItem('wd_lang2', L); }catch(e){} snd('x_tap'); paintLang(); };
-function toMenu(){ show('s-menu'); paintLang(); }
+function paintMons(){ document.querySelectorAll('#mons button').forEach(b => b.classList.toggle('on', b.dataset.v === MTHEME)); }
+document.querySelectorAll('#mons button').forEach(b => b.onclick = () => { MTHEME = b.dataset.v; try{ localStorage.setItem('wd_mon', MTHEME); }catch(e){} snd('x_tap'); paintMons(); });
+paintMons();
+function toMenu(){ show('s-menu'); paintLang(); paintMons(); }
 async function begin(){
   ac(); reported = false;
   $('go').disabled = true; $('go').textContent = '사전 불러오는 중…';
