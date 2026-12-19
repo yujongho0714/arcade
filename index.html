@@ -27401,6 +27401,63 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         update: function(){}
     };
 
+    /* ======================= 포켓몬 새 게임 3종: 주얼 · 듀엘 · 오토배틀 (혼자 · 컴퓨터) ======================= */
+    const PKG = {
+        pg: { nm: '포켓몬 주얼', file: 'gem/index.html', msg: 'wgGem', sub: '주얼 모아 카드 사기 · 전설 부르기 · 컴퓨터', hero: '주얼을 모아 진짜 포켓몬 카드를 사고, 카드가 모이면 전설 포켓몬이 찾아와요. 15점 먼저 내면 이겨요!', chip: '컴퓨터 1~3명' },
+        dl: { nm: '포켓몬 듀엘', file: 'duel/index.html', msg: 'wgDuel', sub: '카드로 소환 · 칸 이동 전술 · 컴퓨터', hero: '카드로 포켓몬을 불러 판 위에서 움직이고 싸워요. 상대 대장 체력을 0으로 만들면 이겨요!', chip: '1대1 컴퓨터' },
+        at: { nm: '포켓몬 오토배틀', file: 'tft/index.html', msg: 'wgTft', sub: '사고 배치하면 알아서 싸움 · 4명 생존', hero: '상점에서 포켓몬을 사서 판에 놓으면 알아서 싸워요. 같은 포켓몬 3마리면 별이 올라가요. 마지막까지 남으면 1등!', chip: '4명 생존전' }
+    };
+    WG.CAP = WG.CAP || {};
+    Object.keys(PKG).forEach(id => {
+        const g = PKG[id];
+        GAMES[id] = { nm: g.nm, ic: 'assets/arcade/' + id + '_ic.webp', cat: 'board', ready: true, sub: g.sub };
+        WG.CAP[id] = 2;
+        GM[id] = {
+            unit: '점',
+            start: async function(d){
+                const pl0 = d.players || {}, ord = (d.order || []).filter(x => !(pl0[x] || {}).cpu).slice(0, 1);
+                if(!ord.length) return toast('시작할 수 없어요');
+                const now = srvNow(), upd = { status: 'playing', seats: ord, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+                upd[id] = { at: now };
+                ord.forEach(x => { upd['players/' + x + '/out'] = null; upd['players/' + x + '/ok'] = 0; upd['players/' + x + '/score'] = 0; });
+                try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+            },
+            tick: function(){},
+            rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(x => ({ id: x, v: (pl[x] || {}).score || 0, sub: ((pl[x] || {}).score || 0) + '점' })); },
+            build: function(){ frameScreen('gm-' + id, 'wg' + id, g.file); },
+            update: function(){}
+        };
+    });
+    {
+        const _rq = WG.renderQuizCreate;
+        WG.renderQuizCreate = function(){
+            const C = WG.qc; if(PKG[C.game]) C.max = 1; _rq();
+            if(!PKG[C.game]) return; const g = PKG[C.game];
+            const hero = document.querySelector('.wgq-hero small'), row = document.querySelector('.wga-row2');
+            if(hero) hero.textContent = g.hero;
+            if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>${g.chip}</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
+        };
+        const _wt = OnlineUI.renderWaiting.bind(OnlineUI);
+        OnlineUI.renderWaiting = function(data){ _wt(data); if(!data || !PKG[data.game]) return; soloBot(data, data.game); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">${PKG[data.game].nm}</span><span>혼자</span><span>${PKG[data.game].chip}</span>`; };
+        addEventListener('message', e => {
+            const m = e.data; if(!m || typeof m !== 'object') return;
+            for(const id in PKG){
+                const v = m[PKG[id].msg]; if(!v) continue;
+                if(v === 'close'){ try{ OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave(); }catch(_){} return; }
+                if(v === 'end'){
+                    const sig = id + ':' + (Online.code || '') + ':' + Date.now().toString().slice(0, -4); if(WG['_' + id + 'Sig'] === sig) return; WG['_' + id + 'Sig'] = sig;
+                    const place = m.place || (m.win ? 1 : 2);
+                    const gold = id === 'at' ? [0, 120, 70, 40, 20][place] || 20 : (m.win ? 80 : 20), exp = id === 'at' ? [0, 80, 50, 30, 15][place] || 15 : (m.win ? 50 : 15);
+                    try{ WG.reward(gold, exp); }catch(_){}
+                    try{ WG.stat(id, g => { g.p = (g.p || 0) + 1; if(m.win) g.w = (g.w || 0) + 1; }); }catch(_){}
+                    try{ const d = Online.lastData; if(d && d.game === id && Online.roomRef) Online.roomRef.update({ ['players/' + Online.myId + '/score']: m.score != null ? m.score : (m.win ? 1 : 0) }).catch(() => {}); }catch(_){}
+                    toast((m.win ? '이겼어요! ' : (id === 'at' ? place + '등 · ' : '수고했어요. ')) + '골드 +' + gold + ' · 경험치 +' + exp);
+                }
+                return;
+            }
+        });
+    }
+
     /* ======================= 루미큐브 ======================= */
     GAMES.rk = { nm: '루미큐브', ic: 'assets/arcade/rk_ic.webp', cat: 'board', ready: true, sub: '2.5D 숫자 패 · 컴퓨터 · 친구 2~4명' };
     WG.CAP = WG.CAP || {}; WG.CAP.rk = 4; WG.CAP.wd = 2;
@@ -27480,7 +27537,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         try{ const body = document.querySelector('#online-ov .wgp-body'); if(body && !body.querySelector('.wgp-new')){
             const tile = k => { const g = GAMES[k]; return `<button type="button" class="wgp-tile pxbox" onclick="WG.gameSet('${k}')"><img src="${g.ic}" alt=""><span><b>${g.nm}</b><small>${g.sub}</small></span></button>`; };
             const sec = body.querySelector('.wgp-sec');
-            const html = `<div class="wgp-sec wgp-new"><b>새 게임</b><small>단어 카드 · 숫자 패</small></div><div class="wgp-grid">${['wd', 'rk'].map(tile).join('')}</div>`;
+            const html = `<div class="wgp-sec wgp-new"><b>새 게임</b><small>단어 카드 · 숫자 패 · 포켓몬 카드</small></div><div class="wgp-grid">${['wd', 'rk', 'pg', 'dl', 'at'].map(tile).join('')}</div>`;
             if(sec) sec.insertAdjacentHTML('beforebegin', html); else body.insertAdjacentHTML('beforeend', html); } }catch(e){}
         return r;
     };

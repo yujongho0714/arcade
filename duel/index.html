@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>포켓몬 듀엘</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'Do Hyeon',sans-serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:420px;height:860px;transform-origin:50% 50%;overflow:hidden;background:#0b1e24}
+#bg{position:absolute;left:-10px;top:0;width:440px;height:620px;background-size:cover;background-position:center top}
+#shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.05) 16%,rgba(0,0,0,0) 55%,#081a20 74%)}
+.pks{position:absolute;left:50%;bottom:0;image-rendering:pixelated;pointer-events:none}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+#cv{position:absolute;left:0;top:0;width:420px;height:600px}
+#units{position:absolute;left:0;top:0;width:420px;height:600px;pointer-events:none}
+.u{position:absolute;width:0;height:0;transition:left .32s ease,top .32s ease}
+.u .sh{position:absolute;left:-22px;top:-8px;width:44px;height:14px;border-radius:50%;background:rgba(0,0,0,.4)}
+.u .ring{position:absolute;left:-26px;top:-10px;width:52px;height:18px;border-radius:50%;border:2px solid}
+.u .bd{position:absolute;left:0;top:0;width:0;height:0}
+.u .st{position:absolute;top:4px;width:26px;height:27px;background-size:contain;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:14px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000;padding-top:1px}
+.u .sa{left:-30px;background-image:url(../assets/duel/icon_atk.png)}
+.u .sv{left:4px;background-image:url(../assets/duel/icon_hp.png)}
+.u.gen .sv{background-image:url(../assets/duel/icon_general_hp.png)}
+.u.done .bd{filter:saturate(.45) brightness(.8)}
+/*c*/.u .crown{position:absolute;left:-14px;top:-96px;width:28px;text-align:center;font-family:'Black Han Sans';font-size:11px;background:rgba(0,0,0,.6);border-radius:6px}
+.dmg{position:absolute;font-family:'Black Han Sans';font-size:30px;z-index:70;pointer-events:none;animation:dmg .9s ease-out forwards;text-shadow:3px 0 #8a0010,-3px 0 #8a0010,0 3px #8a0010,0 -3px #8a0010,3px 4px 0 #300}
+.dmg.heal{text-shadow:3px 0 #0a6a2a,-3px 0 #0a6a2a,0 3px #0a6a2a,0 -3px #0a6a2a}
+@keyframes dmg{0%{transform:translate(-50%,0) scale(.6)}20%{transform:translate(-50%,-18px) scale(1.25)}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
+.hd{position:absolute;left:8px;right:8px;display:flex;align-items:center;gap:8px}
+#top{top:6px}
+.por{width:46px;height:46px;border-radius:50%;border:3px solid;background:rgba(0,0,0,.55);position:relative;overflow:hidden;flex:none}
+.por .pks{bottom:-6px}
+.hd .nm{font-family:'Black Han Sans';font-size:15px}
+.hd .sub{font-size:12px;color:#cfe6ff}
+.manab{display:flex;align-items:center;gap:1px;margin-left:auto}
+.manab img{width:15px;height:17px}
+.manab b{font-family:'Black Han Sans';font-weight:400;font-size:16px;color:#8fe0ff;margin-left:4px}
+#mine{top:566px}
+#info{position:absolute;left:8px;right:8px;top:616px;height:28px;border-radius:9px;background:rgba(0,0,0,.45);font-size:14px;display:flex;align-items:center;justify-content:center;color:#d8f3ff;white-space:nowrap;overflow:hidden}
+#hand{position:absolute;left:0;right:0;top:650px;height:150px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:4px}
+.hc{width:76px;height:106px;margin:0 -4px;position:relative;border-radius:8px;border:3px solid #4ac0ff;box-shadow:0 8px 14px rgba(0,0,0,.6);transition:transform .15s}
+.hc.no{border-color:rgba(255,255,255,.25);filter:brightness(.6)}
+.hc.sel{transform:translateY(-22px) scale(1.06);border-color:#ffd36b;z-index:5}
+.hc .cost{position:absolute;left:-8px;top:-10px;width:30px;height:33px;background:url(../assets/duel/icon_mana.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:16px;text-shadow:1px 0 #024,-1px 0 #024,0 1px #024,0 -1px #024}
+.hc .sts{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:space-between;padding:0 2px}
+.hc .sts span{width:28px;height:29px;background-size:contain;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:14px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000}
+.hc .ab{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:11px;background:rgba(0,0,0,.72);padding:1px 0}
+#btns{position:absolute;left:8px;right:8px;bottom:8px;height:52px;display:flex;gap:8px}
+.btn{flex:1;height:52px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:18px;background-size:100% 100%;background-repeat:no-repeat}
+#endb{background-image:url(../assets/duel/button_end_turn_mine.png);color:#3a2a00;flex:1.3}
+#endb.en{background-image:url(../assets/duel/button_end_turn_enemy.png);color:#ddd}
+#repb{background-image:url(../assets/duel/button_primary.png);font-size:16px}
+#repb.x{opacity:.35}
+#banner{position:absolute;left:0;right:0;top:250px;height:90px;display:none;align-items:center;justify-content:center;z-index:75;background:linear-gradient(90deg,transparent,rgba(0,0,0,.7),transparent);font-family:'Black Han Sans';font-size:40px;letter-spacing:2px;animation:ban 1.1s ease forwards}
+@keyframes ban{0%{transform:scaleY(0)}15%{transform:scaleY(1)}80%{opacity:1}100%{opacity:0}}
+.ib{position:absolute;width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:6}
+.ib svg{width:20px;height:20px}
+/* 메뉴·결과 */
+#s-menu,#s-res{background:rgba(5,15,20,.94);z-index:90}
+.logo{position:absolute;left:0;right:0;top:70px;text-align:center}
+.logo .t{font-family:'Black Han Sans';font-size:50px;color:#bff0ff;text-shadow:0 4px 0 #0a4a6a,0 0 24px rgba(80,200,255,.6)}
+.logo .s{font-size:17px;color:#d8f3ff;margin-top:6px}
+.vs{position:absolute;left:0;right:0;top:190px;height:150px}
+.vs .a,.vs .b{position:absolute;bottom:0;width:120px;height:140px}
+.vs .a{left:60px}.vs .b{right:60px}
+.vs .x{position:absolute;left:0;right:0;top:50px;text-align:center;font-family:'Black Han Sans';font-size:40px;color:#ffd36b}
+.how{position:absolute;left:24px;right:24px;top:370px;background:rgba(0,0,0,.4);border:2px solid #2a6a80;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;color:#d8f3ff}
+.how b{font-family:'Black Han Sans';font-weight:400;color:#ffd36b}
+.big{position:absolute;left:24px;right:24px;height:62px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:24px;background-size:100% 100%}
+#go{bottom:104px;background-image:url(../assets/duel/button_end_turn_mine.png);color:#3a2a00}
+#back{bottom:30px;height:54px;background:rgba(0,0,0,.5);border:2px solid #2a6a80;border-radius:14px;color:#d8f3ff;font-size:19px}
+.rt{position:absolute;left:0;right:0;top:170px;text-align:center;font-family:'Black Han Sans';font-size:54px}
+.rmon{position:absolute;left:150px;top:260px;width:120px;height:150px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div id="shade"></div>
+  <canvas id="cv" width="840" height="1200"></canvas>
+  <div id="units"></div>
+  <div class="hd" id="top"></div>
+  <div class="hd" id="mine"></div>
+  <div id="info"></div>
+  <div id="hand"></div>
+  <div id="btns"><div class="btn" id="repb">카드 바꾸기</div><div class="btn" id="endb">턴 끝</div></div>
+  <div class="ib" id="snd" style="left:8px;top:60px"></div>
+  <div class="ib" id="quit" style="left:8px;top:100px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  <div id="banner"></div>
+  <div class="scr on" id="s-menu">
+    <div class="logo"><div class="t">포켓몬 듀엘</div><div class="s">카드로 포켓몬을 불러 상대 대장을 쓰러뜨려요</div></div>
+    <div class="vs"><div class="a" id="vsa"></div><div class="x">VS</div><div class="b" id="vsb"></div></div>
+    <div class="how"><b>내 차례에</b><br>· 카드를 눌러 <b>반짝이는 칸</b>에 포켓몬을 불러요 (마나만큼)<br>· 내 포켓몬을 누르고 파란 칸으로 이동, 빨간 표시를 눌러 공격<br>· 불꽃: 바로 공격 · 물: 대장 회복 · 풀: 매 턴 회복<br>· 전기: 나오자마자 번개 · 에스퍼: 멀리서도 공격<br>· 상대 <b>대장</b>의 체력을 0으로 만들면 이겨요</div>
+    <div class="big" id="go">대결 시작</div>
+    <div class="big" id="back">오락실로</div>
+  </div>
+  <div class="scr" id="s-res"><div class="rt" id="rt"></div><div class="rmon" id="rmon"></div>
+    <div class="big" id="again" style="bottom:110px;background-image:url(../assets/duel/button_end_turn_mine.png);color:#3a2a00">한 판 더</div>
+    <div class="big" id="tomenu" style="bottom:36px;height:54px;background:rgba(0,0,0,.5);border:2px solid #2a6a80;border-radius:14px;color:#d8f3ff;font-size:19px">처음으로</div></div>
+</div>
+<script src="../pk/pklib.js"></script>
+<script>
+const P = window.parent !== window ? window.parent : null;
+const $ = id => document.getElementById(id), K = PKL, T = K.T;
+K.fit($('stage'), 420, 860);
+const SFX = { summon: 'd_unit_deploy_1', legend: 'd_summonlegendary', turn: 'd_ui_yourturn', hit1: 'd_unit_physical_1', hit2: 'd_unit_physical_2', move: 'd_unit_run_charge_1', sel: 'd_ui_select', err: 'd_ui_error', win: 'd_victory_match', burn: 'd_ui_cardburn', die: 'd_ui_explosion', mana: 'd_tile_mana' };
+K.preload(Object.values(SFX).concat(['x_lose']));
+const sfx = (n, r, v) => K.snd(SFX[n] || n, r, v);
+$('bg').style.backgroundImage = `url(../assets/duel/bg${1 + Math.floor(Math.random() * 3)}.jpg)`;
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function paintSnd(){ $('snd').innerHTML = K.muted ? ICON_OFF : ICON_ON; } $('snd').onclick = () => { K.setMute(!K.muted); paintSnd(); }; paintSnd();
+function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
+$('back').onclick = () => { try{ if(P) P.postMessage({ wgDuel: 'close' }, '*'); else history.back(); }catch(e){} };
+$('quit').onclick = () => { if(confirm('그만할까요?')){ G = null; show('s-menu'); } };
+(function menuMons(){ const a = document.createElement('div'); $('vsa').appendChild(a); K.sprite(a, 'PIKACHU', { h: 110, dir: 'fr' }); const b = document.createElement('div'); $('vsb').appendChild(b); K.sprite(b, 'GENGAR', { h: 110, dir: 'fl' }); })();
+
+/* ---------- 판 (원근: 아래쪽 가장자리를 축으로 뒤로 눕힘) ---------- */
+const COLS = 5, ROWS = 9, S = 66, Wp = COLS * S, Hp = ROWS * S, L = (420 - Wp) / 2, YB = 556, D = 1000, TH = 37 * Math.PI / 180, SN = Math.sin(TH), CS = Math.cos(TH), OX = 210, OY = 0;
+function proj(px, py){ const dy = Hp - py, k = D / (D + dy * SN); return { x: OX + (L + px - OX) * k, y: OY + (YB - dy * CS - OY) * k, k }; }
+const P2 = (c, r, fx = .5, fy = .5) => proj((c + fx) * S, (r + fy) * S);
+function unproj(X, Y){ const dy = (YB - Y) * D / (Y * SN + CS * D); if(dy < 0 || dy > Hp) return null; const k = D / (D + dy * SN); const px = (X - OX) / k + OX - L, py = Hp - dy; if(px < 0 || px >= Wp) return null; return { c: Math.floor(px / S), r: Math.floor(py / S) }; }
+const cv = $('cv'), cx = cv.getContext('2d'); cx.scale(2, 2);
+const IMG = {}; ['tile_attack', 'tile_hover'].forEach(n => { const i = new Image(); i.src = '../assets/duel/' + n + '.png'; i.onload = () => draw(); IMG[n] = i; });
+let HL = {}; // 'c,r' → 'move' | 'atk' | 'sum' | 'sel'
+function quad(c, r, inset = 0){ const a = proj(c * S + inset, r * S + inset), b = proj((c + 1) * S - inset, r * S + inset), d = proj((c + 1) * S - inset, (r + 1) * S - inset), e = proj(c * S + inset, (r + 1) * S - inset); return [a, b, d, e]; }
+function draw(){
+  cx.clearRect(0, 0, 420, 600);
+  // 바닥 판
+  const o = quad(0, 0).concat(); const tl = proj(-6, -6), tr = proj(Wp + 6, -6), br = proj(Wp + 6, Hp + 6), bl = proj(-6, Hp + 6);
+  cx.beginPath(); cx.moveTo(tl.x, tl.y); cx.lineTo(tr.x, tr.y); cx.lineTo(br.x, br.y); cx.lineTo(bl.x, bl.y); cx.closePath(); cx.fillStyle = 'rgba(6,22,30,.38)'; cx.fill();
+  const t = performance.now() / 1000;
+  for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+    const q = quad(c, r, 1.5), h = HL[c + ',' + r];
+    cx.beginPath(); q.forEach((p, i) => i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y)); cx.closePath();
+    cx.fillStyle = h === 'move' ? 'rgba(120,220,255,.42)' : h === 'sum' ? 'rgba(150,255,200,.36)' : h === 'sel' ? 'rgba(255,215,110,.45)' : h === 'atk' ? 'rgba(255,70,70,.34)' : ((c + r) % 2 ? 'rgba(10,40,52,.42)' : 'rgba(14,48,60,.42)');
+    cx.fill(); cx.strokeStyle = h ? 'rgba(255,255,255,.8)' : 'rgba(180,230,255,.22)'; cx.lineWidth = h ? 1.5 : 1; cx.stroke();
+    if(h === 'atk' && IMG.tile_attack.complete){ const m = P2(c, r), s = S * m.k * .8 * (1 + .06 * Math.sin(t * 6)); cx.save(); cx.translate(m.x, m.y); cx.scale(1, CS); cx.drawImage(IMG.tile_attack, -s / 2, -s / 2, s, s); cx.restore(); }
+  }
+}
+(function anim(){ if(Object.values(HL).includes('atk')) draw(); requestAnimationFrame(anim); })();
+/* ---------- 카드 ---------- */
+let UID = 0;
+function cardOf(p){
+  const e = K.entry(p.k); const st = (e && e.st) || [50, 50, 50, 50, 50, 50], bst = st.reduce((a, b) => a + b, 0);
+  let cost; if(p.tier === 1) cost = bst < 300 ? 1 : bst < 400 ? 2 : 3; else if(p.tier === 2) cost = bst < 420 ? 3 : bst < 480 ? 4 : 5; else if(p.tier === 3) cost = bst < 520 ? 5 : bst < 540 ? 6 : 7; else cost = 8;
+  const B = p.t === 'L' ? 17 : cost * 2 + 1, at = Math.max(st[1], st[3]), bulk = (st[0] + st[2] + st[4]) / 3, sh = at / (at + bulk);
+  const atk = Math.max(1, Math.round(B * sh)), hp = Math.max(1, B - atk + 1);
+  return { id: UID++, nm: p.nm, k: p.k, t: p.t, tier: p.tier, ai: p.ai, cost, atk, hp };
+}
+const AB = { f: '돌진', w: '대장 회복', g: '매 턴 회복', e: '번개', p: '원거리', L: '전설' };
+const ABD = { f: '불꽃 · 나오자마자 공격할 수 있어요', w: '물 · 나올 때 내 대장 체력 +3', g: '풀 · 내 차례가 끝나면 체력 1 회복', e: '전기 · 나올 때 상대 하나에 번개 2', p: '에스퍼 · 판 어디든 공격해요', L: '전설 · 나올 때 상대 포켓몬 모두 2 피해, 바로 공격' };
+function makeDeck(){ const pool = K.POOL; const pickT = (tier, n) => K.shuffle(pool.filter(p => p.tier === tier)).slice(0, n);
+  return K.shuffle(pickT(1, 11).concat(pickT(2, 8), pickT(3, 5), pickT(4, 1)).map(cardOf)); }
+/* ---------- 상태 ---------- */
+let G = null, SELU = null, SELC = -1, BUSY = false;
+const GENS = ['GENGAR', 'CHARIZARD', 'BLASTOISE', 'MEWTWO', 'LUGIA'];
+async function start(){
+  await K.loadDex(); show('s-play');
+  const ek = K.pick(GENS), ee = K.entry(ek);
+  G = { turn: 0, no: 0, over: false, units: [], pl: [0, 1].map(i => ({ deck: makeDeck(), hand: [], mana: 0, max: 1, rep: false })) };
+  G.units.push(mkUnit({ nm: '피카츄', k: 'PIKACHU', t: 'e', atk: 2, hp: 25 }, 0, 2, 8, true));
+  G.units.push(mkUnit({ nm: (ee && ee.nm) || '대장', k: ek, t: 'p', atk: 2, hp: 25 }, 1, 2, 0, true));
+  for(const p of G.pl) for(let i = 0; i < 4; i++) p.hand.push(p.deck.pop());
+  G.pl[1].hand.push(G.pl[1].deck.pop());
+  $('units').innerHTML = ''; G.units.forEach(mount);
+  SELU = null; SELC = -1; HL = {}; draw();
+  beginTurn(0);
+}
+function mkUnit(c, side, col, row, gen){ return { id: UID++, nm: c.nm, k: c.k, t: c.t, atk: c.atk, hp: c.hp, max: c.hp, side, c: col, r: row, gen: !!gen, moved: false, acted: false, born: -1, ai: c.ai }; }
+const unitAt = (c, r) => G.units.find(u => u.c === c && u.r === r && u.hp > 0);
+const gen = side => G.units.find(u => u.gen && u.side === side);
+function mount(u){
+  const el = document.createElement('div'); el.className = 'u' + (u.gen ? ' gen' : ''); el.id = 'u' + u.id;
+  el.innerHTML = `<div class="sh"></div><div class="ring" style="border-color:${u.side ? 'rgba(255,90,90,.75)' : 'rgba(90,200,255,.75)'}"></div><div class="bd"></div><div class="st sa">${u.atk}</div><div class="st sv">${u.hp}</div>`;
+  $('units').appendChild(el); const sp = document.createElement('div'); el.querySelector('.bd').appendChild(sp);
+  K.sprite(sp, u.k, { sc: u.gen ? 2.4 : 2.1, foot: .2, dir: u.side ? 'f' : 'b' }); u.sp = sp; u.el = el; place(u);
+}
+function place(u){ const m = P2(u.c, u.r, .5, .62); u.el.style.left = m.x + 'px'; u.el.style.top = m.y + 'px'; u.el.style.zIndex = 10 + u.r; u.el.querySelector('.bd').style.transform = `scale(${m.k})`; u.el.querySelector('.sh').style.transform = u.el.querySelector('.ring').style.transform = `scale(${m.k})`; }
+function paintUnit(u){ if(!u.el) return; u.el.querySelector('.sa').textContent = u.atk; u.el.querySelector('.sv').textContent = u.hp; u.el.classList.toggle('done', u.side === G.turn && u.acted); }
+function face(u, tc, tr){ const dx = Math.sign(tc - u.c), dy = Math.sign(tr - u.r); const m = { '0,1': 'f', '1,1': 'fr', '1,0': 'r', '1,-1': 'br', '0,-1': 'b', '-1,-1': 'bl', '-1,0': 'l', '-1,1': 'fl' }; const d = m[dx + ',' + dy]; if(d) K.setDir(u.sp, d); }
+function rest(u){ K.setDir(u.sp, u.side ? 'f' : 'b'); }
+/* ---------- 규칙 ---------- */
+const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const inB = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
+function moveTiles(u){
+  if(u.moved || u.acted || u.born === G.no) return [];
+  const out = [], seen = { [u.c + ',' + u.r]: 0 }, q = [[u.c, u.r, 0]];
+  while(q.length){ const [c, r, d] = q.shift(); if(d === 2) continue;
+    for(const [dc, dr] of N8.slice(0, 4)){ const nc = c + dc, nr = r + dr, key = nc + ',' + nr; if(!inB(nc, nr) || key in seen) continue; const o = unitAt(nc, nr); if(o && o.side !== u.side) continue; seen[key] = d + 1; q.push([nc, nr, d + 1]); if(!o) out.push([nc, nr]); } }
+  return out;
+}
+const ranged = u => u.t === 'p' && !u.gen;
+const near = (a, b) => Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)) === 1;
+function canAttackNow(u){ return !u.acted && (u.born !== G.no || u.rush); }
+function targets(u){ if(!canAttackNow(u)) return []; return G.units.filter(o => o.hp > 0 && o.side !== u.side && (ranged(u) || near(u, o))); }
+function sumTiles(side){ const out = []; const mine = G.units.filter(u => u.side === side && u.hp > 0); for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){ if(unitAt(c, r)) continue; if(mine.some(u => Math.max(Math.abs(u.c - c), Math.abs(u.r - r)) === 1)) out.push([c, r]); } return out; }
+/* ---------- 그리기 (패·정보) ---------- */
+function paintHUD(){
+  const me = G.pl[0], op = G.pl[1], g0 = gen(0), g1 = gen(1);
+  const mana = (p, side) => `<div class="manab">${Array.from({ length: 9 }, (_, i) => `<img src="../assets/duel/icon_mana.png" style="opacity:${i < p.mana ? 1 : i < p.max ? .35 : .12};filter:${i < p.mana ? 'none' : 'grayscale(1)'}">`).join('')}<b>${p.mana}/${p.max}</b></div>`;
+  $('top').innerHTML = `<div class="por" style="border-color:#e85a5a" id="ptop"></div><div><div class="nm">${g1.nm} 대장</div><div class="sub">체력 ${g1.hp} · 손패 ${op.hand.length} · 덱 ${op.deck.length}</div></div>${mana(op)}`;
+  $('mine').innerHTML = `<div class="por" style="border-color:#4ac0ff" id="pmine"></div><div><div class="nm">나 · ${g0.nm} 대장</div><div class="sub">체력 ${g0.hp} · 덱 ${me.deck.length}</div></div>${mana(me)}`;
+  [['ptop', g1.k], ['pmine', g0.k]].forEach(([id, k]) => { const d = document.createElement('div'); $(id).appendChild(d); K.sprite(d, k, { h: 48 }); });
+  const my = G.turn === 0 && !G.over;
+  $('hand').innerHTML = me.hand.map((c, i) => `<div class="hc${SELC === i ? ' sel' : ''}${my && c.cost <= me.mana ? '' : ' no'}" data-i="${i}" style="${K.cardBg(c.ai)};transform:${SELC === i ? '' : `rotate(${(i - (me.hand.length - 1) / 2) * 4}deg) translateY(${Math.abs(i - (me.hand.length - 1) / 2) * 4}px)`}"><div class="cost">${c.cost}</div><div class="ab">${AB[c.t]}</div><div class="sts"><span style="background-image:url(../assets/duel/icon_atk.png)">${c.atk}</span><span style="background-image:url(../assets/duel/icon_hp.png)">${c.hp}</span></div></div>`).join('');
+  document.querySelectorAll('#hand .hc').forEach(el => el.onclick = e => { e.stopPropagation(); tapCard(+el.dataset.i); });
+  $('endb').className = 'btn' + (my ? '' : ' en'); $('endb').textContent = my ? '턴 끝' : '상대 차례';
+  $('repb').className = 'btn' + (my && !me.rep && SELC >= 0 ? '' : ' x');
+  G.units.forEach(paintUnit);
+}
+function info(msg){ $('info').textContent = msg; }
+function clearSel(){ SELU = null; SELC = -1; HL = {}; draw(); }
+/* ---------- 내 조작 ---------- */
+function tapCard(i){
+  if(BUSY || G.turn !== 0 || G.over) return; const c = G.pl[0].hand[i];
+  if(SELC === i){ clearSel(); paintHUD(); info(''); return; }
+  clearSel(); SELC = i; sfx('sel', 1, .5);
+  if(c.cost > G.pl[0].mana){ info(`${c.nm} · 마나 ${c.cost} 필요 (지금 ${G.pl[0].mana})`); }
+  else { sumTiles(0).forEach(([x, y]) => HL[x + ',' + y] = 'sum'); info(`${c.nm} 공${c.atk} 체${c.hp} · ${ABD[c.t]}`); }
+  draw(); paintHUD();
+}
+$('stage').addEventListener('click', e => {
+  if(!G || G.over || BUSY || G.turn !== 0) return; if(e.target.closest('#hand,#btns,.ib,.scr')) return;
+  const s = $('stage').getBoundingClientRect(), k = K.scale || 1, X = (e.clientX - s.left) / k, Y = (e.clientY - s.top) / k;
+  let t = unproj(X, Y); if(!t){ // 포켓몬 몸을 눌렀을 수도
+    const hit = G.units.find(u => { const m = P2(u.c, u.r, .5, .62); return u.hp > 0 && Math.abs(X - m.x) < 26 * m.k && Y < m.y && Y > m.y - 64 * m.k; }); if(hit) t = { c: hit.c, r: hit.r }; else return; }
+  // 몸 위쪽을 누르면 그 칸
+  const body = G.units.find(u => { const m = P2(u.c, u.r, .5, .62); return u.hp > 0 && Math.abs(X - m.x) < 24 * m.k && Y < m.y + 4 && Y > m.y - 62 * m.k; });
+  if(body && !(HL[t.c + ',' + t.r] && !unitAt(t.c, t.r))) t = { c: body.c, r: body.r };
+  tapTile(t.c, t.r);
+});
+function tapTile(c, r){
+  const key = c + ',' + r, u = unitAt(c, r), h = HL[key];
+  if(SELC >= 0){ const card = G.pl[0].hand[SELC]; if(h === 'sum' && card.cost <= G.pl[0].mana){ const i = SELC; clearSel(); summon(0, i, c, r); return; } clearSel(); paintHUD(); }
+  if(SELU && h === 'move'){ const s = SELU; clearSel(); moveU(s, c, r).then(() => { selectU(s); }); return; }
+  if(SELU && h === 'atk' && u){ const s = SELU; clearSel(); attack(s, u); return; }
+  if(u && u.side === 0){ if(SELU === u){ clearSel(); info(''); return; } selectU(u); return; }
+  if(u && u.side === 1){ clearSel(); info(`상대 ${u.nm} · 공${u.atk} 체${u.hp}/${u.max}${u.gen ? ' · 대장' : ' · ' + ABD[u.t]}`); return; }
+  clearSel(); info('');
+}
+function selectU(u){
+  clearSel(); if(u.hp <= 0 || G.turn !== 0) return; SELU = u; HL[u.c + ',' + u.r] = 'sel';
+  moveTiles(u).forEach(([x, y]) => HL[x + ',' + y] = 'move'); targets(u).forEach(o => HL[o.c + ',' + o.r] = 'atk');
+  const can = moveTiles(u).length + targets(u).length; sfx('sel', 1.1, .45);
+  info(`${u.nm} · 공${u.atk} 체${u.hp}/${u.max}${can ? (u.moved ? ' · 공격할 상대를 눌러요' : ' · 파란 칸으로 이동, 빨간 표시는 공격') : ' · 이번 차례엔 다 했어요'}`);
+  draw(); paintHUD();
+}
+$('endb').onclick = e => { e.stopPropagation(); if(!G || G.turn !== 0 || BUSY || G.over) return; clearSel(); endTurn(); };
+$('repb').onclick = e => { e.stopPropagation(); const me = G && G.pl[0]; if(!G || G.turn !== 0 || BUSY || me.rep || SELC < 0) return; const c = me.hand.splice(SELC, 1)[0]; me.deck.unshift(c); K.shuffle(me.deck); me.hand.push(me.deck.pop()); me.rep = true; clearSel(); sfx('burn'); info('카드를 바꿨어요'); paintHUD(); };
+/* ---------- 행동 ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function floatNum(u, n, heal){ const m = P2(u.c, u.r, .5, .62); const d = document.createElement('div'); d.className = 'dmg' + (heal ? ' heal' : ''); d.textContent = (heal ? '+' : '-') + n; d.style.left = m.x + 'px'; d.style.top = (m.y - 70 * m.k) + 'px'; $('stage').appendChild(d); setTimeout(() => d.remove(), 950); }
+function fxAt(u, name, size){ const m = P2(u.c, u.r, .5, .62); K.fx($('stage'), name, m.x, m.y - 26 * m.k, size * m.k); }
+function hurt(u, n){ if(n <= 0 || u.hp <= 0) return; u.hp = Math.max(0, u.hp - n); floatNum(u, n); K.play(u.sp, 'hurt'); paintUnit(u); }
+function heal(u, n){ const h = Math.min(n, u.max - u.hp); if(h <= 0) return; u.hp += h; floatNum(u, h, true); paintUnit(u); }
+async function cleanup(){
+  const dead = G.units.filter(u => u.hp <= 0 && !u.gone); for(const u of dead){ u.gone = true; fxAt(u, 'p_poof', 90); sfx('die', 1.2, .5); u.el.style.transition = 'opacity .5s'; u.el.style.opacity = '0'; setTimeout(() => u.el.remove(), 520); }
+  G.units = G.units.filter(u => u.hp > 0 || u.gen);
+  if(dead.length) await sleep(350);
+  const lost = [0, 1].find(s => gen(s).hp <= 0); if(lost != null) return finish(lost === 1), true;
+  return false;
+}
+async function summon(side, i, c, r){
+  const p = G.pl[side], card = p.hand.splice(i, 1)[0]; p.mana -= card.cost; BUSY = true;
+  const u = mkUnit(card, side, c, r); u.born = G.no; u.rush = card.t === 'f' || card.t === 'L'; G.units.push(u); mount(u);
+  const m = P2(c, r, .5, .62); K.fx($('stage'), card.t === 'L' ? 'p_holy_pillar' : 'p_mana_burst', m.x, m.y - 10, (card.t === 'L' ? 170 : 110) * m.k);
+  sfx(card.t === 'L' ? 'legend' : 'summon'); paintHUD(); await sleep(420);
+  if(card.t === 'w'){ const g = gen(side); heal(g, 3); fxAt(g, 'p_frost_nova', 100); }
+  if(card.t === 'e'){ const foes = G.units.filter(o => o.side !== side && o.hp > 0); const tgt = foes.filter(o => !o.gen && o.hp <= 2)[0] || K.pick(foes); if(tgt){ fxAt(tgt, 'p_lightning_strike', 120); sfx('hit2'); hurt(tgt, 2); await sleep(380); } }
+  if(card.t === 'L'){ for(const o of G.units.filter(o => o.side !== side && !o.gen && o.hp > 0)){ fxAt(o, 'p_big_explosion', 110); hurt(o, 2); } sfx('hit1'); await sleep(420); }
+  if(await cleanup()) return; BUSY = false; paintHUD();
+}
+async function moveU(u, c, r){ BUSY = true; face(u, c, r); u.c = c; u.r = r; u.moved = true; place(u); sfx('move', 1, .5); await sleep(360); rest(u); BUSY = false; paintHUD(); }
+async function attack(a, d){
+  BUSY = true; face(a, d.c, d.r); a.acted = true; a.moved = true;
+  const dur = K.play(a.sp, 'attack'); await sleep(Math.min(380, dur * .55 || 300));
+  const fxn = ranged(a) ? 'p_dark_explosion' : (K.TYPE_FX[a.t] && a.t !== 'p' ? { f: 'p_big_explosion', w: 'p_frost_nova', g: 'p_crit_hit', e: 'p_thunderclap' }[a.t] || 'p_crit_hit' : 'p_crit_hit');
+  fxAt(d, fxn, 110); sfx(Math.random() < .5 ? 'hit1' : 'hit2'); hurt(d, a.atk); await sleep(320);
+  // 반격
+  if(d.hp > 0 && (near(a, d) || ranged(d))){ face(d, a.c, a.r); K.play(d.sp, 'attack'); await sleep(260); fxAt(a, 'p_crit_hit', 90); sfx('hit1', 1.15); hurt(a, d.atk); await sleep(300); rest(d); }
+  rest(a); if(await cleanup()) return; BUSY = false; paintHUD();
+}
+function beginTurn(side){
+  if(!G || G.over) return; G.turn = side; G.no++;
+  const p = G.pl[side]; p.max = Math.min(9, p.max + 1); p.mana = p.max; p.rep = false;
+  if(p.deck.length && p.hand.length < 6) p.hand.push(p.deck.pop());
+  G.units.forEach(u => { if(u.side === side){ u.moved = false; u.acted = false; } });
+  const b = $('banner'); b.textContent = side ? '상대 차례' : '내 차례'; b.style.color = side ? '#ffb3b3' : '#bff0ff'; b.style.display = 'flex'; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; setTimeout(() => b.style.display = 'none', 1100);
+  if(!side) sfx('turn'); paintHUD(); info(side ? '' : '카드를 내거나 포켓몬을 움직여요');
+  if(side) setTimeout(aiTurn, 1100);
+}
+async function endTurn(){
+  const side = G.turn; BUSY = true;
+  for(const u of G.units.filter(u => u.side === side && u.t === 'g' && !u.gen && u.hp > 0 && u.hp < u.max)){ heal(u, 1); }
+  await sleep(250); BUSY = false; beginTurn(1 - side);
+}
+/* ---------- 컴퓨터 ---------- */
+function dist(a, b){ return Math.max(Math.abs(a.c - b.c), Math.abs(a.r - b.r)); }
+async function aiTurn(){
+  if(!G || G.over || G.turn !== 1) return; const p = G.pl[1], foeG = gen(0), myG = gen(1);
+  // 1) 카드 내기
+  for(let guard = 0; guard < 6; guard++){
+    const play = p.hand.map((c, i) => ({ c, i })).filter(x => x.c.cost <= p.mana).sort((a, b) => b.c.cost - a.c.cost)[0]; if(!play) break;
+    const tiles = sumTiles(1); if(!tiles.length) break;
+    // 원거리는 뒤에, 나머지는 상대 쪽으로
+    tiles.sort((a, b) => { const da = Math.abs(a[0] - foeG.c) + Math.abs(a[1] - foeG.r), db = Math.abs(b[0] - foeG.c) + Math.abs(b[1] - foeG.r); return play.c.t === 'p' ? db - da : da - db; });
+    await summon(1, play.i, tiles[0][0], tiles[0][1]); if(G.over) return; await sleep(450);
+  }
+  // 2) 포켓몬 움직이고 공격 (대장은 마지막)
+  const order = G.units.filter(u => u.side === 1 && u.hp > 0).sort((a, b) => (a.gen ? 1 : 0) - (b.gen ? 1 : 0));
+  for(const u of order){
+    if(G.over || u.hp <= 0) continue;
+    let tg = bestTarget(u);
+    if(!tg && !u.moved && u.born !== G.no){
+      const mv = moveTiles(u); if(mv.length){
+        let goal = u.gen ? null : foeG;
+        if(u.gen){ const threats = G.units.filter(o => o.side === 0 && !o.gen && dist(o, u) <= 2); if(threats.length && u.hp > 8) goal = threats[0]; else if(u.hp > 14) goal = foeG; }
+        if(goal){ const score = ([c, r]) => { const fake = { c, r }; let s = Math.max(Math.abs(c - goal.c), Math.abs(r - goal.r)); if(G.units.some(o => o.side === 0 && o.hp > 0 && Math.max(Math.abs(o.c - c), Math.abs(o.r - r)) === 1)) s -= .5; return s; };
+          mv.sort((a, b) => score(a) - score(b)); const cur = Math.max(Math.abs(u.c - goal.c), Math.abs(u.r - goal.r));
+          if(score(mv[0]) < cur){ await moveU(u, mv[0][0], mv[0][1]); await sleep(200); } }
+      }
+      tg = bestTarget(u);
+    }
+    if(tg){ await attack(u, tg); if(G.over) return; await sleep(380); }
+  }
+  if(G.over) return; await sleep(300); endTurn();
+}
+function bestTarget(u){
+  const ts = targets(u); if(!ts.length) return null;
+  const val = o => { let v = 0; if(o.gen) v += 4 + (o.hp <= u.atk ? 100 : 0); if(!o.gen && o.hp <= u.atk) v += 10 + o.atk * 2; v += o.atk; if(!ranged(u) && o.atk >= u.hp && !(o.hp <= u.atk)) v -= u.gen ? 12 : 6; if(u.gen && !o.gen && o.atk >= 3) v -= 3; return v; };
+  ts.sort((a, b) => val(b) - val(a)); return val(ts[0]) > (u.gen ? 1 : -2) ? ts[0] : null;
+}
+/* ---------- 끝 ---------- */
+function finish(win){
+  G.over = true; BUSY = false; clearSel(); sfx(win ? 'win' : 'x_lose');
+  const loser = gen(win ? 1 : 0); fxAt(loser, 'p_big_explosion', 180);
+  setTimeout(() => {
+    $('rt').textContent = win ? '이겼어요!' : '졌어요'; $('rt').style.color = win ? '#ffe08a' : '#ffb3b3';
+    $('rmon').innerHTML = ''; const d = document.createElement('div'); $('rmon').appendChild(d); K.sprite(d, gen(win ? 0 : 1).k, { h: 130 }); setTimeout(() => K.play(d, 'attack'), 500);
+    show('s-res'); try{ if(P) P.postMessage({ wgDuel: 'end', win, turns: Math.ceil(G.no / 2) }, '*'); }catch(e){}
+  }, 1300);
+}
+$('go').onclick = () => { sfx('legend', 1, .5); start(); };
+$('again').onclick = () => { sfx('summon'); $('bg').style.backgroundImage = `url(../assets/duel/bg${1 + Math.floor(Math.random() * 3)}.jpg)`; start(); };
+$('tomenu').onclick = () => show('s-menu');
+draw();
+window.DUEL = { get G(){ return G; }, start, tapTile, tapCard, endTurn, aiTurn, summon, attack, moveU, sumTiles, targets, moveTiles, P2 };
+</script>
+</body>
+</html>
