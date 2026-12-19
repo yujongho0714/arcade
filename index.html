@@ -21267,6 +21267,26 @@ html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
 #wgav-shop .wgc-grid{grid-template-rows:none!important;grid-auto-rows:min-content!important}
 #wgav-shop .wgc-card{height:auto!important;min-height:112px!important;flex:none!important}
 html[data-devfit="on"] .scn{width:calc(100vw / var(--dev-s,1))!important;right:auto!important}
+/* v389 랭킹 줄: 1~3등 색 띠 · 캐릭터 · 계급 · 레벨 */
+#online-ov .wgr2 .wgr-row{position:relative}
+#online-ov .wgr2 .wgr-row.top1::before,#online-ov .wgr2 .wgr-row.top2::before,#online-ov .wgr2 .wgr-row.top3::before{content:"";position:absolute;left:2px;top:8px;bottom:8px;width:7px;border-radius:4px;z-index:3}
+#online-ov .wgr2 .wgr-row.top1::before{background:#ffd23f;box-shadow:0 0 10px rgba(255,210,63,.8)}
+#online-ov .wgr2 .wgr-row.top2::before{background:#cfd6e4;box-shadow:0 0 8px rgba(207,214,228,.6)}
+#online-ov .wgr2 .wgr-row.top3::before{background:#d79a5c;box-shadow:0 0 8px rgba(215,154,92,.6)}
+#online-ov .wgr2 .wgr-row.top1{min-height:100px;filter:drop-shadow(0 0 6px rgba(255,210,63,.55))}
+#online-ov .wgr2 .wgr-row.top2,#online-ov .wgr2 .wgr-row.top3{min-height:92px}
+#online-ov .wgr2 .wgr-no{width:34px;font-size:26px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#online-ov .wgr2 .wgr-row.top1 .wgr-no{font-size:32px}
+#online-ov .wgr2 .wgr-nm{font-size:18px;gap:3px}
+#online-ov .wgr2 .wgr-nm small{gap:6px}
+#online-ov .wgr2 .wgr-rk2{width:28px;height:28px}
+#online-ov .wgr2 .wgr-row.top1 .wgr-rk2{width:34px;height:34px}
+#online-ov .wgr2 .wgr-lv{font-size:13px;padding:2px 7px}
+#online-ov .wgr2 .wgr-hn{width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;color:#2a1c00;font-size:14px;flex:none}
+#online-ov .wgr2 .wgr-mini{width:34px;height:38px;flex:none;border-radius:6px;background:#0a2a62;overflow:hidden;display:block}
+#online-ov .wgr2 .wgr-mini img{width:100%;height:auto;display:block;margin-top:2px}
+#online-ov .wgr2 .wgr-sub{display:flex;align-items:center;gap:4px;font-size:11px}
+#online-ov .wgr2 .wgr-sub .wgr-rk2{width:20px;height:20px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -30547,6 +30567,8 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             try{ if(window.LOOT && LOOT.goldOk) up.gd = Math.round(LOOT.gold || 0); }catch(e){} try{ if(window.JD_RANK_LV) up.lv = JD_RANK_LV(nm); }catch(e){}
             await db.ref('ranking/' + WG.rkKey(nm)).update(up); }catch(e){}
     }
+    const rkIc = x => { let src = ''; try{ src = getRankImageSrc(x.lv || 1) || ''; }catch(e){} return src ? `<img class="wgr-rk2" src="${esc(src)}" alt="">` : ''; };
+    const mini = x => `<span class="wgr-mini">${x.av ? `<img src="${esc(WG.avSrc ? WG.avSrc(x.av) : x.av)}" data-av="${esc(x.av)}" alt="">` : ''}</span>`;
     function fig(x){
         const ad = x.ad || 'desk_blue';
         return `<span class="wgr-fig">${x.ab ? `<i class="bg" style="background-image:url(${A}${esc(x.ab)}.webp)"></i>` : ''}${x.av ? `<img class="av" src="${esc(WG.avSrc ? WG.avSrc(x.av) : x.av)}" data-av="${esc(x.av)}" alt="">` : '<i class="av0"></i>'}<i class="dk" style="background-image:url(${A}${esc(ad)}.webp)"></i></span>`;
@@ -30583,7 +30605,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const list = $('wg-rk-list'); if(!list) return;
             if(sort === 'hof'){   /* [v376] 종목별 명예의 전당: 승리 TOP3 + [v378] 최고 기록 TOP3 */
                 const medal = ['#ffd84a', '#cfd6e4', '#d79a5c'];
-                const col = (ttl, arr2, f) => `<div style="flex:1;min-width:0"><small style="opacity:.7;display:block;margin-bottom:3px">${ttl}</small>${arr2.length ? arr2.map((o, i) => `<div data-prof="${esc(o.x.n)}" style="display:flex;align-items:center;gap:6px;padding:3px 0"><span style="width:18px;font-weight:700;color:${medal[i]}">${i + 1}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.x.n)}${o.x.n === me ? ' (나)' : ''}</span><span>${f(o)}</span></div>`).join('') : '<small style="opacity:.5">아직 없어요</small>'}</div>`;
+                const col = (ttl, arr2, f) => `<div style="flex:1;min-width:0"><small style="opacity:.7;display:block;margin-bottom:3px">${ttl}</small>${arr2.length ? arr2.map((o, i) => `<div data-prof="${esc(o.x.n)}" style="display:flex;align-items:center;gap:6px;padding:3px 0"><span class="wgr-hn" style="background:${medal[i]}">${i + 1}</span>${mini(o.x)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.x.n)}${o.x.n === me ? ' (나)' : ''}<small class="wgr-sub"><b class="wgr-lv">Lv.${o.x.lv || 1}</b>${rkIc(o.x)}</small></span><span style="flex:none">${f(o)}</span></div>`).join('') : '<small style="opacity:.5">아직 없어요</small>'}</div>`;
                 const cards = GK().filter(t => t[0] !== 'all').map(t => {
                     const top = all.map(x => ({ x, r: rec(x, t[0]) })).filter(o => o.r.w > 0).sort((a, b) => b.r.w - a.r.w || a.r.l - b.r.l).slice(0, 3);
                     const un = (window.WG.GM && WG.GM[t[0]] && WG.GM[t[0]].unit) || '점';
