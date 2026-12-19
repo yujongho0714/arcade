@@ -30702,7 +30702,10 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
     const URL = no => `https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
     const GRN = { normal: '노말', rare: '레어', epic: '에픽', unique: '유니크', legendary: '레전드리' };
     async function fetchNo(no){
-        const r = await fetch(URL(no)); if(r.status === 404) return []; if(!r.ok) throw new Error('net');
+        /* 키오스크가 정도 카드 서버(cardz/arc)에도 적어 둬요 — 먼저 거기서 찾고, 없으면 예전 칸에서 찾아요 */
+        try{ const w = await fetch('https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app/cardz/arc/' + encodeURIComponent(no) + '.json').then(r => r.ok ? r.json() : null);
+            if(w && typeof w === 'object'){ const L = Object.entries(w).filter(([, v]) => v).map(([tok, v]) => ({ tok, n: v.n || '', lv: +v.lv || 0, gr: v.gr || '', st: +v.st || 0, t: +v.t || 0 })); if(L.length) return L; } }catch(e){}
+        const r = await fetch(URL(no)); if(r.status === 404 || r.status === 403) return []; if(!r.ok) throw new Error('net');
         const j = await r.json(), m = ((((j.fields || {}).s || {}).mapValue || {}).fields) || {};
         return Object.entries(m).map(([tok, v]) => { const f = (v.mapValue || {}).fields || {}; const num = k => +(((f[k] || {}).integerValue) || ((f[k] || {}).doubleValue) || 0);
             return { tok, n: (f.n || {}).stringValue || '', lv: num('lv'), gr: (f.gr || {}).stringValue || '', st: num('st'), t: num('t') }; });
