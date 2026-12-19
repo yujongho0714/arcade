@@ -27325,6 +27325,228 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'mb') await Online.roomRef.child('mb').remove(); }catch(e){} return _again.apply(this, arguments); };
 })();
 
+/* ===== [2026-12-19] 단어 대박 (발라트로식 단어 점수 게임) · 루미큐브 2.5D · 월드 보스 단어 대박 모드 =====
+   wordatro/index.html, rummi/index.html 을 방 안에서 엽니다. 루미큐브 온라인 판은 방(rk)에 JSON으로 두고 이 코드가 중계해요. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+
+    /* ---------- 단어 대박이 쓸 한글 사전 ---------- */
+    window.WT_DICT = {
+        ready: Promise.resolve(window.__dictReady).catch(() => {}),
+        has: w => { try{ return typeof Data.d[w] === 'string'; }catch(e){ return false; } },
+        all: () => { try{ return Data.l; }catch(e){ return []; } },
+        seeds: () => { const out = new Set();
+            try{ (window.BELL_Q || []).forEach(q => { if(/^[가-힣]{2,4}$/.test(q[0])) out.add(q[0]); }); }catch(e){}
+            try{ const T = WG.TOPICS || {}; Object.keys(T).forEach(k => String(T[k].w || '').split(/\s+/).forEach(w => { if(/^[가-힣]{2,4}$/.test(w)) out.add(w); })); }catch(e){}
+            return [...out]; }
+    };
+
+    /* 혼자 하는 게임: 방장이 들어오면 봇 한 자리 채움 (시작 버튼이 2명부터라서) */
+    function soloBot(data, g){ try{ const pl = data.players || {}, hasBot = Object.keys(pl).some(k => pl[k] && pl[k].cpu);
+        if(Online.isHost && !hasBot && WG['_bot_' + g] !== Online.code){ WG['_bot_' + g] = Online.code; setTimeout(() => { try{ WG.addBot('normal'); }catch(e){} }, 300); } }catch(e){} }
+    function frameScreen(view, cls, src){
+        OnlineUI._view = view;
+        const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+        $('online-content').innerHTML = `<div class="wg-scr wgmb ${cls}">
+            <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+            <iframe class="wgmb-fr" id="${cls}-fr" src="${src}" title="게임" allow="autoplay"></iframe></div>`;
+        WG.fit();
+    }
+
+    /* ======================= 단어 대박 ======================= */
+    GAMES.wd = { nm: '단어 대박', ic: 'assets/arcade/wd_ic.webp', cat: 'word', ready: true, sub: '글자 패로 단어 · 점수 x 배수 · 혼자' };
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'wd') C.max = 1;
+        if(C.game === 'rk') C.max = Math.min(4, Math.max(2, C.max || 4));
+        _rqc();
+        const hero = document.querySelector('.wgq-hero small'), row = document.querySelector('.wga-row2');
+        if(C.game === 'wd'){
+            if(hero) hero.textContent = '손패 글자로 단어를 만들어 점수 x 배수를 쌓아요. 특수 카드를 모아 8단계 보스까지! 한글·영어 골라서 해요.';
+            if(row) row.innerHTML = `<div><div class="wg-lbl">글자</div><div class="wga-step"><b>한글 · 영어</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
+        }
+        if(C.game === 'rk'){
+            if(hero) hero.textContent = '같은 색 이어진 숫자, 같은 숫자 다른 색으로 묶음을 만들어 먼저 다 내려놓으면 이겨요. 혼자 들어가면 컴퓨터와, 친구가 오면 같이!';
+            if(row) row.innerHTML = `<div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div><div><div class="wg-lbl">빈자리</div><div class="wga-step"><b>봇 = 컴퓨터</b></div></div>`;
+        }
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(!data) return;
+        if(data.game === 'wd'){ soloBot(data, 'wd'); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">단어 대박</span><span>혼자</span><span>한글 · 영어</span>'; }
+        if(data.game === 'rk'){ soloBot(data, 'rk'); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">루미큐브</span><span>2~4명</span><span>봇은 컴퓨터</span>'; } };
+
+    GM.wd = {
+        unit: '단계',
+        start: async function(d){
+            const pl0 = d.players || {}, ord = (d.order || []).filter(id => !(pl0[id] || {}).cpu).slice(0, 1);
+            if(!ord.length) return toast('시작할 수 없어요');
+            const now = srvNow(), upd = { status: 'playing', seats: ord, wd: { at: now, best: 0 }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(){},
+        rank: function(d){ const m = d.wd || {}; return (d.seats || []).map(id => ({ id, v: m.best || 0, sub: (m.best || 0) + '단계' })); },
+        build: function(){ frameScreen('gm-wd', 'wgwd', 'wordatro/index.html'); },
+        update: function(){}
+    };
+
+    /* ======================= 루미큐브 ======================= */
+    GAMES.rk = { nm: '루미큐브', ic: 'assets/arcade/rk_ic.webp', cat: 'board', ready: true, sub: '2.5D 숫자 패 · 컴퓨터 · 친구 2~4명' };
+    WG.CAP = WG.CAP || {}; WG.CAP.rk = 4; WG.CAP.wd = 2;
+    const rkFrame = () => $('wgrk-fr');
+    function rkSeats(d){ const pl = d.players || {}; return (d.seats || []).map(id => { const p = pl[id] || {}; return { id, name: String(p.name || '?').replace(/·.*$/, ''), ai: p.cpu ? 1 : 0, lv: p.lv || 'normal' }; }); }
+    function rkSend(force){
+        const f = rkFrame(), d = Online.lastData; if(!f || !f.contentWindow || !d || d.game !== 'rk') return;
+        const r = d.rk || {};
+        f.contentWindow.postMessage({ rk: 'state', s: r.s || null, live: r.live || null, me: Online.myId, host: !!Online.isHost, seats: rkSeats(d), tsec: r.t || 60, now: srvNow(), force: !!force }, '*');
+    }
+    GM.rk = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            if(ord.length < 2) return toast('루미큐브는 2명부터 해요 (봇도 돼요)');
+            const now = srvNow(), upd = { status: 'playing', seats: ord, rk: { s: null, v: 0, live: null, t: 60 }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(){},
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: ((pl[id] || {}).score || 0) + '점' })).sort((a, b) => b.v - a.v); },
+        build: function(){ frameScreen('gm-rk', 'wgrk', 'rummi/index.html?online=1'); const f = rkFrame(); if(f) f.onload = () => rkSend(); },
+        update: function(){ rkSend(); }
+    };
+    /* 화면(iframe)에서 오는 말 */
+    addEventListener('message', async e => {
+        const m = e.data; if(!m) return;
+        /* 루미큐브 */
+        if(m.rk){
+            const d = Online.lastData; if(!d || d.game !== 'rk' || !Online.roomRef) return;
+            if(m.rk === 'hello'){ rkSend(); return; }
+            if(m.rk === 'live'){ Online.roomRef.child('rk/live').set(m.g).catch(() => {}); return; }
+            if(m.rk === 'commit'){
+                let g; try{ g = JSON.parse(m.s); }catch(_){ return; }
+                let ok = false;
+                try{ const res = await Online.roomRef.child('rk').transaction(r => { r = r || {}; if((r.v || 0) !== (m.v || 0)){ ok = false; return; } r.s = m.s; r.v = g.v; r.live = null; ok = true; return r; }); ok = ok && res && res.committed; }catch(_){ ok = false; }
+                if(!ok){ rkSend(true); return; }
+                if(g.over && Online.isHost){
+                    const upd = { status: 'ended', endedAt: srvNow() };
+                    g.seats.forEach((s, i) => { if(d.players && d.players[s.id]){ upd['players/' + s.id + '/score'] = g.over.sc[i]; upd['players/' + s.id + '/ok'] = i === g.over.win ? 3 : 0; } });
+                    setTimeout(() => { Online.roomRef.update(upd).catch(() => {}); }, 3500);
+                }
+            }
+            return;
+        }
+        if(m.wgRummi === 'end'){
+            const sig = 'rk:' + (Online.code || '') + ':' + ((Online.lastData || {}).startedAt || 0); if(WG._rkSig === sig) return; WG._rkSig = sig;
+            const gold = m.win ? 80 : 20, exp = m.win ? 50 : 15;
+            try{ WG.reward(gold, exp); }catch(_){}
+            try{ WG.stat('rk', g => { g.p = (g.p || 0) + 1; if(m.win) g.w = (g.w || 0) + 1; }); }catch(_){}
+            try{ WG.tkGameEnd && WG.tkGameEnd(); }catch(_){}
+            toast((m.win ? '이겼어요! ' : '수고했어요. ') + '골드 +' + gold + ' · 경험치 +' + exp);
+            return;
+        }
+        /* 단어 대박: 한 판 끝 */
+        if(m.wgWordatro === 'end'){
+            const d = Online.lastData; const sig = 'wd:' + (Online.code || '') + ':' + Date.now().toString().slice(0, -4); if(WG._wdSig === sig) return; WG._wdSig = sig;
+            const gold = 15 + m.ante * 12 + (m.win ? 150 : 0), exp = 10 + m.ante * 8 + (m.win ? 100 : 0);
+            try{ WG.reward(gold, exp); }catch(_){}
+            try{ WG.stat('wd', g => { g.p = (g.p || 0) + 1; if(m.win) g.w = (g.w || 0) + 1; g.best = Math.max(g.best || 0, m.best || 0); }); }catch(_){}
+            try{ if(d && d.game === 'wd' && Online.roomRef && m.ante > ((d.wd || {}).best || 0)){ Online.roomRef.update({ 'wd/best': m.ante, ['players/' + Online.myId + '/score']: m.ante }).catch(() => {}); } }catch(_){}
+            toast(`${m.ante}단계까지 · 골드 +${gold} · 경험치 +${exp}`);
+            return;
+        }
+        /* 월드 보스 단어 대박 모드 */
+        if(m.wgWordatro === 'hello'){ wbSend(); return; }
+        if(m.wgWordatro === 'dmg'){ wbDmg(m.v, m.word); return; }
+        if(m.wgWordatro === 'close'){ WG.wbExit(); return; }
+    });
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ const g = (Online.lastData || {}).game; if(Online.isHost && Online.roomRef && (g === 'rk' || g === 'wd')) await Online.roomRef.child(g).remove(); }catch(e){} return _again.apply(this, arguments); };
+
+    /* 게임 고르기 화면 맨 위에 '새 게임' 칸 */
+    const _pick = WG.pickGame;
+    WG.pickGame = function(){
+        const r = _pick.apply(this, arguments);
+        try{ const body = document.querySelector('#online-ov .wgp-body'); if(body && !body.querySelector('.wgp-new')){
+            const tile = k => { const g = GAMES[k]; return `<button type="button" class="wgp-tile pxbox" onclick="WG.gameSet('${k}')"><img src="${g.ic}" alt=""><span><b>${g.nm}</b><small>${g.sub}</small></span></button>`; };
+            const sec = body.querySelector('.wgp-sec');
+            const html = `<div class="wgp-sec wgp-new"><b>새 게임</b><small>단어 카드 · 숫자 패</small></div><div class="wgp-grid">${['wd', 'rk'].map(tile).join('')}</div>`;
+            if(sec) sec.insertAdjacentHTML('beforebegin', html); else body.insertAdjacentHTML('beforeend', html); } }catch(e){}
+        return r;
+    };
+
+    /* ======================= 월드 보스: 방식 고르기 ======================= */
+    const W = WG.wb; if(!W || !WG.wbOpen) return;
+    const _open = WG.wbOpen;
+    WG.wbOpen = function(){
+        const c = W.cur; if(!c || c.hp <= 0) return _open.apply(this, arguments);
+        let last = 'type'; try{ last = localStorage.getItem('wg_wb_mode') || 'type'; }catch(e){}
+        const ov = $('online-ov'); const old = document.getElementById('wbm-pick'); if(old) old.remove();
+        const box = document.createElement('div'); box.id = 'wbm-pick'; box.className = 'wbm-pick';
+        box.innerHTML = `<div class="wbm-card pxbox"><b class="wbm-h">어떻게 싸울까요?</b>
+            <button type="button" class="wbm-o pxbox ${last === 'type' ? 'on' : ''}" data-m="type"><span class="wbm-t">단어 받아치기</span><small>보스가 낸 끝말·초성·쿵쿵따에 단어를 입력해 때려요</small></button>
+            <button type="button" class="wbm-o pxbox ${last === 'wd' ? 'on' : ''}" data-m="wd"><span class="wbm-t">단어 대박</span><small>글자 패로 단어를 만들어 점수 x 배수만큼 한 방에! 특수 카드 하나 골라서 4번 공격</small></button>
+            <button type="button" class="wbm-x" data-m="x">그만두기</button></div>`;
+        ov.appendChild(box);
+        box.querySelectorAll('button').forEach(b => b.onclick = () => { const md = b.dataset.m; box.remove(); if(md === 'x') return; try{ localStorage.setItem('wg_wb_mode', md); }catch(e){} if(md === 'wd') wbOpenWD(); else _open.call(WG); });
+    };
+    function wbImg(){ try{ const h = WG.bossArt(W.cur); const m = /src="([^"]+)"/.exec(h); return m ? m[1] : ''; }catch(e){ return ''; } }
+    function wbSend(){ const f = $('wbwd-fr'), c = W.cur; if(!f || !f.contentWindow || !c) return; f.contentWindow.postMessage({ wtBoss: { nm: c.nm, hp: Math.max(0, c.hp), max: c.max || c.hp, img: wbImg() } }, '*'); }
+    function wbOpenWD(){
+        const c = W.cur; if(!c) return;
+        WG.stopLobbyWatch(); OnlineUI._view = 'wb';
+        Object.assign(W, { on: true, ended: false, mine: 0, hits: 0, used: new Set(), atk: null, wdMode: true });
+        const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3'); ov.classList.add('wgraid'); WG.applyTheme && WG.applyTheme();
+        $('online-content').innerHTML = `<div class="wg-scr wgmb wbwd">
+            <button type="button" class="wgb-ib pxbox wgo-x" onclick="WG.wbExit()" aria-label="로비로">X</button>
+            <iframe class="wgmb-fr" id="wbwd-fr" src="wordatro/index.html?mode=boss" title="단어 대박 보스전" allow="autoplay"></iframe></div>`;
+        WG.fit(); const f = $('wbwd-fr'); f.onload = () => wbSend();
+        clearInterval(W.wdT); W.wdT = setInterval(() => { if(!$('wbwd-fr')){ clearInterval(W.wdT); return; } wbSend(); }, 3000);
+    }
+    /* 점수 → 데미지: 점수 x 2 + 장비 공격력(점수만큼까지) */
+    async function wbDmg(score, word){
+        const c = W.cur; if(!c || c.hp <= 0 || !W.wdMode) return;
+        const gear = Math.min(score, Math.round(WG.gearAtk ? WG.gearAtk() : 0));
+        const want = Math.round(score * 2 + gear); let dealt = 0, killed = false;
+        try{
+            const d = await fbReady(), id = c.id;
+            const res = await d.ref('wb/cur').transaction(cur => { killed = false; dealt = 0;
+                if(!cur || cur.id !== id || cur.hp <= 0 || srvNow() >= cur.end) return;
+                dealt = Math.min(want, cur.hp); cur.hp -= dealt;
+                if(cur.hp <= 0){ cur.hp = 0; cur.killAt = srvNow(); cur.killBy = WG.myName(); killed = true; }
+                return cur; });
+            if(res && res.committed && dealt > 0){
+                const me = WG.myName(), k = String(me || '').replace(/[.$#\[\]\/]/g, '_');
+                d.ref('wb/dmg/' + id + '/' + k).transaction(o => { o = o || { n: me, d: 0, h: 0 }; o.n = me; o.d = (o.d || 0) + dealt; o.h = (o.h || 0) + 1; o.at = srvNow(); return o; }).catch(() => {});
+                d.ref('wb/log').push({ n: me, w: String(word || ''), d: dealt, c: 0, at: srvNow() }).catch(() => {});
+                W.mine += dealt; W.hits++;
+                try{ const a = JSON.parse(localStorage.getItem('wg_wb_joined') || '[]'); if(!a.includes(id)){ a.push(id); localStorage.setItem('wg_wb_joined', JSON.stringify(a.slice(-20))); } }catch(e){}
+                try{ WG.stat && WG.stat('wb', g => { g.dmg = (g.dmg || 0) + dealt; g.p = (g.p || 0) + 1; }); }catch(e){}
+                try{ WG.reward(WG.wordGold(String(word || '')), 0); }catch(e){}
+                if(killed) d.ref('wb/hist/' + id).transaction(h => h || { id, nm: c.nm, res: 'win', end: srvNow(), max: c.max, by: me }).catch(() => {});
+            }
+        }catch(e){ toast('공격 실패: ' + (e && e.message)); }
+        if(W.cur && dealt) W.cur.hp = Math.max(0, W.cur.hp - 0);
+        wbSend();
+    }
+    const _exit = WG.wbExit;
+    WG.wbExit = function(){ W.wdMode = false; clearInterval(W.wdT); return _exit.apply(this, arguments); };
+
+    const st = document.createElement('style');
+    st.textContent = `#online-ov .wbm-pick{position:absolute;inset:0;z-index:80;background:rgba(10,4,14,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#online-ov .wbm-card{width:100%;max-width:380px;background:#2a1730;color:#fbeeff;padding:16px;display:flex;flex-direction:column;gap:10px}
+#online-ov .wbm-h{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:22px;color:#ffcf4a;text-align:center}
+#online-ov .wbm-o{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:#3b2142;color:#fbeeff}
+#online-ov .wbm-o.on{background:#5a2a62;box-shadow:0 0 0 3px #ffcf4a}
+#online-ov .wbm-t{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:19px;color:#fff}
+#online-ov .wbm-o small{font-size:13px;color:#d9c2e2;line-height:1.35}
+#online-ov .wbm-x{align-self:center;padding:8px 18px;color:#b59ac0;font-size:15px}
+#online-ov .wbwd .wgmb-fr,#online-ov .wgwd .wgmb-fr,#online-ov .wgrk .wgmb-fr{background:#000}`;
+    document.head.appendChild(st);
+})();
+
 /* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
 (function(){
     if(!window.WG) return;
