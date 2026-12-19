@@ -29421,7 +29421,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.qpOff = function(){ try{ localStorage.setItem('wg_qoff', '1'); }catch(e){} Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); SH.try = null; S.at = Date.now(); save(); WG.shopDraw(); };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(k === 'v4' || k === 'v5') return; if(/^q/.test(k) ? !String(S.eq[k]).startsWith('q' + (g === 'f' ? 'F' : 'M') + '_') : !WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(k === 'v4' || k === 'v5') return; if(/^q/.test(k) ? !String(S.eq[k]).startsWith('q' + (g === 'f' ? 'F' : 'M') + '_') : !WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); try{ const o = g === 'f' ? 'm' : 'f'; ['p_face', 'p_hair'].forEach(k => { if(!S.eq[k] || S.eq[k] === PXDEF[o][k]) S.eq[k] = PXDEF[g][k]; }); }catch(e){} SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         const cur = Object.assign({}, S.eq, SH.try || {});
