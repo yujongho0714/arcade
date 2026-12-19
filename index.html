@@ -27356,7 +27356,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     }
 
     /* ======================= 단어 대박 ======================= */
-    GAMES.wd = { nm: '단어 대박', ic: 'assets/arcade/wd_ic.webp', cat: 'word', ready: true, sub: '글자 패로 단어 · 점수 x 배수 · 혼자' };
+    GAMES.wd = { nm: '단어 대박', ic: 'assets/arcade/wd_ic.webp', cat: 'word', ready: true, sub: '쿵쿵따로 몬스터 잡기 · 점수 x 배수 · 혼자' };
     const _rqc = WG.renderQuizCreate;
     WG.renderQuizCreate = function(){
         const C = WG.qc;
@@ -27365,7 +27365,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         _rqc();
         const hero = document.querySelector('.wgq-hero small'), row = document.querySelector('.wga-row2');
         if(C.game === 'wd'){
-            if(hero) hero.textContent = '손패 글자로 단어를 만들어 점수 x 배수를 쌓아요. 특수 카드를 모아 8단계 보스까지! 한글·영어 골라서 해요.';
+            if(hero) hero.textContent = '쿵쿵따로 세 글자 단어를 쳐서 몬스터를 때려요. 글자마다 점수, 특수 카드가 배수! 8스테이지까지 가 봐요.';
             if(row) row.innerHTML = `<div><div class="wg-lbl">글자</div><div class="wga-step"><b>한글 · 영어</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
         }
         if(C.game === 'rk'){
@@ -27375,7 +27375,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     };
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
     OnlineUI.renderWaiting = function(data){ _wait(data); if(!data) return;
-        if(data.game === 'wd'){ soloBot(data, 'wd'); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">단어 대박</span><span>혼자</span><span>한글 · 영어</span>'; }
+        if(data.game === 'wd'){ soloBot(data, 'wd'); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">단어 대박</span><span>혼자</span><span>쿵쿵따 · 영어</span>'; }
         if(data.game === 'rk'){ soloBot(data, 'rk'); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">루미큐브</span><span>2~4명</span><span>봇은 컴퓨터</span>'; } };
 
     GM.wd = {
@@ -27487,7 +27487,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         const box = document.createElement('div'); box.id = 'wbm-pick'; box.className = 'wbm-pick';
         box.innerHTML = `<div class="wbm-card pxbox"><b class="wbm-h">어떻게 싸울까요?</b>
             <button type="button" class="wbm-o pxbox ${last === 'type' ? 'on' : ''}" data-m="type"><span class="wbm-t">단어 받아치기</span><small>보스가 낸 끝말·초성·쿵쿵따에 단어를 입력해 때려요</small></button>
-            <button type="button" class="wbm-o pxbox ${last === 'wd' ? 'on' : ''}" data-m="wd"><span class="wbm-t">단어 대박</span><small>글자 패로 단어를 만들어 점수 x 배수만큼 한 방에! 특수 카드 하나 골라서 4번 공격</small></button>
+            <button type="button" class="wbm-o pxbox ${last === 'wd' ? 'on' : ''}" data-m="wd"><span class="wbm-t">단어 대박</span><small>쿵쿵따로 단어를 쳐서 점수 x 배수만큼 때려요. 특수 카드 2장 골라 하트 3개까지</small></button>
             <button type="button" class="wbm-x" data-m="x">그만두기</button></div>`;
         ov.appendChild(box);
         box.querySelectorAll('button').forEach(b => b.onclick = () => { const md = b.dataset.m; box.remove(); if(md === 'x') return; try{ localStorage.setItem('wg_wb_mode', md); }catch(e){} if(md === 'wd') wbOpenWD(); else _open.call(WG); });

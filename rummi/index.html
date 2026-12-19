@@ -102,6 +102,21 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .sndb{position:absolute;right:12px;top:570px;width:34px;height:30px;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:5}
 .sndb svg{width:18px;height:18px}
 .helpb{position:absolute;left:12px;top:570px;width:34px;height:30px;border-radius:8px;background:rgba(0,0,0,.35);font-family:'Black Han Sans';font-size:16px;z-index:5}
+
+/* 도움: 낼 수 있는 패는 올라오고 이중 테두리가 천천히 흐름, 못 내는 패는 어둡게 */
+@property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.rack .tl.can{transform:translateY(-8px);box-shadow:0 0 0 2px #f5c542,inset 0 -6px 0 #e5dbc2,0 4px 0 #b9ab86,0 10px 10px rgba(0,0,0,.45)}
+.rack .tl.can::before{content:"";position:absolute;inset:-7px;border-radius:10px;padding:3px;background:conic-gradient(from var(--fa),#fff6c8 0deg,#f5c542 40deg,rgba(245,197,66,0) 110deg,rgba(245,197,66,0) 180deg,#fff6c8 200deg,#f5c542 240deg,rgba(245,197,66,0) 310deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:flow 4.5s linear infinite;pointer-events:none}
+@keyframes flow{to{--fa:360deg}}
+.rack .tl.cant{filter:brightness(.5) saturate(.55)}
+.rack .tl.mate{box-shadow:0 0 0 3px #67e0a3,inset 0 -6px 0 #e5dbc2,0 4px 0 #b9ab86;transform:translateY(-8px)}
+.rack .tl.can.sel{transform:translateY(-14px)}
+.cell.tgt{background:rgba(245,197,66,.22);outline:2px dashed #f5c542;outline-offset:-2px;animation:tgt 1.2s ease-in-out infinite}
+.cell.tgt::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff6c8;font-family:'Black Han Sans';font-size:20px}
+@keyframes tgt{50%{background:rgba(245,197,66,.42)}}
+.hintmsg{position:absolute;left:50%;top:540px;transform:translateX(-50%);background:rgba(245,197,66,.92);color:#3a2a00;font-size:14px;padding:4px 12px;border-radius:10px;white-space:nowrap;z-index:4;display:none}
+.hintmsg.on{display:block}
+@media (prefers-reduced-motion:reduce){.rack .tl.can::before,.cell.tgt{animation:none}}
 </style>
 </head>
 <body>
@@ -123,6 +138,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <button type="button" class="helpb" id="help" aria-label="규칙 보기">?</button>
   <button type="button" class="sndb" id="snd" aria-label="소리 켜고 끄기"></button>
   <div class="tablewrap"><div class="felt" id="felt"><div class="grid" id="grid"></div></div></div>
+  <div class="hintmsg" id="hintmsg"></div>
   <div class="status" id="status"><span class="dot"></span><span id="st-t">준비</span></div>
   <div class="tbar" id="tbar"><i id="tbar-i"></i></div>
   <div class="rackwrap"><div class="rack" id="rack"></div></div>
@@ -289,7 +305,7 @@ function paintButtons(){
   else { bd.className = 'btn org'; bd.innerHTML = G.pool.length ? '한 장 뽑기' : '넘기기'; }
   $('b-undo').disabled = !mine || busy || (!placed && !moved);
 }
-function paintAll(){ paintOpps(); paintTable(); paintRack(); paintStatus(); paintButtons(); }
+function paintAll(){ computeHint(); paintOpps(); paintTable(); paintRack(); paintStatus(); paintButtons(); paintHint(); }
 function toast(m, ms = 1600){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.T); toast.T = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ---------- 내 차례 ---------- */
@@ -349,6 +365,63 @@ function endScores(g, winner){
   g.v++; return { win: winner, pen, sc };
 }
 
+
+/* ---------- 도움: 낼 수 있는 패 · 놓을 자리 ---------- */
+let HINT = null;
+function canJoin(setIds, id){ return check(setIds.concat(id)).ok || check([id].concat(setIds)).ok; }
+function computeHint(){
+  HINT = null; if(!myTurn() || !W) return;
+  const can = new Set(), mates = new Map(), sets = setsOf(W.grid).filter(s => check(s.ids).ok);
+  if(!G.opened[ME]){
+    const best = bestCombo(W.rack, true), already = openVal();
+    if(best.pts + already >= 30){ best.sets.forEach(ids => ids.forEach(id => { can.add(id); mates.set(id, new Set(ids)); })); }
+  } else {
+    candidates(W.rack).forEach(ids => ids.forEach(id => { can.add(id); const m = mates.get(id) || new Set(); ids.forEach(x => m.add(x)); mates.set(id, m); }));
+    for(const id of W.rack) for(const s of sets) if(canJoin(s.ids, id)) can.add(id);
+  }
+  HINT = { can, mates, sets };
+}
+const emptyAt = (r, c) => c < 0 || c >= COLS || W.grid[key(r, c)] === undefined || W.grid[key(r, c)] === null;
+/* 고른 패를 놓을 자리 */
+function targetsFor(sel){
+  const out = []; if(!W || !sel.length) return out;
+  if(sel.length === 1 && G.opened[ME]){
+    const id = sel[0];
+    for(const s of setsOf(W.grid)){ if(!check(s.ids).ok || s.ids.includes(id)) continue; const L = s.ids.length;
+      if(check(s.ids.concat(id)).ok && s.c + L < COLS && emptyAt(s.r, s.c + L) && emptyAt(s.r, s.c + L + 1)) out.push([s.r, s.c + L]);
+      if(check([id].concat(s.ids)).ok && s.c - 1 >= 0 && emptyAt(s.r, s.c - 1) && emptyAt(s.r, s.c - 2)) out.push([s.r, s.c - 1]); }
+  }
+  const ar = arrange(sel);
+  if(ar){ const sp = freeSpot(W.grid, ar.length); if(sp) for(let k = 0; k < ar.length; k++) out.push([sp[0], sp[1] + k]); }
+  return out;
+}
+/* 고른 패가 묶음이 되게 순서 맞추기 (조커는 빈 숫자에) */
+function arrange(ids){
+  if(ids.length < 3) return null;
+  if(check(ids).ok) return ids.slice();
+  const real = ids.filter(id => !T(id).j).sort((a, b) => T(a).n - T(b).n), jk = ids.filter(id => T(id).j);
+  if(check(real.concat(jk)).ok) return real.concat(jk);
+  if(real.length && real.every(id => T(id).c === T(real[0]).c)){
+    const out = []; let j = jk.slice(), n = T(real[0]).n;
+    for(const id of real){ while(n < T(id).n){ if(!j.length) return null; out.push(j.shift()); n++; } out.push(id); n++; }
+    while(j.length){ if(n <= 13) { out.push(j.shift()); n++; } else out.unshift(j.shift()); }
+    if(check(out).ok) return out;
+  }
+  return null;
+}
+function paintHint(){
+  document.querySelectorAll('.cell.tgt').forEach(e => e.classList.remove('tgt'));
+  const hm = $('hintmsg'); hm.classList.remove('on');
+  if(!HINT || !W) return;
+  const sel = [...W.sel];
+  $('rack').querySelectorAll('.tl').forEach(el => { const id = +el.dataset.id; el.classList.toggle('can', HINT.can.has(id)); el.classList.toggle('cant', !HINT.can.has(id) && !W.sel.has(id)); });
+  if(sel.length === 1 && HINT.mates.has(sel[0])) HINT.mates.get(sel[0]).forEach(id => { if(id !== sel[0]){ const e = $('rack').querySelector(`.tl[data-id="${id}"]`); if(e) e.classList.add('mate'); } });
+  const tg = targetsFor(sel); tg.forEach(([r, c]) => { const e = cellEls[key(r, c)]; if(e) e.classList.add('tgt'); });
+  if(sel.length && tg.length){ hm.textContent = '반짝이는 칸을 누르면 거기에 놓여요'; hm.classList.add('on'); }
+  else if(sel.length === 1 && HINT.mates.has(sel[0])){ hm.textContent = '초록색 패와 같이 고르면 묶음이 돼요'; hm.classList.add('on'); }
+  else if(!sel.length && !HINT.can.size && !W.fromRack.size){ hm.textContent = G.opened[ME] ? '지금 낼 수 있는 패가 없어요 · 한 장 뽑기' : '아직 30점이 안 돼요 · 한 장 뽑기'; hm.classList.add('on'); }
+}
+
 /* ---------- 패 옮기기 (끌기 · 톡 고르기) ---------- */
 let drag = null, busy = false;
 function locate(x, y){ /* 화면 좌표 → 판 칸 / 받침대 */
@@ -372,6 +445,7 @@ function spotFor(r, c, n, ignore){
   return null;
 }
 function moveTo(ids, r, c){
+  if(ids.length >= 3){ const a = arrange(ids); if(a) ids = a; }
   const ig = new Set(ids); const sp = spotFor(r, c, ids.length, ig); if(!sp) { toast('판에 빈 자리가 없어요'); return false; }
   ids.forEach(id => { const k = posOf(id); if(k) delete W.grid[k]; const ri = W.rack.indexOf(id); if(ri >= 0){ W.rack.splice(ri, 1); W.fromRack.add(id); } });
   ids.forEach((id, k) => { W.grid[key(sp[0], sp[1] + k)] = id; freshIds.add(id); });
@@ -418,7 +492,7 @@ function onUp(e){
     W.sel.clear(); paintAll(); return;
   }
   /* 톡: 고르기 / 고른 패 놓기 */
-  if(d.id !== null){ if(W.sel.has(d.id)) W.sel.delete(d.id); else W.sel.add(d.id); snd('x_tap', 1.2, .4); paintTable(); paintRack(); return; }
+  if(d.id !== null){ if(W.sel.has(d.id)) W.sel.delete(d.id); else W.sel.add(d.id); snd('x_tap', 1.2, .4); paintTable(); paintRack(); paintHint(); return; }
   if(W.sel.size){ const at = locate(e.clientX, e.clientY);
     const ids = [...W.sel];
     if(at && at.kind === 'cell'){ if(moveTo(ids, at.r, at.c)) place(); W.sel.clear(); paintAll(); }
