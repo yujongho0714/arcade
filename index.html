@@ -12385,12 +12385,16 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const _voted = _rord.filter(id => players[id] && (players[id].rematch || players[id].cpu));
             const _iVoted = !!(players[Online.myId] && players[Online.myId].rematch);
             const rematchHTML = stillIn ? `
-                <div style="width:100%; max-width:420px; margin:12px auto 0; text-align:center;">
+                <div id="on-rematch" style="width:100%; max-width:420px; margin:12px auto 0; text-align:center;">
                     <button class="go-btn" style="width:100%; max-width:420px; ${_iVoted ? 'background:linear-gradient(160deg,#2f9a55,#14502a);' : ''}" onclick="Online.rematchVote()">${_iVoted ? '한 판 더 준비 완료 (누르면 취소)' : '한 판 더!'}</button>
                     <div style="margin-top:8px; font-size:0.82rem; font-weight:800; color:#cfd6ff;">${_voted.length}/${_rord.length}명 준비</div>
                     <div style="margin-top:4px; font-size:0.78rem; line-height:1.6;">${_rord.map(id => `<span style="margin:0 5px; color:${_voted.includes(id) ? '#7dff9a' : '#8a93b8'}; font-weight:${_voted.includes(id) ? 800 : 600};">${this.esc((players[id] && players[id].name) || '???')}</span>`).join('')}</div>
                     <div style="margin-top:4px; font-size:0.7rem; color:#8a93b8;">남은 사람이 모두 누르면 바로 다시 시작해요</div>
                 </div>` : '';
+            /* [v413] 한 판 더 준비를 누르면 준비 칸만 바뀌게 (예전엔 화면 전체를 다시 그려서 새로고침처럼 보였음 · 2026-12-20 진 님) */
+            const _endKey = (data.startedAt || data.createdAt || 0) + '|' + (Online.code || ''), _rm = document.getElementById('on-rematch');
+            if(this._endKey === _endKey && _rm && el.contains(_rm)){ if(rematchHTML) _rm.outerHTML = rematchHTML; else _rm.remove(); return; }
+            this._endKey = _endKey;
             const inner = `
                 <div class="stage-card" style="width:100%; max-width:420px; margin:0 auto; text-align:center;">
                     <div class="target-word" style="font-size:2rem;">대전 종료</div>
@@ -32034,7 +32038,9 @@ document.addEventListener('pointerdown', e => {
             const myCh = (r.chs || {})[key(Online.myId)] || ''; let alt = ''; try{ const k = Dueum.getPair(myCh); if(k) alt = `<i>(${esc(k)})</i>`; }catch(e){}
             $('wgrd-ch').innerHTML = esc(myCh) + alt;
             /* [v318] 내 글자가 오면 입력칸을 열어 둬요 (키보드가 바로 올라오게) */
-            if(r.ph === 'fight' && srvNow() >= (r.at || 0) && WG._rdFoc !== myCh + ':' + ((r.cht || {})[key(Online.myId)] || '')){ const ii = $('wgrd-inp'); if(ii && document.activeElement !== ii){ WG._rdFoc = myCh + ':' + ((r.cht || {})[key(Online.myId)] || ''); try{ ii.focus({ preventScroll: true }); }catch(e){} } }
+            if(r.ph === 'fight' && srvNow() >= (r.at || 0) && WG._rdFoc !== myCh + ':' + ((r.cht || {})[key(Online.myId)] || '')){ const ii = $('wgrd-inp'); if(ii){ WG._rdFoc = myCh + ':' + ((r.cht || {})[key(Online.myId)] || '');
+                if(myCh && (!ii.value || !ii.value.startsWith(myCh))){ ii.value = myCh; try{ ii.setSelectionRange(myCh.length, myCh.length); }catch(e){} }   /* [v413] 앞 글자 미리 넣기 (폰으로 치는 아이들) */
+                if(document.activeElement !== ii) try{ ii.focus({ preventScroll: true }); }catch(e){} } }
             const on = $('wgrd-one'); if(on){ const ok = oneCh().includes(myCh); on.textContent = ok ? '한방 단어 가능! 2.5배' : ''; }
             const n = r.n || 1, P = party(n);
             $('wgrd-buff').innerHTML = `<span class="hearts">${Array.from({ length: r.hm || HEARTS }, (_, i) => `<img class="${i < (r.ht || 0) ? '' : 'off'}" src="${R}ic_heart.webp" alt="">`).join('')}</span>`
@@ -32072,6 +32078,7 @@ document.addEventListener('pointerdown', e => {
         const d = Online.lastData || {}, r = d.rd || {}, my = (r.chs || {})[key(Online.myId)] || '';
         if(ok){ i.value = ''; WG._rdMiss = 0; return; }
         i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake');
+        setTimeout(() => { const i2 = $('wgrd-inp'); if(i2){ i2.value = my || ''; try{ i2.setSelectionRange(i2.value.length, i2.value.length); }catch(e){} } }, 350);   /* [v413] 틀리면 지우고 앞 글자만 */
         if(r.frz && srvNow() < r.frz) return;
         if(WG._rdMissCh !== my){ WG._rdMissCh = my; WG._rdMiss = 0; }
         WG._rdMiss = (WG._rdMiss || 0) + 1;
@@ -32129,6 +32136,27 @@ document.addEventListener('pointerdown', e => {
         if(boss){ boss.classList.remove('hurt'); void boss.offsetWidth; boss.classList.add('hurt'); } if(!(WG._rdA && /attack|special/.test(WG._rdA.st) && performance.now() - WG._rdA.t0 < 900)) WG.raidAnim('hurt');
         WG.rdDash(f.by, t);
         const p = document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`); if(p){ p.classList.remove('atk'); void p.offsetWidth; p.classList.add('atk'); }
+    };
+    /* [v413] 타격감: 낸 단어가 한 글자씩 파바박 박히고 → 데미지 숫자 + 히트스톱 + 흔들림 (2026-12-20 종호 님 "끝말잇기처럼 글자가 파바박 박히면서 데미지도 박히게") */
+    const RD_HIT = { letterMs: 75, stopMs: 70, stopCritMs: 150 };
+    const _hitFx = WG.raidHitFx;
+    WG.raidHitFx = function(f, d){
+        const st = document.querySelector('#online-ov .wgrd-stage'), w = String(f.w || ''), mine = f.by === Online.myId;
+        if(!st || !w){ return _hitFx.call(this, f, d); }
+        st.querySelectorAll('.wgrd-stamp').forEach(e => e.remove());
+        const box = document.createElement('div'); box.className = 'wgrd-stamp' + (mine ? ' me' : '') + (f.cr ? ' crit' : '') + (f.one ? ' one' : '');
+        const who = mine ? '' : esc((((d || {}).players || {})[f.by] || {}).name || '');
+        box.innerHTML = (who ? `<small>${who}</small>` : '') + `<span>${[...w].map((c, i) => `<i style="--d:${i * RD_HIT.letterMs}ms">${esc(c)}</i>`).join('')}</span>`;
+        st.appendChild(box);
+        [...w].forEach((c, i) => setTimeout(() => { try{ WG.sfx(i === w.length - 1 ? 'r_hit2' : 'r_hit1'); }catch(e){} }, i * RD_HIT.letterMs));
+        const land = w.length * RD_HIT.letterMs + 40;
+        setTimeout(() => {
+            _hitFx.call(this, f, d);
+            const stop = f.cr || f.one ? RD_HIT.stopCritMs : RD_HIT.stopMs;
+            st.classList.add('rd-hs'); setTimeout(() => { st.classList.remove('rd-hs'); st.classList.remove('rd-shk', 'rd-shk2'); void st.offsetWidth; st.classList.add(f.cr || f.one || (f.d || 0) > 3000 ? 'rd-shk2' : 'rd-shk'); }, stop);
+            const fl = document.createElement('div'); fl.className = 'wgrd-flash' + (f.cr || f.one ? ' big' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 260);
+            box.classList.add('out'); setTimeout(() => box.remove(), 420);
+        }, land);
     };
     /* 내 캐릭터(와 같이 하는 사람)가 보스에게 달려가서 때리고 돌아와요 */
     WG.rdDash = function(pid, t){ const h = document.querySelector(`#wgrd-heroes .h[data-pid="${CSS.escape(pid)}"]`), b = $('wgrd-boss'); if(!h || !b) return;
@@ -32669,6 +32697,37 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
 <script src="https://yujongho0714.github.io/attack/cards/cardx.js?v=20261219p"></script>
 <script>(function(){var n=0;function go(){if(!(window.LOOT&&LOOT.goldOk&&window.JDCX)){if(n++<60)setTimeout(go,1500);return}
 JDCX.init({game:'word',name:'오락실 골드',button:false,get:function(){return LOOT.gold||0},add:function(v){LOOT.addGold(v)},spend:function(v){return LOOT.spendGold(v)}});}go()})();</script>
+<script>
+/* [v413] 끝말잇기 대전 입력 (2026-12-20 진 님 · 종호 님)
+   - 폰으로 치는 아이들 생각해서 내 차례가 되면 앞 글자를 미리 넣어 줌 → 뒷글자만 치면 됨 (초성 게임은 빼고)
+   - 오타로 틀리면 입력칸을 바로 비우고 앞 글자만 다시 넣어 줌 */
+(function(){
+    if(typeof OnlineUI === 'undefined' || typeof Online === 'undefined') return;
+    const pre = d => { try{ if(!d || d.status !== 'playing' || String((d.mode && d.mode.mode) || d.mode || '').startsWith('chosung')) return ''; return String(d.lastChar || ''); }catch(e){ return ''; } };
+    const mineNow = d => !!d && d.status === 'playing' && (d.order || [])[d.turnIndex] === Online.myId;
+    const put = v => { const inp = document.getElementById('on-word-inp'); if(!inp || inp.disabled) return; inp.value = v; try{ inp.setSelectionRange(v.length, v.length); }catch(e){} try{ WG.sendTyping && WG.sendTyping(v); }catch(e){} };
+    let lastKey = '';
+    if(typeof OnlineUI.updatePlaying === 'function'){
+        const _up = OnlineUI.updatePlaying;
+        OnlineUI.updatePlaying = function(){
+            const r = _up.apply(this, arguments);
+            try{ const d = Online.lastData, k = d ? (d.round || 0) + ':' + (d.turnIndex || 0) + ':' + (d.lastChar || '') : '';
+                if(k !== lastKey){ lastKey = k; if(mineNow(d)){ const p = pre(d); if(p) setTimeout(() => { const d2 = Online.lastData; if(mineNow(d2) && pre(d2) === p){ const inp = document.getElementById('on-word-inp'); if(inp && (!inp.value || !inp.value.startsWith(p))) put(p); } }, 30); } } }catch(e){}
+            return r;
+        };
+    }
+    const _sub = OnlineUI.doSubmit;
+    OnlineUI.doSubmit = async function(){
+        const d = Online.lastData, mine = mineNow(d), inp = document.getElementById('on-word-inp'), had = inp && inp.value.trim();
+        const p = pre(d); if(mine && p && had === p) return;   // 앞 글자만 있으면 내지 않음
+        const r = await _sub.apply(this, arguments);
+        try{ const d2 = Online.lastData, i2 = document.getElementById('on-word-inp');
+            if(mine && had && i2 && i2.value.trim() && mineNow(d2)){ const p2 = pre(d2); setTimeout(() => put(p2), 350); }   // 틀림 → 지우고 앞 글자만
+        }catch(e){}
+        return r;
+    };
+})();
+</script>
 <style id="jd-prompt-v410">
 /* [v410] 제시어 잘 보이게 (2026-12-20 종호 님: "글씨가 너무 두꺼워서 무슨 글자인지 모르겠고 제시어가 잘 안보여 · 대소문자 알아보기 쉬워야")
    두꺼운 Black Han Sans + 3px 외곽선 대신: 영어는 Atkinson Hyperlegible(I·l·1, O·0 모양이 다름), 한글은 Jua · 얇은 그림자 · 더 크게 */
@@ -32680,5 +32739,24 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-ch b{min-width:76px !important;height:76px !important;font-family:var(--jd-pfont) !important;font-weight:700 !important;font-size:48px !important;color:#3a1d00 !important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 #online-ov .wgrd-ch b i{font-size:26px !important}
 #online-ov .wgrd-ch small{font-size:14px !important}
+#online-ov .wgrd-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+#online-ov .wgrd-stamp small{font-family:"Jua",sans-serif;font-size:14px;color:#fff;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:6px}
+#online-ov .wgrd-stamp span{display:flex;gap:5px}
+#online-ov .wgrd-stamp i{font-style:normal;display:grid;place-items:center;width:46px;height:50px;background:#fff4d6;border:3px solid #3a1d00;box-shadow:0 4px 0 #3a1d00,0 0 0 2px #ffd23f inset;font-family:var(--jd-pfont);font-weight:700;font-size:30px;color:#3a1d00;opacity:0;animation:rdStamp .2s cubic-bezier(.2,1.9,.4,1) var(--d) both}
+#online-ov .wgrd-stamp.me i{width:58px;height:62px;font-size:38px}
+#online-ov .wgrd-stamp.crit i,#online-ov .wgrd-stamp.one i{background:#ffe066;box-shadow:0 4px 0 #3a1d00,0 0 14px 4px rgba(255,200,40,.85)}
+#online-ov .wgrd-stamp.out{animation:rdStampOut .38s ease-in forwards}
+@keyframes rdStamp{0%{opacity:0;transform:scale(2.8) rotate(-10deg)}55%{opacity:1;transform:scale(.88) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes rdStampOut{to{opacity:0;transform:translate(-50%,-140%) scale(.55)}}
+#online-ov .wgrd-stage.rd-hs *,#online-ov .wgrd-stage.rd-hs{animation-play-state:paused!important}
+#online-ov .wgrd-stage.rd-shk{animation:rdShk .24s}
+#online-ov .wgrd-stage.rd-shk2{animation:rdShk2 .42s}
+@keyframes rdShk{25%{translate:-5px 2px}50%{translate:5px -2px}75%{translate:-3px 1px}}
+@keyframes rdShk2{12%{translate:-11px 5px}26%{translate:10px -5px}40%{translate:-8px 3px}55%{translate:6px -2px}75%{translate:-3px 1px}}
+#online-ov .wgrd-flash{position:absolute;inset:0;z-index:39;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);animation:rdFlash .25s ease-out forwards}
+#online-ov .wgrd-flash.big{background:radial-gradient(circle at 50% 45%,rgba(255,240,160,.85),rgba(255,255,255,0) 70%)}
+@keyframes rdFlash{from{opacity:1}to{opacity:0}}
+@media (min-height:700px){#online-ov .wgrd-stage{min-height:min(300px,34vh)!important}}
+
 </style>
 </body></html>
