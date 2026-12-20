@@ -1,0 +1,42 @@
+/* 캐릭터 고르기 시안 공통: 하늘 배경 + Kenney 판 (CC0) */
+#biWin{background:#8fc8ef!important;color:#22304f!important}
+#biWin .bw-bg{background:url(art/a/sky_a01.webp) center/cover!important;filter:none!important}
+#biWin .bw-vign{display:none!important}
+#biWin .bw-wrap{gap:8px!important;padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important}
+#biWin .bw-top{height:48px;gap:8px!important}
+#biWin .bw-back{width:auto!important;min-width:64px;height:44px!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;border-style:solid!important;border-color:transparent!important;border-width:6px 8px 9px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 8px 9px stretch!important;font-size:14px;font-weight:900;color:#22304f}
+#biWin .bw-back svg{display:none}
+#biWin .bw-back::after{content:'뒤로'}
+#biWin .bw-ttl{flex:1;white-space:nowrap;font-size:19px!important;color:#fff!important;text-shadow:0 2px 0 #20304b,0 0 2px #20304b!important}
+#biWin .bw-set{height:44px;padding:0 10px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 0 #20304b;border-style:solid;border-color:transparent;border-width:6px 8px 9px;border-image:url(art/ui/k_panel_blue_a01.png) 24 28 32 fill / 6px 8px 9px stretch;display:flex;align-items:center;white-space:nowrap}
+#biWin .bw-strip{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important;padding:0!important}
+#biWin .bw-sl{width:auto!important;height:var(--slh)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;
+  border-style:solid!important;border-color:transparent!important;border-width:6px 7px 9px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 7px 9px stretch!important}
+#biWin .bw-sl.on{border-image-source:url(art/ui/k_panel_blue_a01.png)!important}
+#biWin .bw-sl img{position:absolute!important;left:50%!important;top:-2px!important;width:var(--fc)!important;height:var(--fc)!important;transform:translateX(-50%);object-fit:cover;object-position:50% 12%;background:#fff;border-radius:8px}
+#biWin .bw-sl::after{content:attr(aria-label);position:absolute;left:0;right:0;bottom:-3px;line-height:14px;text-align:center;font-size:12px;font-weight:900;color:#22304f}
+#biWin .bw-sl.on::after{color:#fff;text-shadow:0 1px 0 #20304b}
+#biWin .bw-hero{height:var(--hh)!important;border-style:solid;border-color:transparent;border-width:10px 12px 14px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 10px 12px 14px stretch}
+#biWin .bw-hero img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))!important;max-width:44%!important}
+#biWin .bw-info{width:54%!important;text-align:left!important;top:2px!important}
+#biWin .bw-plate{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#22304f!important;font-size:22px!important}
+#biWin .bw-type{border-radius:0!important;color:#fff!important;font-size:12px!important;padding:1px 7px!important;margin-top:2px!important;margin-left:8px;vertical-align:4px}
+#biWin .bw-info br{display:none}
+#biWin .bw-con{color:#4c5a78!important;font-size:13.5px!important;margin-top:6px!important}
+#biWin .bw-list{gap:6px!important}
+#biWin .bw-ab{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:2px 4px!important;
+  border-style:solid!important;border-color:transparent!important;border-width:6px 8px 9px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 8px 9px stretch!important}
+#biWin .bw-ab img{width:var(--ai)!important;height:var(--ai)!important;border-radius:8px}
+#biWin .bw-ab .t{color:#22304f!important;font-size:15px!important}
+#biWin .bw-ab .d{color:#4c5a78!important;font-size:13px!important;line-height:1.35!important}
+#biWin .bw-ab .k{color:#fff!important;background:var(--c);display:inline-block;padding:0 5px;font-size:11px!important}
+#biWin .bw-fq{background:none!important;box-shadow:none!important;color:#22304f!important;font-size:13px!important;padding:0 2px!important}
+#biWin .bw-common{gap:6px!important}
+#biWin .bw-common::before{content:'모두가 가진 능력';position:absolute;left:0;top:-17px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 0 #20304b}
+#biWin .bw-common{position:relative;margin-top:16px}
+#biWin .bw-cm{background:transparent!important;border-radius:0!important;border-style:solid!important;border-color:transparent!important;border-width:5px 6px 8px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 5px 6px 8px stretch!important;padding:0!important}
+#biWin .bw-cm i{color:#4c5a78!important}
+#biWin .bw-cm b{color:#22304f!important}
+#biWin .bw-go{border-radius:0!important;box-shadow:none!important;background:transparent!important;height:var(--goh)!important;min-height:var(--goh);font-size:19px!important;font-weight:900!important;color:#4a3200!important;text-shadow:none!important;
+  border-style:solid!important;border-color:transparent!important;border-width:8px 10px 13px!important;border-image:url(art/ui/k_panel_yellow_a01.png) 24 28 32 fill / 8px 10px 13px stretch!important}
+#biWin .bw-go small{display:block;font-size:11.5px;font-weight:800;color:#6b4a00}
