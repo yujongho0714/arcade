@@ -2046,12 +2046,13 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
 .pcard .face{left:-6px!important;top:-4px!important;width:50px!important;height:50px!important;border-radius:10px!important;border:3px solid rgba(255,255,255,.92)!important;box-shadow:0 2px 0 rgba(0,0,0,.25)!important;background:#e9eef5!important}
 .pcard .face::after{display:none!important}
 .pcard .face img{animation:none!important}
-.pcard .nm{color:#fff!important;text-shadow:0 2px 0 #20304b!important;font-size:14px!important;line-height:1.1;font-weight:900!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
+.pcard .nm{color:#fff!important;text-shadow:0 2px 0 #20304b!important;font-size:14px!important;line-height:1.1;font-weight:900!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;padding-right:30px;display:block!important;text-overflow:ellipsis}
+.pcard .nm i{margin-left:4px}
 .pcard .nm i{background:none!important;color:#fff!important;padding:0!important;font-size:14px!important}
 .pcard .nm em{display:none!important}
 .pcard .money{color:#ffd45a!important;text-shadow:0 2px 0 #20304b!important;font-size:21px!important;font-weight:900!important;line-height:1.15!important;margin-top:1px!important}
 .pcard .money b{color:#ffd45a!important;font-size:13px!important}
-#pc3 .money,#pc3 .money b{color:#fff!important}
+#pc3 .money,#pc3 .money b{color:#22304f!important;text-shadow:none!important}
 .pcard .sub,.pcard .badges{display:none!important}
 .pcard .rank{background:rgba(32,48,75,.55)!important;color:#fff!important;border:0!important;top:-5px!important;right:-6px!important;font-size:11px!important;box-shadow:none!important}
 #topbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;color:#fff!important;border:0!important;border-radius:0!important;padding:4px 14px 7px!important;font-size:13px!important;font-weight:900!important;text-shadow:0 1px 0 #10182a;z-index:6}
@@ -2060,7 +2061,16 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
 #monoAlert{color:#ffd45a!important}
 #cardBtn{background:url(art/ui/card_pair_a01.webp) center 40%/56% no-repeat,url(art/ui/k_sq_blue_a01.png) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
 #cardBtn small{font-size:12px!important;font-weight:900!important;color:#fff!important;position:absolute;left:0;right:0;bottom:6px;text-align:center;text-shadow:0 1px 0 #20304b}
-body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important;bottom:62px!important}
+body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;left:8px!important;bottom:62px!important}
+#cardBtn{border-radius:0!important;overflow:visible!important}
+#cardBtn:disabled{opacity:1!important;filter:none!important;background:url(art/ui/card_pair_a01.webp) center 40%/56% no-repeat,url(art/ui/k_panel_grey_a01.png) center/100% 100% no-repeat!important}
+#cardBtn:disabled small{color:#4c5a78!important;text-shadow:none!important}
+#pcInfo .pi-card{max-height:85vh;max-height:85dvh;overflow-y:auto}
+#pc3 .nm,#pc3 .nm i{color:#22304f!important;text-shadow:none!important}
+#hud .pcard[data-team="0"]{border-image-source:url(art/ui/k_panel_blue_a01.png)!important}
+#hud .pcard[data-team="1"]{border-image-source:url(art/ui/k_panel_red_a01.png)!important}
+#hud #pc3[data-team] .nm,#hud #pc3[data-team] .nm i{color:#fff!important;text-shadow:0 2px 0 #20304b!important}
+#hud #pc3[data-team] .money,#hud #pc3[data-team] .money b{color:#ffd45a!important;text-shadow:0 2px 0 #20304b!important}
 .pcard{width:min(181px, calc(50vw - 12px))!important}
 #pcInfo{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,18,36,.45)}
 #pcInfo.on{display:flex}
@@ -7377,6 +7387,7 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
         const ch = MB.CHARS[p.ch], el = $('pc' + i);
         el.classList.remove('hidden');
         el.style.setProperty('--c', MB.PCOL[i % MB.PCOL.length]);
+        if (game.mode === '2v2') el.dataset.team = p.team; else delete el.dataset.team; /* 팀전: 판 색 = 팀 색 */
         const teamBadge = game.mode === '2v2' ? `<em>${p.team === 0 ? '블루팀' : '레드팀'}</em>` : '';
         const aiBadge = (p.ai && MB.AI_LEVELS[p.aiLv]) ? `<em>${MB.AI_LEVELS[p.aiLv].icon}${MB.AI_LEVELS[p.aiLv].name}</em>` : '';
         el.innerHTML = `
@@ -7389,6 +7400,7 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
         el.onclick = () => this.showPlayerInfo(i);
         return { el, mv: el.querySelector('.mv'), rank: el.querySelector('.rank'), as: el.querySelector('.as'), ln: el.querySelector('.ln'), badges: el.querySelector('.badges') };
       });
+      document.body.dataset.np = game.players.length;
       this.rollBtn = $('rollBtn'); this.tipEl = $('tip');
       /* [2단계] 옵션 메뉴: 누르면 일시정지 + 열림 / 닫으면 재개 */
       {
@@ -7497,12 +7509,14 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
       const ch = MB.CHARS[p.ch] || {}, box = $('pcInfo') || (() => { const d = document.createElement('div'); d.id = 'pcInfo'; document.body.appendChild(d); d.onclick = () => d.classList.remove('on'); return d; })();
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const rows = [];
+      if (!p.alive) rows.push(['상태', '파산']);
+      if (g.mode === '2v2') rows.push(['팀', p.team === 0 ? '블루팀' : '레드팀']);
       rows.push(['총재산', g.assets(p).toLocaleString('ko-KR') + ' G']);
       rows.push(['내 땅', g.owned(p).length + '곳']);
       rows.push(['바퀴', this.lapStageText(p).replace('LM가능', '랜드마크 가능')]);
       rows.push(['홀짝', (p.oddEvenUses || 0) + '회 남음']);
       rows.push(['주사위 조절', Math.round(g.helmetSuccessProb(p) * 100) + '%']);
-      const SUBK = { nullify50: ['공격 막기', '반반'], tearAngel70: ['천사카드 무력화', '자주'], island80: ['무인도 탈출', '자주'], double24: ['더블 나오기', '조금 더'] };
+      const SUBK = { nullify50: ['공격 막기', '반반 (50%)'], tearAngel70: ['천사카드 무력화', '자주 (70%)'], island80: ['무인도 탈출', '자주 (80%)'], double24: ['더블 나오기', '조금 더 (24%)'] };
       (p.subOpts || []).forEach(id => { if (SUBK[id]) rows.push(SUBK[id]); else if (MB.SUB_OPTS[id]) rows.push(['능력', MB.SUB_OPTS[id].name]); });
       if (p.cards && p.cards.length) rows.push(['카드', p.cards.map(k => MB.CARDS[k] ? MB.CARDS[k].name : '').join(', ') + ` (${p.cards.length}/${MB.CARD_MAX})`]);
       const cm = g.playerColorMonopolies(p).length, tc = g.playerTourCount(p);
@@ -7514,7 +7528,7 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
       if (p.ai && MB.AI_LEVELS[p.aiLv]) rows.push(['컴퓨터', MB.AI_LEVELS[p.aiLv].name]);
       box.innerHTML = `<div class="pi-card" style="--c:${MB.PCOL[i % MB.PCOL.length]}"><div class="pi-head"><img src="${ch.img || ''}" alt=""><div><b>${esc(p.name)}</b><i>${esc(ch.name || '')}</i></div></div>` +
         rows.map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `<div class="pi-close">눌러서 닫기</div></div>`;
-      box.classList.add('on'); MB.sfx && MB.sfx('click');
+      box.classList.add('on'); this._piCur = g.cur; MB.sfx && MB.sfx('click');
     }
 
     lapStageText(p) {
@@ -7539,7 +7553,7 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
         c.rank.className = 'rank' + (rk === 1 && p.alive ? ' first' : '');
         c.as.textContent = '자산 ' + a.toLocaleString('ko-KR');
         c.ln.textContent = '땅 ' + g.owned(p).length + ' · 홀짝 ' + p.oddEvenUses + '/3 · 주컨 ' + Math.round(g.helmetSuccessProb(p) * 100) + '%';
-        c.el.classList.toggle('active', g.cur === i && !g.winner);
+        c.el.classList.toggle('active', g.cur === i && !g.winner && p.alive);
         c.el.classList.toggle('dead', !p.alive);
 
         const b = [];
@@ -7566,13 +7580,14 @@ body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important
       { const _ri = `${g.mapMode === 'water' ? '수상도시' : '신의 손'}  ${Math.min(g.round + 1, g.maxRounds)} / ${g.maxRounds}`; if ($('roundInfo').textContent !== _ri) $('roundInfo').textContent = _ri; }
       if (g.warnTiles.size > 0) {
         const names = Array.from(g.warnTiles).map(idx => g.tiles[idx].n).join(', ');
-        $('monoAlert').textContent = `독점 경보: ${names}`;
+        $('monoAlert').textContent = `독점 경보: ${names}` + (g.blackhole ? ` · 블랙홀(${g.tiles[g.blackhole.tile].n})` : '');
       } else if (g.blackhole) {
         $('monoAlert').textContent = `블랙홀(${g.tiles[g.blackhole.tile].n}) → 화이트홀(${g.tiles[g.blackhole.whiteTile].lmName || g.tiles[g.blackhole.whiteTile].n}) 작동 중!`;
       } else {
         $('monoAlert').textContent = g.builtin ? '' : '파산 & 독점: 비눗방울 · 블랙홀 · 재벌문서(x80) · 라인도약';
       }
       $('topbar').classList.toggle('quiet', !$('monoAlert').textContent);
+      { const pi = $('pcInfo'); if (pi && pi.classList.contains('on') && (g.cur !== this._piCur || g.winner || this.modalOpen)) pi.classList.remove('on'); }
       requestAnimationFrame(() => this.tick());
     }
 

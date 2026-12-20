@@ -41,12 +41,14 @@ rep("""    lapStageText(p) {""", """    /* 플레이어 카드를 누르면: 접
       const ch = MB.CHARS[p.ch] || {}, box = $('pcInfo') || (() => { const d = document.createElement('div'); d.id = 'pcInfo'; document.body.appendChild(d); d.onclick = () => d.classList.remove('on'); return d; })();
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const rows = [];
+      if (!p.alive) rows.push(['상태', '파산']);
+      if (g.mode === '2v2') rows.push(['팀', p.team === 0 ? '블루팀' : '레드팀']);
       rows.push(['총재산', g.assets(p).toLocaleString('ko-KR') + ' G']);
       rows.push(['내 땅', g.owned(p).length + '곳']);
       rows.push(['바퀴', this.lapStageText(p).replace('LM가능', '랜드마크 가능')]);
       rows.push(['홀짝', (p.oddEvenUses || 0) + '회 남음']);
       rows.push(['주사위 조절', Math.round(g.helmetSuccessProb(p) * 100) + '%']);
-      const SUBK = { nullify50: ['공격 막기', '반반'], tearAngel70: ['천사카드 무력화', '자주'], island80: ['무인도 탈출', '자주'], double24: ['더블 나오기', '조금 더'] };
+      const SUBK = { nullify50: ['공격 막기', '반반 (50%)'], tearAngel70: ['천사카드 무력화', '자주 (70%)'], island80: ['무인도 탈출', '자주 (80%)'], double24: ['더블 나오기', '조금 더 (24%)'] };
       (p.subOpts || []).forEach(id => { if (SUBK[id]) rows.push(SUBK[id]); else if (MB.SUB_OPTS[id]) rows.push(['능력', MB.SUB_OPTS[id].name]); });
       if (p.cards && p.cards.length) rows.push(['카드', p.cards.map(k => MB.CARDS[k] ? MB.CARDS[k].name : '').join(', ') + ` (${p.cards.length}/${MB.CARD_MAX})`]);
       const cm = g.playerColorMonopolies(p).length, tc = g.playerTourCount(p);
@@ -58,7 +60,7 @@ rep("""    lapStageText(p) {""", """    /* 플레이어 카드를 누르면: 접
       if (p.ai && MB.AI_LEVELS[p.aiLv]) rows.push(['컴퓨터', MB.AI_LEVELS[p.aiLv].name]);
       box.innerHTML = `<div class="pi-card" style="--c:${MB.PCOL[i % MB.PCOL.length]}"><div class="pi-head"><img src="${ch.img || ''}" alt=""><div><b>${esc(p.name)}</b><i>${esc(ch.name || '')}</i></div></div>` +
         rows.map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `<div class="pi-close">눌러서 닫기</div></div>`;
-      box.classList.add('on'); MB.sfx && MB.sfx('click');
+      box.classList.add('on'); this._piCur = g.cur; MB.sfx && MB.sfx('click');
     }
 
     lapStageText(p) {""")
@@ -83,7 +85,8 @@ rep("""</style>
 .pcard .face{left:-6px!important;top:-4px!important;width:50px!important;height:50px!important;border-radius:10px!important;border:3px solid rgba(255,255,255,.92)!important;box-shadow:0 2px 0 rgba(0,0,0,.25)!important;background:#e9eef5!important}
 .pcard .face::after{display:none!important}
 .pcard .face img{animation:none!important}
-.pcard .nm{color:#fff!important;text-shadow:0 2px 0 #20304b!important;font-size:14px!important;line-height:1.1;font-weight:900!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
+.pcard .nm{color:#fff!important;text-shadow:0 2px 0 #20304b!important;font-size:14px!important;line-height:1.1;font-weight:900!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;padding-right:30px;display:block!important;text-overflow:ellipsis}
+.pcard .nm i{margin-left:4px}
 .pcard .nm i{background:none!important;color:#fff!important;padding:0!important;font-size:14px!important}
 .pcard .nm em{display:none!important}
 .pcard .money{color:#ffd45a!important;text-shadow:0 2px 0 #20304b!important;font-size:21px!important;font-weight:900!important;line-height:1.15!important;margin-top:1px!important}
@@ -121,6 +124,34 @@ rep("""              : (d.helmetOn ? '👑헬멧 주컨 적중!' : (ok ? '🎯�
     """              : (d.helmetOn ? '헬멧 주컨 적중!' : (ok ? '게이지 적중(70%)!' : '30% 랜덤 이동!'));""")
 rep("""            if (d.p === 0) { ui.banner('내 차례', '', 1000); await sleep(300); }""",
     """            if (d.p === 0) { await sleep(300); } /* '내 차례'는 내 카드 아래 노란 탭으로 보여 줌 */""")
+
+# ---------- 6) GPT 결과검수(v420) 반영 ----------
+# 2:2 팀 이름은 카드에 남김 (AI 난이도만 숨김)
+rep("""        el.style.setProperty('--c', MB.PCOL[i % MB.PCOL.length]);""",
+    """        el.style.setProperty('--c', MB.PCOL[i % MB.PCOL.length]);
+        if (game.mode === '2v2') el.dataset.team = p.team; else delete el.dataset.team; /* 팀전: 판 색 = 팀 색 */""")
+# 사람 수를 body에 (:has 없는 브라우저도), 파산한 사람은 차례 표시 안 함, 차례가 바뀌거나 끝나면 정보 창 닫기
+rep("""      this.rollBtn = $('rollBtn'); this.tipEl = $('tip');""", """      document.body.dataset.np = game.players.length;
+      this.rollBtn = $('rollBtn'); this.tipEl = $('tip');""")
+rep("""        c.el.classList.toggle('active', g.cur === i && !g.winner);""", """        c.el.classList.toggle('active', g.cur === i && !g.winner && p.alive);""")
+rep("""      $('topbar').classList.toggle('quiet', !$('monoAlert').textContent);""", """      $('topbar').classList.toggle('quiet', !$('monoAlert').textContent);
+      { const pi = $('pcInfo'); if (pi && pi.classList.contains('on') && (g.cur !== this._piCur || g.winner || this.modalOpen)) pi.classList.remove('on'); }""")
+# 독점 경보와 블랙홀이 같이 있으면 둘 다
+rep("""        $('monoAlert').textContent = `독점 경보: ${names}`;""",
+    """        $('monoAlert').textContent = `독점 경보: ${names}` + (g.blackhole ? ` · 블랙홀(${g.tiles[g.blackhole.tile].n})` : '');""")
+# CSS: 카드 버튼 사각, 꺼진 모습은 회색 판, 사람 수는 data-np, 정보 창 스크롤, 4P 노란 판 글자는 남색
+rep("""body:has(#pc2:not(.hidden)) #cardBtn{position:fixed!important;left:8px!important;bottom:62px!important}""",
+    """body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;left:8px!important;bottom:62px!important}
+#cardBtn{border-radius:0!important;overflow:visible!important}
+#cardBtn:disabled{opacity:1!important;filter:none!important;background:url(art/ui/card_pair_a01.webp) center 40%/56% no-repeat,url(art/ui/k_panel_grey_a01.png) center/100% 100% no-repeat!important}
+#cardBtn:disabled small{color:#4c5a78!important;text-shadow:none!important}
+#pcInfo .pi-card{max-height:85vh;max-height:85dvh;overflow-y:auto}
+#pc3 .nm,#pc3 .nm i{color:#22304f!important;text-shadow:none!important}
+#hud .pcard[data-team="0"]{border-image-source:url(art/ui/k_panel_blue_a01.png)!important}
+#hud .pcard[data-team="1"]{border-image-source:url(art/ui/k_panel_red_a01.png)!important}
+#hud #pc3[data-team] .nm,#hud #pc3[data-team] .nm i{color:#fff!important;text-shadow:0 2px 0 #20304b!important}
+#hud #pc3[data-team] .money,#hud #pc3[data-team] .money b{color:#ffd45a!important;text-shadow:0 2px 0 #20304b!important}""")
+rep("""#pc3 .money,#pc3 .money b{color:#fff!important}""", """#pc3 .money,#pc3 .money b{color:#22304f!important;text-shadow:none!important}""")
 
 # ---------- 5) 종호 님 16:58 "천찢이라는 말 말고 천사카드 무력화" ----------
 for a, b in [("'천사카드 70% 무력화 (천찢)'", "'천사카드 70% 무력화'"), ("'천찢70%'", "'천사카드 무력화70%'"),
