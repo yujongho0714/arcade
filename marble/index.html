@@ -2256,6 +2256,9 @@ body.spect #pc0.active::after{content:'자동'!important}
 #biWin .bw-common{border-style:solid!important;border-color:transparent!important;border-width:6px 8px 10px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 8px 10px stretch!important;gap:0!important}
 #biWin .bw-cm{border:0!important;border-image:none!important;min-height:44px}
 #biWin .bw-cm + .bw-cm{border-left:1px solid rgba(34,48,79,.14)!important}
+body.itemRuleClosed #ruleBar [data-rule="items"]{display:none!important}
+body.itemRuleClosed #ruleBar{grid-template-columns:1fr!important}
+body.itemRuleClosed #startModal .sm-deck{display:none!important}
 </style>
 </head>
 <body>
@@ -2679,7 +2682,7 @@ body.spect #pc0.active::after{content:'자동'!important}
       </div>
 
       <!-- 출전 캐릭터 & 추천행템 원클릭 점검 -->
-      <div style="background:rgba(0,0,0,.38);border:2px solid #c89646;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+      <div class="sm-deck" style="background:rgba(0,0,0,.38);border:2px solid #c89646;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
           <div style="font-size:13px;font-weight:900;color:#fff;">
             출전 캐릭터: <b id="smCharName" style="color:#fde047;">왓슨</b> · 장착 행운아이템 (<span id="smItemCount">4/4</span>)
@@ -8473,7 +8476,8 @@ body.spect #pc0.active::after{content:'자동'!important}
   try { const v = parseInt(localStorage.getItem('mb_ai_level'), 10); if (v >= 1 && v <= 7) selectedAiLv = v; } catch (e) {}
   let charFilter = 'all', itemFilter = 'all';
   let selectedRule = 'builtin';
-  try { const r = localStorage.getItem('mb_rule'); if (r === 'builtin' || r === 'items') selectedRule = r; } catch (e) {}
+  MB.ITEM_RULE_OPEN = false; /* 아이템 규칙은 옛 캐릭터(진짜 모두의마블 캐릭터)를 써서 닫아 둠 (2026-12-20 종호 님). 오리지널 8명으로 바꾼 뒤 true */
+  try { const r = localStorage.getItem('mb_rule'); if (r === 'builtin' || (r === 'items' && MB.ITEM_RULE_OPEN)) selectedRule = r; } catch (e) {}
   const ruleChars = () => Object.values(MB.CHARS).filter(c => (selectedRule === 'builtin') === Boolean(c.builtin));
   const fixPickedForRule = () => {
     if (ruleChars().some(c => c.id === picked)) { try { localStorage.setItem('mb_pick_' + selectedRule, picked); } catch (e) {} return; }
@@ -8658,6 +8662,7 @@ body.spect #pc0.active::after{content:'자동'!important}
   }
 
   function openItemWin(tabMode) {
+    if (!MB.ITEM_RULE_OPEN) return;
     MB.sfx('click');
     $('charWin').classList.add('hidden');
     $('startModal').classList.add('hidden');
@@ -8753,8 +8758,10 @@ body.spect #pc0.active::after{content:'자동'!important}
       ? `모두 같은 기본 능력: 주사위 컨트롤 ${Math.round(B.diceHuman.HIT * 100)}%(AI ${Math.round(B.diceAI * 100)}%) · 무인도 탈출 ${Math.round(B.island * 100)}% · 상대 공격 방어 ${Math.round(B.nullify * 100)}% · 천사카드 무력화 ${Math.round(B.tear * 100)}%<br>캐릭터 능력은 캐릭터 고르기 창에서 확인`
       : '행운아이템 4칸과 보조능력 2칸을 직접 골라 끼우는 기존 방식';
   }
+  if (!MB.ITEM_RULE_OPEN) { document.body.classList.add('itemRuleClosed'); }
   $('ruleBar').querySelectorAll('[data-rule]').forEach(bt => {
     bt.onclick = () => {
+      if (bt.dataset.rule === 'items' && !MB.ITEM_RULE_OPEN) return;
       selectedRule = bt.dataset.rule; MB.sfx('click');
       try { localStorage.setItem('mb_rule', selectedRule); } catch (e) {}
       fixPickedForRule(); renderRuleBar(); renderChars(); renderDeckPreview();
@@ -8811,8 +8818,8 @@ body.spect #pc0.active::after{content:'자동'!important}
 
     if ($('rankMyImg')) $('rankMyImg').src = ch.img;
     if ($('rankMyChar')) $('rankMyChar').textContent = ch.name;
-    if ($('rankImg1')) $('rankImg1').src = MB.CHARS.white_leonardo.img;
-    if ($('rankImg2')) $('rankImg2').src = MB.CHARS.nirvana.img;
+    if ($('rankImg1')) $('rankImg1').src = MB.ITEM_RULE_OPEN ? MB.CHARS.white_leonardo.img : MB.CHARS.bi_ttukttak.img;
+    if ($('rankImg2')) $('rankImg2').src = MB.ITEM_RULE_OPEN ? MB.CHARS.nirvana.img : MB.CHARS.bi_neon.img;
 
     const mapName = selectedMap === 'water' ? '🌊 수상도시 맵' : '✋ 신의 손 맵';
     const modeName = { '1v1': '1:1 대결', '3p': '3인 개인전', '4p': '4인 개인전', '2v2': '2:2 팀전' }[selectedMode] || '1:1 대결';
@@ -9722,7 +9729,7 @@ body.spect #pc0.active::after{content:'자동'!important}
     play();
   }
   MB.openSkillTheater3D = openSkillTheater3D;
-  MB.openSkillTheater = (mode, id) => openSkillTheater3D(mode, id).catch(err => {
+  MB.openSkillTheater = (mode, id) => (!MB.ITEM_RULE_OPEN ? Promise.resolve(openBiWin()) : openSkillTheater3D(mode, id)).catch(err => {
     console.error('3D 시연 실패 → 2D 시연으로 대체', err);
     const b = document.getElementById('demo3dBar'); if (b) b.remove();
     if (demoView) demoView.dead = true;
@@ -9735,7 +9742,7 @@ body.spect #pc0.active::after{content:'자동'!important}
   async function openMapTheater3D(mapKey) {
     const isWater = mapKey === 'water';
     const imgs = await imgsPromise;
-    const myId = picked, oppId = Object.keys(MB.CHARS).find(k => k !== myId);
+    const myId = picked, oppId = Object.keys(MB.CHARS).find(k => k !== myId && (MB.ITEM_RULE_OPEN || MB.CHARS[k].builtin));
     demoRun++; if (demoView) demoView.dead = true;
     const old = document.getElementById('demo3dBar'); if (old) old.remove();
     MB.setPaused(false);
@@ -9978,6 +9985,7 @@ body.spect #pc0.active::after{content:'자동'!important}
     const imgs = await imgsPromise;
     $('select').classList.add('gone'); $('hud').classList.remove('hidden'); document.body.classList.remove('myRoll');
     ['biWin', 'charWin', 'itemWin', 'startModal'].forEach(id => { const e = $(id); if (e) e.classList.add('hidden'); }); MB._fromBi = false;
+    if (!MB.ITEM_RULE_OPEN && !(MB.CHARS[mine] && MB.CHARS[mine].builtin)) mine = 'bi_moru';
     const isBuiltin = Boolean(MB.CHARS[mine] && MB.CHARS[mine].builtin);
     const allIds = Object.keys(MB.CHARS).filter(id => Boolean(MB.CHARS[id].builtin) === isBuiltin);
     const others = allIds.filter(id => id !== mine);
