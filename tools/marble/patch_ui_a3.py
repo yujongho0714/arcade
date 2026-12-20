@@ -46,7 +46,7 @@ rep("""    lapStageText(p) {""", """    /* 플레이어 카드를 누르면: 접
       rows.push(['바퀴', this.lapStageText(p).replace('LM가능', '랜드마크 가능')]);
       rows.push(['홀짝', (p.oddEvenUses || 0) + '회 남음']);
       rows.push(['주사위 조절', Math.round(g.helmetSuccessProb(p) * 100) + '%']);
-      const SUBK = { nullify50: ['공격 막기', '반반'], tearAngel70: ['천사카드 찢기', '자주'], island80: ['무인도 탈출', '자주'], double24: ['더블 나오기', '조금 더'] };
+      const SUBK = { nullify50: ['공격 막기', '반반'], tearAngel70: ['천사카드 무력화', '자주'], island80: ['무인도 탈출', '자주'], double24: ['더블 나오기', '조금 더'] };
       (p.subOpts || []).forEach(id => { if (SUBK[id]) rows.push(SUBK[id]); else if (MB.SUB_OPTS[id]) rows.push(['능력', MB.SUB_OPTS[id].name]); });
       if (p.cards && p.cards.length) rows.push(['카드', p.cards.map(k => MB.CARDS[k] ? MB.CARDS[k].name : '').join(', ') + ` (${p.cards.length}/${MB.CARD_MAX})`]);
       const cm = g.playerColorMonopolies(p).length, tc = g.playerTourCount(p);
@@ -121,6 +121,13 @@ rep("""              : (d.helmetOn ? '👑헬멧 주컨 적중!' : (ok ? '🎯�
     """              : (d.helmetOn ? '헬멧 주컨 적중!' : (ok ? '게이지 적중(70%)!' : '30% 랜덤 이동!'));""")
 rep("""            if (d.p === 0) { ui.banner('내 차례', '', 1000); await sleep(300); }""",
     """            if (d.p === 0) { await sleep(300); } /* '내 차례'는 내 카드 아래 노란 탭으로 보여 줌 */""")
+
+# ---------- 5) 종호 님 16:58 "천찢이라는 말 말고 천사카드 무력화" ----------
+for a, b in [("'천사카드 70% 무력화 (천찢)'", "'천사카드 70% 무력화'"), ("'천찢70%'", "'천사카드 무력화70%'"),
+             ("& 천찢]", "& 천사카드 무력화]"), ("tag: '천찢·마블25%강탈'", "tag: '천사카드 무력화·마블25%강탈'"),
+             ("공방50%·천찢70%", "공방50%·천사카드 무력화70%"), ("[천사카드 찢기 70%]", "[천사카드 무력화 70%]"), ("방어무시(카드 찢기)", "방어무시(천사카드 무력화)")]:
+    rep(a, b)
+assert '천찢' not in s, '천찢 남음'
 
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')
