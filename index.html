@@ -33259,4 +33259,33 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 })();
 </script>
 
+<style id="jd-fix-v431">
+/* ===== [v431] 공통 고장 고치기 (종호 님 12-20 23:44 "시작" — GPT 시급 순위 1번) =====
+   1) 방 안·게임 중에는 '앱으로 설치하기' 띠를 숨김(로비에서만 보임)
+   2) 버튼 글자가 세로로 꺾이지 않게  3) 입력칸은 두꺼운 Black Han Sans 대신 Do Hyeon
+   4) 보스 레이드 '보스가 나에게 던진 글자' 글씨 받침  5) 블록 대전 점수줄이 위 버튼에 가리지 않게
+   6) 장기 알까기 선수칸 글자 잘림 */
+html.jd-inroom #jd-inst-bar{display:none!important}
+html.jd-inroom.jd-inst-on #app-root{padding-top:0!important}
+html.jd-inroom.jd-inst-on #lt-bag{top:0!important}
+#online-ov button{white-space:nowrap}
+#online-ov .wgt-go{flex:none;min-width:76px;width:auto;padding:0 12px}
+#online-ov input.wg-in,#online-ov input.wgt-in,#online-ov input.wgcw-in,#online-ov input.target-inp,#online-ov #wgrd-inp{font-family:'Do Hyeon','Jua',sans-serif;font-weight:400}
+#online-ov input::placeholder{font-family:'Do Hyeon','Jua',sans-serif;font-weight:400}
+#online-ov .wgrd-ch small{background:rgba(10,8,26,.78);border:1px solid rgba(255,230,128,.45);border-radius:8px;padding:3px 8px;color:#ffe680;text-shadow:0 1px 0 #000}
+#online-ov .wgk-top{padding-top:44px}
+</style>
+<script id="jd-fix-v431-js">
+/* [v431] 방 안(대기·게임)에 있으면 html.jd-inroom — 설치 띠 숨김. 로비로 나오면 다시 보임 */
+(function(){
+    const on = () => { try{ return !!(typeof Online !== 'undefined' && Online.code && Online.roomRef); }catch(e){ return false; } };
+    setInterval(() => { const v = on(), h = document.documentElement; if(h.classList.contains('jd-inroom') !== v){ h.classList.toggle('jd-inroom', v); try{ WG.fit && WG.fit(); }catch(e){} } }, 400);
+    /* 설치 띠의 이모지 빼기(AGENTS.md: 이모지 금지) */
+    const fixBar = () => { const sp = document.querySelector('#jd-inst-bar span'); if(sp && sp.firstChild && sp.firstChild.nodeType === 3 && /\p{Extended_Pictographic}/u.test(sp.firstChild.textContent)) sp.firstChild.textContent = sp.firstChild.textContent.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''); };
+    setInterval(fixBar, 1000); fixBar();
+    /* 올라타자 입력 안내가 잘리지 않게 짧게 */
+    new MutationObserver(() => { const i = document.getElementById('wgot-in'); if(i && i.placeholder.length > 12) i.placeholder = '문장을 똑같이 쳐요'; }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body></html>
