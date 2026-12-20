@@ -33329,4 +33329,20 @@ html.jd-wc8 .wg-vfx{opacity:.6}
 })();
 </script>
 
+<style id="jd-fx-v435">
+/* ===== [v435] 끝말잇기 대전: 'PERFECT +60'과 'x2 COMBO' 도장이 같이 나오면 하나로 합침 (GPT 연출 규칙: 동시 보상은 한 번에) ===== */
+.wgfx-cb.jd-merged{display:none!important}
+.mw-jdg2:has(.jd-cb){zoom:.74}
+.mw-jdg2 .jd-cb{font:400 17px 'Do Hyeon',sans-serif;color:#fff;background:#c0263b;border:2px solid #3a0a12;border-radius:6px;padding:1px 8px;margin-left:2px;align-self:center}
+</style>
+<script id="jd-fx-v435-js">
+(function(){
+    const ov = () => document.querySelector('#online-ov.wc8');
+    const merge = () => { const o = ov(); if(!o) return; const j = document.querySelector('.mw-jdg2'), cb = [...document.querySelectorAll('.wgfx-cb:not(.jd-merged)')].pop(); if(!j || !cb) return;
+        const m = (cb.textContent || '').match(/x\s*(\d+)/i); if(!m) return; cb.classList.add('jd-merged');
+        if(!j.querySelector('.jd-cb')){ const s = document.createElement('span'); s.className = 'jd-cb'; s.textContent = 'x' + m[1] + ' COMBO'; j.appendChild(s); } };
+    new MutationObserver(ms => { for(const x of ms) for(const n of x.addedNodes){ if(n.nodeType === 1 && (n.classList.contains('mw-jdg2') || n.classList.contains('wgfx-cb'))){ merge(); return; } } }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
 </body></html>
