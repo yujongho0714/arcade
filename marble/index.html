@@ -2004,6 +2004,7 @@ body.paused *{animation-play-state:paused!important}
 /* 메인화면: 캐릭터 능력 규칙이면 아이템 칸 대신 능력 그림 */
 .nm-hero-eq-slot.bi-ab .s-ico img{width:34px;height:34px;display:block}
 </style>
+<script src="../assets/turnpick/turnpick.js"></script>
 </head>
 <body>
 
@@ -2845,23 +2846,23 @@ body.paused *{animation-play-state:paused!important}
       kit: { guide: 0.20, acquireDiscount: 0.30, instantLm: 0.50, angelStart: 2 },
       skills: [['길 잃은 지도', '나를 지나간 친구를 내 랜드마크로 보내요', '가끔'],
                ['싸게 사기', '친구 땅을 싸게 사요', '항상'],
-               ['튼튼 공사', '건물 3개를 한 번에 지으면 랜드마크로 변해요', '반반'],
+               ['튼튼 공사', '건물이 3개가 되면 공짜로 랜드마크가 돼요', '반반'],
                ['천사 2장', '천사카드 2장으로 시작해요', '항상']] },
     { id: 'bi_neon', name: '뇌온', type: '파산', color: '#f2c230', borrow: 'dennis',
       concept: '번개 갈기 호랑이. 상대를 끌어와 파산시켜요',
       items: ['red_tag', 'crown'],
       kit: { magnetOnBuild: 0.80, tollBonus: 0.70 },
-      skills: [['천둥 자석', '랜드마크를 지으면 근처 친구를 끌어와요', '자주'],
-               ['번개 딱지', '친구 땅을 사면 바로 랜드마크가 돼요', '자주'],
-               ['황금 왕관', '랜드마크 통행료가 더 비싸져요', '항상'],
-               ['번개 보너스', '통행료를 받으면 돈을 더 받아요', '자주']] },
+      skills: [['천둥 자석', '랜드마크를 지으면 앞뒤 4칸 친구를 모두 끌어와요', '자주'],
+               ['번개 딱지', '친구 땅을 사면 바로 랜드마크가 되고 낸 돈 반을 돌려받아요', '자주'],
+               ['황금 왕관', '랜드마크가 생기면 돈을 조금 돌려받고 통행료도 비싸져요', '항상'],
+               ['번개 보너스', '통행료를 받으면 조금 더 받아요', '자주']] },
     { id: 'bi_lupin', name: '루핀', type: '독점', color: '#e8743b', borrow: 'rolland',
       concept: '황금 열쇠 사막여우. 상대 땅까지 사들여 한 줄을 채워요',
       items: ['glove'],
-      kit: { lineTakeover: 0.30, acquireDiscount: 0.30, buyRefund: 1, buyRefundAmt: 0.50, noSell: 0.80 },
+      kit: { lineTakeover: 0.40, acquireDiscount: 0.30, buyRefund: 1, buyRefundAmt: 0.70, noSell: 0.90 },
       skills: [['강탈 장갑', '내 랜드마크에 온 친구 돈을 뺏어요', '자주'],
-               ['황금 열쇠', '같은 줄 친구 땅을 억지로 사요', '가끔'],
-               ['알뜰 구매', '빈 땅을 반값에 사요', '항상'],
+               ['황금 열쇠', '같은 줄 친구 땅을 억지로 사요 (친구 땅은 늘 싸게 사요)', '가끔'],
+               ['알뜰 구매', '빈 땅을 사면 땅값을 많이 돌려받아요', '항상'],
                ['안 팔아요', '친구가 내 땅을 못 사가게 막아요', '자주']] },
     { id: 'bi_tongtong', name: '통통', type: '이동', color: '#5ac8a0', borrow: 'helen',
       concept: '스프링 신발 토끼. 내 땅을 발판 삼아 뛰어다녀요',
@@ -2883,22 +2884,22 @@ body.paused *{animation-play-state:paused!important}
       kit: { blackholeOnBuild: 0.85, acquireDiscount: 0.25, whiteMult: 2, cornerWarp: 0.20 },
       skills: [['블랙홀', '랜드마크를 지으면 블랙홀 함정을 놓아요', '자주'],
                ['별빛 할인', '친구 땅을 싸게 사요', '항상'],
-               ['화이트홀', '블랙홀 랜드마크 통행료가 2배', '항상'],
+               ['화이트홀', '블랙홀을 놓은 랜드마크 통행료가 2배', '항상'],
                ['별똥별', '모서리에 서면 원하는 칸으로 날아가요', '가끔']] },
     { id: 'bi_ttukttak', name: '뚝딱', type: '건설', color: '#c8783c', borrow: 'white_leonardo',
       concept: '큰 망치 비버. 순식간에 랜드마크를 올려요',
       kit: { designFee: 0.70, acquireBuild: 0.60, instantLm: 0.78, buildRefund: 0.20 },
       skills: [['설계비', '랜드마크를 지으면 같은 줄 친구에게 돈을 받아요', '자주'],
                ['인수 증축', '친구 땅을 사면 건물이 하나 더 생겨요', '반반'],
-               ['초고속 건설', '건물 3개를 한 번에 지으면 랜드마크로 변해요', '자주'],
+               ['초고속 건설', '건물이 3개가 되면 공짜로 랜드마크가 돼요', '자주'],
                ['자재 할인', '건물을 싸게 지어요', '가끔']] },
     { id: 'bi_haram', name: '하람', type: '여행', color: '#4aa8f0', borrow: 'watson',
       concept: '나침반 하늘 탐험가. 먼 곳으로 날아가 역전해요',
       kit: { passSteal: 0.50, travelAcquire: 0.50, lmRefund: 0.40, travelWarp: 0.50 },
       skills: [['돌풍 소매치기', '지나간 친구 돈을 조금 가져와요', '반반'],
-               ['여행 인수', '날아간 곳의 친구 땅을 반값에 사요', '항상'],
+               ['여행 인수', '날아가서 도착한 친구 땅을 반값에 사요', '항상'],
                ['하늘 정원', '랜드마크를 싸게 지어요', '항상'],
-               ['바람 여행', '세계여행을 지나면 원하는 칸으로 날아가요', '반반']] },
+               ['바람 여행', '열차여행 칸에 서거나 지나가면 원하는 칸으로 날아가요', '반반']] },
   ];
   MB.BI_SLOTS = [['공격', '#e5484d'], ['땅 사기', '#f08c2e'], ['건물', '#3fa45b'], ['특기', '#3b82f6']];
   MB.BI_LIST = BI;
@@ -3270,6 +3271,7 @@ body.paused *{animation-play-state:paused!important}
 
   class Game {
     constructor(opt) {
+      this.opt = opt;
       this.io = opt.io;
       this.rng = opt.rng || Math.random;
       this.mode = opt.mode || '1v1';
@@ -3352,6 +3354,9 @@ body.paused *{animation-play-state:paused!important}
       this.olympic = -1;
       this.blackhole = null; /* { tile, whiteTile, owner } */
       this.cur = 0;
+      this.order = this.players.map(q => q.idx); /* 차례 순서 (카드 뽑기로 정함) */
+      this.oi = 0;
+      this.orderCards = null;
       this.round = 0;
       this.maxRounds = opt.maxRounds || MAX_ROUNDS;
       this.winner = null;
@@ -3367,7 +3372,7 @@ body.paused *{animation-play-state:paused!important}
     hasSub(p, subId) { return Boolean(p && p.subOpts && p.subOpts.includes(subId)); }
     async checkNullify(defender, attacker, skillName) {
       /* 1) 보조옵션 [공격/방어 무력화] 50% → 방패 연출 */
-      if (this.hasSub(defender, 'nullify50') && this.rng() < 0.50) {
+      if (this.hasSub(defender, 'nullify50') && this.rng() < (this.builtin ? BUILTIN.nullify : 0.50)) {
         await this.emit('shield', { p: defender.idx, by: attacker.idx, text: `🛡️ 보조옵션 [공격/방어 무력화]! ${attacker.name}의 [${skillName}] 완벽 방어!` });
         return true;
       }
@@ -3389,7 +3394,7 @@ body.paused *{animation-play-state:paused!important}
     removeCard(p, kind) { const i = p.cards.indexOf(kind); if (i >= 0) p.cards.splice(i, 1); }
     /* 방어카드(천사·할인권)를 상대 방어무시(70%)로 깨뜨리면 카드가 찢어진다. 공방50%가 있으면 찢기를 한 번 더 막을 수 있다. */
     async tryTearCard(holder, attacker, kind) {
-      if (!attacker || this.sameSide(holder, attacker) || !this.canTear(attacker) || this.rng() >= 0.70) return false;
+      if (!attacker || this.sameSide(holder, attacker) || !this.canTear(attacker) || this.rng() >= (this.builtin ? BUILTIN.tear : 0.70)) return false;
       const c = MB.CARDS[kind];
       if (!this.builtin && this.hasSub(holder, 'nullify50') && this.rng() < 0.50) {
         await this.emit('shield', { p: holder.idx, by: attacker.idx, text: `🛡️ 공방 50%로 ${attacker.name}의 방어무시(카드 찢기)를 막아냈습니다!` });
@@ -3728,8 +3733,36 @@ body.paused *{animation-play-state:paused!important}
     }
     say(p, text) { return this.emit('bubble', { p: p.idx, text }); }
 
+    /* 선 정하기: 뒤집힌 숫자 카드를 한 장씩 골라 숫자가 작은 사람부터 (2:2는 팀이 번갈아) */
+    async pickOrder() {
+      const n = this.players.length;
+      const nums = Array.from({ length: n }, (_, k) => k + 1);
+      for (let k = n - 1; k > 0; k--) { const j = Math.floor(this.rng() * (k + 1)); [nums[k], nums[j]] = [nums[j], nums[k]]; }
+      const takenBy = Array(n).fill(-1);
+      await this.emit('orderPickStart', { n });
+      for (const p of this.players) {
+        const free = takenBy.map((v, k) => v < 0 ? k : -1).filter(k => k >= 0);
+        let slot = p.ai ? null : await this.io.ask('orderPick', { n, free: free.slice(), takenBy: takenBy.slice() }, p);
+        if (!free.includes(slot)) slot = free[Math.floor(this.rng() * free.length)];
+        takenBy[slot] = p.idx;
+        await this.emit('orderPicked', { p: p.idx, slot, num: nums[slot] });
+      }
+      const numOf = {};
+      takenBy.forEach((pi, slot) => { numOf[pi] = nums[slot]; });
+      let order = this.players.map(q => q.idx).sort((a, b) => numOf[a] - numOf[b]);
+      if (this.mode === '2v2') {
+        const t0 = order.filter(i => this.players[i].team === this.players[order[0]].team);
+        const t1 = order.filter(i => this.players[i].team !== this.players[order[0]].team);
+        order = []; for (let k = 0; k < Math.max(t0.length, t1.length); k++) { if (t0[k] != null) order.push(t0[k]); if (t1[k] != null) order.push(t1[k]); }
+      }
+      this.order = order; this.oi = 0; this.cur = order[0];
+      this.orderCards = { nums, takenBy, numOf };
+      await this.emit('orderResult', { order: order.slice(), numOf, nums: nums.slice(), takenBy: takenBy.slice() });
+    }
+
     async run() {
       await this.emit('start', {});
+      if (!this.opt || !this.opt.fixedOrder) await this.pickOrder();
       /* [5단계] 전원(나·AI) 시작 지급: 천사카드 1장 + 홀/짝 선택권 3개 */
       await this.emit('skill', { p: 0, icon: '👼', text: this.builtin ? '전원 시작 지급: 천사카드 1장(모루 2장) · 홀짝 선택권 3개' : '👼 전원 시작 지급! [천사카드 1장] & [홀/짝 선택권 3개] — 나·상대 모두 동일' });
       while (!this.winner) {
@@ -3741,8 +3774,9 @@ body.paused *{animation-play-state:paused!important}
           if (this.winner) break;
           p.t++;
         }
-        this.cur = (this.cur + 1) % this.players.length;
-        if (this.cur === 0) {
+        this.oi = (this.oi + 1) % this.order.length;
+        this.cur = this.order[this.oi];
+        if (this.oi === 0) {
           this.round++;
           if (this.round >= this.maxRounds) { this.endByAssets(); break; }
         }
@@ -3812,7 +3846,7 @@ body.paused *{animation-play-state:paused!important}
       const hitLim = this.hitRatioFor(p);
       const baseP = this.helmetSuccessProb(p);
       /* 게이지 숫자 구간(HIT/GOOD)을 맞추면 기본 70%(헬멧 시 97~100%) 확률로 정확히 해당 숫자 이동! */
-      const rating = ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : 'HIT');
+      const rating = ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : (this.builtin ? 'MISS' : 'HIT'));
       const pExact = this.builtin ? BUILTIN.diceHuman[ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : 'MISS')] : baseP;
       const pickedVal = this.controlPick(vals, target, pExact);
       if (p && this.hasItem(p, 'ninja_helm')) {
@@ -4274,7 +4308,7 @@ body.paused *{animation-play-state:paused!important}
       if (isCorner && !p.pulledByMagnet) {
         const cp = p.pos === 24 ? Math.max(this.kit(p, 'cornerWarp'), this.kit(p, 'travelWarp')) : this.kit(p, 'cornerWarp');
         if (cp > 0 && this.rng() < cp) {
-          const lbl = p.pos === 24 && this.kit(p, 'travelWarp') >= this.kit(p, 'cornerWarp') ? '세계여행' : '모서리 이동';
+          const lbl = p.pos === 24 && this.kit(p, 'travelWarp') >= this.kit(p, 'cornerWarp') ? '열차여행' : '모서리 이동';
           if (await this.builtinWarp(p, lbl)) return;
           if (this.winner || !p.alive) return;
         }
@@ -4287,7 +4321,7 @@ body.paused *{animation-play-state:paused!important}
         case 'olympic': return this.olympicEvent(p);
         case 'train': return this.train(p);
         case 'jail':
-          if (p.ch === 'watson' || (this.hasSub(p, 'island80') && this.rng() < 0.80)) {
+          if (p.ch === 'watson' || (this.hasSub(p, 'island80') && this.rng() < (this.builtin ? BUILTIN.island : 0.80))) {
             await this.emit('skill', { p: p.idx, icon: '🏝️', text: '🏝️ [무인도 즉시 탈출] 발동! 감금 없이 자유 행동!' });
             return;
           }
@@ -4309,16 +4343,18 @@ body.paused *{animation-play-state:paused!important}
     }
 
     /* [내장형] 원하는 칸으로 즉시 이동 (한 번 굴릴 때 BUILTIN.maxWarpsPerRoll번까지) */
-    async builtinWarp(p, label) {
+    async builtinWarp(p, label, beforeMove) {
       if (this.winner || !p.alive || (p.warpsThisRoll || 0) >= BUILTIN.maxWarpsPerRoll) return false;
       const from = p.pos;
       const options = this.tiles.filter(x => x.i !== from && x.kind !== 'jail').map(x => x.i);
       await this.emit('skill', { p: p.idx, icon: '✈️', kind: 'warp', text: `[${label}] 원하는 칸으로 바로 이동할 수 있어요` });
       const pick = await this.ask(p, 'biWarp', { from, options, label });
       if (pick == null || pick < 0 || pick === from || !options.includes(pick)) return false;
+      if (beforeMove && await beforeMove()) return true; /* 지나온 길 판정 중에 다른 곳으로 끌려가면 그걸로 끝 */
+      if (this.winner || !p.alive || p.pos !== from) return true;
       p.warpsThisRoll = (p.warpsThisRoll || 0) + 1;
       p.cornerWarpedThisRoll = true;
-      if (pick < from && label === '세계여행') {
+      if (pick < from && label === '열차여행') {
         const sal = this.salaryFor(p);
         p.money += sal; p.laps++; p.lapped = true;
         await this.emit('gain', { p: p.idx, amt: sal });
@@ -4334,7 +4370,18 @@ body.paused *{animation-play-state:paused!important}
     async tryTravelPass(p) {
       const pr = this.kit(p, 'travelWarp');
       if (!pr || p.pos === 24 || !(p.lastPassedTiles || []).includes(24) || this.rng() >= pr) return false;
-      return this.builtinWarp(p, '세계여행');
+      const path = (p.lastPassedTiles || []).slice();
+      const k = path.indexOf(24);
+      return this.builtinWarp(p, '열차여행', async () => {
+        /* 날아가기로 했으면 열차여행 칸(24)까지 지나온 친구에게만 소매치기·지도 판정 (그 뒤 길은 안 감) */
+        const realPos = p.pos;
+        p.pos = 24; p.lastPassedTiles = path.slice(0, k);
+        await this.checkMirageSteal(p);
+        if (this.winner || !p.alive) return true;
+        if (p.pos !== 24) return true; /* 지도에 걸려 다른 랜드마크로 끌려감 */
+        p.pos = realPos; p.lastPassedTiles = [];
+        return false;
+      });
     }
 
     /* [내장형] 상대 건물을 인수한 뒤 캐릭터 효과 */
@@ -4373,7 +4420,11 @@ body.paused *{animation-play-state:paused!important}
     /* [내장형] 같은 라인 땅을 살 때 확률로 상대 건물을 인수비 내고 강제 인수 */
     async tryLineTakeover(p, t) {
       const pr = this.kit(p, 'lineTakeover');
-      if (!pr || this.winner || !p.alive || this.rng() >= pr) return;
+      if (!pr || this.winner || !p.alive) return;
+      /* 한 번 도착(land)에 판정 한 번만 (사면서 짓는 길·내 땅 증축 길이 겹쳐 두 번 굴리던 것 고침) */
+      if (p.ltSeq === this.landSeq) return;
+      p.ltSeq = this.landSeq;
+      if (this.rng() >= pr) return;
       const line = new Set(this.sideOf(Math.floor(t.i / 8) * 8));
       const cands = this.tiles.filter(x => line.has(x.i) && x.owner >= 0 && !this.isAlly(p, x) && this.canAcquire(x) && p.money >= this.acquireCost(x, p))
         .sort((a, b) => this.value(b) - this.value(a));
@@ -4621,7 +4672,7 @@ body.paused *{animation-play-state:paused!important}
       for (const o of this.enemies(p)) {
         if (o.pos === t.i) continue;
         let d = Math.abs(o.pos - t.i); d = Math.min(d, N - d);
-        if (hasMag && d <= 4) {
+        if (hasMag && d <= (this.builtin ? BUILTIN.magnetRange : 4)) {
           targets.push(o);
         } else if (hasMega && sameSideSet.has(o.pos)) {
           targets.push(o);
@@ -4743,6 +4794,7 @@ body.paused *{animation-play-state:paused!important}
     }
 
     async land(p, t) {
+      this.landSeq = (this.landSeq || 0) + 1;
       if (t.owner === -1) {
         if (p.money >= t.price) {
           if (t.kind === 'tour') {
@@ -8992,7 +9044,7 @@ body.paused *{animation-play-state:paused!important}
     if (!$('demo3dCss')) { const st = document.createElement('style'); st.id = 'demo3dCss'; st.textContent = '#hud.demo3d #gauge,#hud.demo3d #actions,#hud.demo3d #menuBtn,#hud.demo3d #logBox{display:none !important}'; document.head.appendChild(st); }
     $('hud').classList.add('demo3d');
 
-    const game = new MB.Game({ chars: [myId, oppId], mode: '1v1', mapMode: 'god', items: isChar ? [] : [id], subOpts: [], aiLevel: 4, io: { async emit() {}, async ask() { return null; }, async rollDice() { return null; } } });
+    const game = new MB.Game({ fixedOrder: true, chars: [myId, oppId], mode: '1v1', mapMode: 'god', items: isChar ? [] : [id], subOpts: [], aiLevel: 4, io: { async emit() {}, async ask() { return null; }, async rollDice() { return null; } } });
     game.players[0].name = '나'; game.players[1].name = 'CPU';
     game.players[1].pos = R(12);
     const view = new MB.View($('cv'), game, imgs);
@@ -9140,7 +9192,7 @@ body.paused *{animation-play-state:paused!important}
     if (!$('demo3dCss')) { const st = document.createElement('style'); st.id = 'demo3dCss'; st.textContent = '#hud.demo3d #gauge,#hud.demo3d #actions,#hud.demo3d #menuBtn,#hud.demo3d #logBox{display:none !important}'; document.head.appendChild(st); }
     $('hud').classList.add('demo3d');
 
-    const game = new MB.Game({ chars: [myId, oppId], mode: '1v1', mapMode: isWater ? 'water' : 'god', items: [], subOpts: [], aiLevel: 4, io: { async emit() {}, async ask() { return null; }, async rollDice() { return null; } } });
+    const game = new MB.Game({ fixedOrder: true, chars: [myId, oppId], mode: '1v1', mapMode: isWater ? 'water' : 'god', items: [], subOpts: [], aiLevel: 4, io: { async emit() {}, async ask() { return null; }, async rollDice() { return null; } } });
     game.players[0].name = '나'; game.players[1].name = 'CPU';
     const view = new MB.View($('cv'), game, imgs);
     const ui = new MB.UI(game, view);
@@ -9427,6 +9479,7 @@ body.paused *{animation-play-state:paused!important}
           case 'cornerMove': return ui.pickTile('🕵️‍♀️ 왓슨 [모서리 이동]! 이동할 다른 모서리(출발·감옥·올림픽·열차)를 클릭하세요!', d.options, true);
           case 'olympic': return ui.pickTile('올림픽! 통행료 2배로 만들 내 땅을 고르세요 (이안은 즉시 ★랜드마크 승격 & 앞뒤 4칸 자석 흡입!)', d.options, true);
           case 'train': return ui.pickTile('열차여행! 이동할 목적지를 고르세요', d.options, false);
+          case 'orderPick': return MB.tpUI ? MB.tpUI.waitPick(d.free) : null;
           case 'biWarp': return ui.pickTile(`${d.label}: 이동할 칸을 고르세요 (건너뛰면 제자리)`, d.options, true);
         }
       },
@@ -9440,6 +9493,24 @@ body.paused *{animation-play-state:paused!important}
             ui.banner(`🤖 AI 난이도 [${al.icon} ${al.name}]`, 'key', 1400); await sleep(700);
             break;
           }
+          case 'orderPickStart': {
+            if (!window.TurnPick) break;
+            const tpSnd = { shuffle: 'roll', pick: 'click', flip: 'pop', go: 'skill' };
+            MB.tpUI = TurnPick.create({ n: d.n, fast: Boolean(auto || MB.practice.auto), sound: k => MB.sfx(tpSnd[k]) });
+            break;
+          }
+          case 'orderPicked': {
+            const pl = game.players[d.p];
+            if (MB.tpUI) await MB.tpUI.reveal(d.slot, d.num, { name: d.p === 0 ? '나' : pl.name, color: (MB.CHARS[pl.ch] || {}).color, me: d.p === 0, ai: pl.ai });
+            break;
+          }
+          case 'orderResult': {
+            if (MB.tpUI) {
+              await MB.tpUI.result(d.order.map(i => ({ name: game.players[i].name, num: d.numOf[i], me: i === 0 })));
+              MB.tpUI.close(); MB.tpUI = null;
+            }
+            break;
+          }
           case 'turnStart':
             view.reach = null;
             view.activeP = d.p;
@@ -9451,7 +9522,8 @@ body.paused *{animation-play-state:paused!important}
             const ok = d.value === d.target;
             if (who === 0 && d.rating !== 'AI') { MB.practice.tries++; if (ok) MB.practice.hits++; }
             const oeTxt = d.parity === 'odd' ? ` [홀수 100% 발동! 남은 홀짝 ${d.left}회]` : (d.parity === 'even' ? ` [짝수 100% 발동! 남은 홀짝 ${d.left}회]` : '');
-            const helmTxt = d.helmetOn ? '👑헬멧 주컨 적중!' : (ok ? '🎯게이지 적중(70%)!' : '🎲30% 랜덤 이동!');
+            const helmTxt = game.builtin ? ({ HIT: '딱 맞췄어요!', GOOD: '조금 빗나갔어요.', MISS: '많이 빗나갔어요.' }[d.rating] || '')
+              : (d.helmetOn ? '👑헬멧 주컨 적중!' : (ok ? '🎯게이지 적중(70%)!' : '🎲30% 랜덤 이동!'));
             const txt = d.rating === 'AI' ? `${pName} 게이지 주사위 → ${d.value}${oeTxt}`
               : `${helmTxt} 조준 ${d.target} → 결과 ${d.value}${oeTxt}`;
             ui.banner(txt, ok ? 'skill' : 'key', 1900); MB.sfx(ok ? 'skill' : 'click');

@@ -175,6 +175,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div class="toast" id="toast"></div>
 </div>
 
+<script src="../assets/turnpick/turnpick.js"></script>
 <script>
 (function(){
 'use strict';
@@ -249,9 +250,9 @@ const rackVal = ids => ids.reduce((a, id) => a + (T(id).j ? 30 : T(id).n), 0);
 let G = null, ME = 0, W = null; /* W: 내 차례 작업본 */
 let OPT = { n: 2, lv: 'normal', t: 60 };
 try{ Object.assign(OPT, JSON.parse(localStorage.getItem('rk_opt') || '{}')); }catch(e){}
-function deal(seats, tsec){
+function deal(seats, tsec, first){
   const pool = shuffle([...Array(NT).keys()]);
-  const g = { v: 0, seats, racks: seats.map(() => pool.splice(0, 14)), pool, grid: {}, opened: seats.map(() => false), turn: rnd(seats.length), dl: 0, passes: 0, over: null, last: null, n: 0, tsec };
+  const g = { v: 0, seats, racks: seats.map(() => pool.splice(0, 14)), pool, grid: {}, opened: seats.map(() => false), turn: first != null ? first : rnd(seats.length), dl: 0, passes: 0, over: null, last: null, n: 0, tsec };
   g.dl = tsec && !seats[g.turn].ai ? NOW() + tsec * 1000 + 2500 : 0;
   return g;
 }
@@ -721,11 +722,21 @@ function sayLast(){
 
 /* ---------- 혼자 하기 ---------- */
 const AIN = ['다람이', '냥냥이', '펭펭이'];
-function startLocal(){
-  ac(); snd('mj_shuffle', 1, .8);
-  const seats = [{ id: 'me', name: '나', ai: 0 }]; for(let k = 0; k < OPT.n; k++) seats.push({ id: 'ai' + k, name: AIN[k], ai: 1, lv: OPT.lv });
-  ME = 0; G = deal(seats, +OPT.t); lastTurnKey = ''; W = null; showEnd.done = -1;
-  $('s-menu').classList.remove('on'); $('s-game').classList.add('on'); buildGrid(); onState();
+let startingLocal = false;
+async function startLocal(){
+  if(startingLocal) return; startingLocal = true;
+  try{
+    ac();
+    let seats = [{ id: 'me', name: '나', ai: 0 }]; for(let k = 0; k < OPT.n; k++) seats.push({ id: 'ai' + k, name: AIN[k], ai: 1, lv: OPT.lv });
+    /* 선 정하기: 카드 뽑기 (2026-12-20 종호 님 "선은 카드 선택으로") — 뽑은 숫자 순서대로 자리를 앉혀 차례가 1→2→3→4 */
+    if(window.TurnPick && !window.RK_NO_PICK){
+      $('s-menu').classList.remove('on'); $('s-game').classList.add('on');
+      const r = await TurnPick.run({ players: seats.map(x => ({ name: x.name, ai: !!x.ai, me: x.id === 'me' })), sound: k => snd({ shuffle: 'mj_shuffle', pick: 'x_tap', flip: 'mj_place', go: 'mj_place' }[k], 1, .8) });
+      seats = r.order.map(i => seats[i]);
+    } else snd('mj_shuffle', 1, .8);
+    G = deal(seats, +OPT.t, 0); ME = seats.findIndex(x => x.id === 'me'); lastTurnKey = ''; W = null; showEnd.done = -1;
+    $('s-menu').classList.remove('on'); $('s-game').classList.add('on'); buildGrid(); onState();
+  } finally { startingLocal = false; }
 }
 function paintOpt(){ ['n', 'lv', 't'].forEach(k => $('o-' + k).querySelectorAll('button').forEach(b => b.classList.toggle('on', String(OPT[k]) === b.dataset.v))); }
 ['n', 'lv', 't'].forEach(k => $('o-' + k).querySelectorAll('button').forEach(b => b.onclick = () => { OPT[k] = k === 'lv' ? b.dataset.v : +b.dataset.v; try{ localStorage.setItem('rk_opt', JSON.stringify(OPT)); }catch(e){} snd('x_tap'); paintOpt(); }));

@@ -18,6 +18,7 @@ Claude, GPT(코덱스) 등 이 저장소에서 일하는 AI가 먼저 읽는 파
 7. 다른 AI의 의견은 검토 자료다. 직접 돌려 본 결과가 근거다.
 
 ## 꼭 지킬 규칙
+- 차례가 있는 게임은 시작할 때 '선 정하기 카드 뽑기'로 순서를 정한다(공용 `assets/turnpick/turnpick.js`, 2026-12-20 종호 님).
 - 화면 문구·디자인에 이모지와 AI 티 나는 말투를 새로 넣지 않는다. 아이콘은 SVG나 받은 그림으로.
 - 게임 그림·효과는 코드로 대충 그리지 않는다. 제미나이로 고퀄 그림을 뽑아 쓴다(영어 프롬프트).
 - 도트 아바타는 머리카락을 지우거나 자르지 않는다.
@@ -26,6 +27,6 @@ Claude, GPT(코덱스) 등 이 저장소에서 일하는 AI가 먼저 읽는 파
 - 사용자(관장님)에게 하는 설명은 한글로, 초등학생에게 말하듯 쉽게.
 
 ## 모두의마블 (`marble/`)
-- 원본 기준: 커밋 bd33855의 `marble/index.html`. 지금 파일은 여기에 `tools/marble/patch_engine.py → patch_chars.py → patch_kit4.py → patch_ui.py → patch_charwin.py` 순서로 패치한 것. 새 그림은 `marble/bi/`.
+- 원본 기준: 커밋 bd33855의 `marble/index.html`. 지금 파일은 여기에 `tools/marble/patch_engine.py → patch_chars.py → patch_kit4.py → patch_ui.py → patch_charwin.py → patch_review1.py` 순서로 패치한 것. 새 그림은 `marble/bi/`.
 - '캐릭터 능력' 규칙: 아이템 없음, 캐릭터 8명마다 능력 4칸(공격·인수·건설·이동/특기). 공통 숫자는 `BUILTIN`, 캐릭터 숫자는 `BI_LIST`의 `kit`.
 - 시뮬: `python3 tools/marble/sim.py <html 절대경로> <판수> <1v1|3p|4p> <시드>` → `python3 tools/marble/analyze.py 결과.json`

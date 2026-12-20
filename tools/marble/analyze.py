@@ -15,6 +15,13 @@ for f in sys.argv[1:]:
         w[g['chars'][g['win']]] += 1; seat[g['win']] += 1
     k = len(G[0]['chars']) if G else 2
     print('  seat wins', dict(seat), ' fair', round(100/k,1))
+    pos = Counter(); posn = Counter()
+    for g in G:
+        od = g.get('order') or list(range(len(g['chars'])))
+        for j, pi in enumerate(od):
+            posn[j] += 1
+            if pi == g['win']: pos[j] += 1
+    print('  win by turn position (1st..):', [f"{100*pos[j]/posn[j]:.1f}%" for j in sorted(posn)])
     for c in sorted(n, key=lambda c: -w[c]/n[c]):
         p = w[c]/n[c]; ci = 1.96*math.sqrt(p*(1-p)/n[c])
         print(f'  {c:14s} {100*p:5.1f}% ±{100*ci:4.1f}  (n={n[c]})')

@@ -119,6 +119,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
 <script src="../pk/pkguide.js"></script>
+<script src="../assets/turnpick/turnpick.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T;
@@ -189,7 +190,15 @@ async function start(){
   for(const p of G.pl) for(let i = 0; i < TV('startHand'); i++) p.hand.push(p.deck.pop());
   $('units').innerHTML = ''; G.units.forEach(mount);
   SELU = null; SELC = -1; HL = {}; draw();
-  G.first = window.FIRST != null ? window.FIRST : (Math.random() < .5 ? 0 : 1);
+  /* 선 정하기: 카드 뽑기 (2026-12-20 종호 님 "선은 카드 선택으로"). 연습 판(FIRST)은 그대로 */
+  if(window.FIRST != null) G.first = window.FIRST;
+  else if(window.TurnPick){
+    const g0 = G; BUSY = true;
+    const r = await TurnPick.run({ players: [{ name: '나', me: true }, { name: (ee && ee.nm) || '상대', ai: true }], sound: k => K.snd({ shuffle: 'mj_shuffle', pick: 'd_ui_select', flip: 'card', go: 'go' }[k], 1, .6) });
+    BUSY = false;
+    if(G !== g0) return;
+    G.first = r.order[0];
+  } else G.first = Math.random() < .5 ? 0 : 1;
   if(window.PRACTICE_SETUP) window.PRACTICE_SETUP();   // 먼저 하는 쪽은 무작위, 나중 쪽은 첫 차례에 마나 +2
   G.pl[1 - G.first].hand.push(G.pl[1 - G.first].deck.pop());
   beginTurn(G.first);

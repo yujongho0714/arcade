@@ -177,6 +177,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
 <script src="../pk/pkguide.js"></script>
+<script src="../assets/turnpick/turnpick.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES, ALL = TY.concat('m');
@@ -222,15 +223,24 @@ function makeNobles(n){
 /* ---------- 상태 ---------- */
 const NAMES = [['나', 'PIKACHU'], ['다람이', 'GENGAR'], ['냥냥이', 'CHARIZARD'], ['펭펭이', 'SQUIRTLE']];
 let G = null, SEL = [], BUSY = false;
-function start(){
+async function start(){
+  const forced = window.FORCE_FIRST;
   const n = CFG.n + 1, cards = makeCards();
   const bankN = TV('bank')[n], bank = {}; TY.forEach(t => bank[t] = bankN); bank.m = TV('master');
   G = { n, bank, decks: { 1: K.shuffle(cards[1]), 2: K.shuffle(cards[2]), 3: K.shuffle(cards[3]) }, board: { 1: [], 2: [], 3: [] }, nobles: makeNobles(n + 1), turn: 0, last: false, over: false, round: 1,
     seats: NAMES.slice(0, n).map((a, i) => ({ nm: a[0], k: a[1], ai: i > 0, tok: { f: 0, w: 0, g: 0, e: 0, p: 0, m: 0 }, cards: [], res: [], nob: [], pts: 0 })) };
   for(const t of [1, 2, 3]) for(let i = 0; i < 4; i++) G.board[t].push(G.decks[t].pop() || null);
   G.seats.forEach(s => K.shuffle(TY.slice()).slice(0, TV('startTokens')).forEach(t => { if(G.bank[t] > 0){ G.bank[t]--; s.tok[t]++; } }));
-  G.first = G.turn = window.FORCE_FIRST != null ? window.FORCE_FIRST : TV('firstRandom') ? Math.floor(Math.random() * n) : 0;   // 먼저 하는 사람은 무작위
-  SEL = []; BUSY = false; show('s-game'); render(); toast(G.first ? G.seats[G.first].nm + '부터 시작해요' : '내가 먼저 해요'); if(G.seats[G.turn].ai) setTimeout(() => aiTurn(G.turn), 1400); else K.snd('turn');
+  /* 선 정하기: 카드 뽑기 (2026-12-20 종호 님 "선은 카드 선택으로"). 연습 판(FORCE_FIRST)은 그대로 */
+  G.order = G.seats.map((s, i) => i); G.first = G.turn = 0;
+  SEL = []; BUSY = true; show('s-game'); render();
+  if(forced != null){ G.first = G.turn = forced; G.order = G.seats.map((s, i) => (forced + i) % n); }
+  else if(window.TurnPick){
+    const g0 = G, r = await TurnPick.run({ players: G.seats.map((s, i) => ({ name: i ? s.nm : '나', ai: s.ai, me: i === 0 })), sound: k => K.snd({ shuffle: 'mj_shuffle', pick: 'd_ui_select', flip: 'card', go: 'go' }[k], 1, .6) });
+    if(G !== g0) return;   // 그사이 새 판을 시작했으면 이 판은 버림
+    G.order = r.order; G.first = G.turn = r.order[0];
+  }
+  BUSY = false; render(); toast(G.first ? G.seats[G.first].nm + '부터 시작해요' : '내가 먼저 해요'); if(G.seats[G.turn].ai) setTimeout(() => aiTurn(G.turn), 1400); else K.snd('turn');
 }
 const bonus = s => { const b = {}; TY.forEach(t => b[t] = 0); s.cards.forEach(c => b[c.t]++); return b; };
 const tokN = s => ALL.reduce((a, t) => a + s.tok[t], 0);
@@ -424,7 +434,8 @@ function openDiscard(){
 }
 function next(si){
   if(G.seats[si].pts >= TV('winPts')) G.last = true;
-  let nt = (si + 1) % G.n;
+  const ord = G.order || G.seats.map((s, i) => i);
+  let nt = ord[(ord.indexOf(si) + 1) % G.n];
   if(G.last && nt === G.first){ return end(); }
   if(nt === G.first) G.round++;
   G.turn = nt; BUSY = false; render();

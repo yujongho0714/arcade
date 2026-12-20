@@ -26,7 +26,7 @@ async ([N, MODE, SEED]) => {
     try {
       await game.run();
       const assets = game.players.map(p => game.assets(p));
-      out.games.push({ chars, win: game.winner.idx, reason: game.endReason || 'bankrupt', rounds: game.round, maxChain, ev, assets });
+      out.games.push({ chars, order: game.order, win: game.winner.idx, reason: game.endReason || 'bankrupt', rounds: game.round, maxChain, ev, assets });
     } catch (e) {
       out.errors.push({ chars, msg: String(e && e.stack || e).slice(0, 400) });
     }
