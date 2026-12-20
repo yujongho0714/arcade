@@ -33301,4 +33301,32 @@ html.jd-inroom.jd-inst-on #lt-bag{top:0!important}
 })();
 </script>
 
+<style id="jd-fx-v434">
+/* ===== [v434] 끝말잇기 대전 연출 정리 (종호 님 12-21 00:50 "이미지는 애니메이션이나 글씨 박스 같은 거" · GPT 연출 규칙: 주요 1 + 보조 1, 시간 막대·입력칸을 가리지 않기)
+   1) 'MISSION CLEAR' · '내 차례!' 띠가 시간 막대를 덮지 않게 위로(차례 표시 자리)
+   2) 빛 폭발(wg-vfx)은 끝말잇기 대전에서 작게·흐리게, 0.6초 안에 또 나오면 생략 (WG.vfx 감쌈)
+   3) 띠·말 속 이모지 빼기(🎯 등, 카드 무늬 ♠♥ 는 그대로) */
+#online-ov.wc8 .wc-slot{margin-top:-64px}
+html.jd-wc8 .wg-vfx{opacity:.6}
+</style>
+<script id="jd-fx-v434-js">
+(function(){
+    const h = document.documentElement;
+    setInterval(() => { const on = !!document.querySelector('#online-ov.wc8'); if(h.classList.contains('jd-wc8') !== on) h.classList.toggle('jd-wc8', on); }, 300);
+    const hook = () => { if(!window.WG || !WG.vfx) return false; if(WG.vfx._v434) return true;
+        const _v = WG.vfx; let last = 0;
+        WG.vfx = function(name, o){ if(!h.classList.contains('jd-wc8')) return _v.apply(this, arguments);
+            const now = Date.now(); if(now - last < 600) return; last = now;
+            o = Object.assign({}, o || {}); o.size = (o.size || Math.min(innerWidth, innerHeight) * 0.7) * 0.6;
+            return _v.call(this, name, o); };
+        WG.vfx._v434 = 1; return true; };
+    if(!hook()){ const iv = setInterval(() => { if(hook()) clearInterval(iv); }, 300); }
+    const EMO = /\p{Emoji_Presentation}\uFE0F?\s*/gu;
+    const clean = n => { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while(t = w.nextNode()){ if(EMO.test(t.textContent)){ EMO.lastIndex = 0; t.textContent = t.textContent.replace(EMO, ''); } EMO.lastIndex = 0; } };
+    const start = () => { const ov = document.getElementById('online-ov'); if(!ov) return setTimeout(start, 500);
+        new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType === 1) clean(n); else if(n.nodeType === 3 && EMO.test(n.textContent)){ EMO.lastIndex = 0; n.textContent = n.textContent.replace(EMO, ''); } EMO.lastIndex = 0; } }).observe(ov, { childList: true, subtree: true }); };
+    start();
+})();
+</script>
+
 </body></html>
