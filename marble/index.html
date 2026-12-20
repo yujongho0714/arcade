@@ -2017,7 +2017,7 @@ body.artA #menuBtn::after{content:'';position:absolute;inset:0;margin:auto;width
 /* 내 차례가 아니면 게이지·ROLL·홀짝 숨김 (자리 그대로) */
 body:not(.myRoll) #gauge,body:not(.myRoll) #rollBtn,body:not(.myRoll) #oddBtn,body:not(.myRoll) #evenBtn{visibility:hidden!important;pointer-events:none!important}
 /* 내 차례: 판 가운데에 작게. 바늘 중심(ROLL 가운데) = (--mx, --my), 아치 폭 = --gw */
-body.myRoll{--rbw:max(60px, calc(var(--gw) * .36));--obw:max(48px, calc(var(--gw) * .25))}
+body.myRoll{--rbw:max(58px, calc(var(--gw) * .36));--obw:max(48px, calc(var(--gw) * .25))}
 body.myRoll #actions{transform:none!important;z-index:7!important}
 body.myRoll #gauge{position:fixed!important;left:var(--mx)!important;top:calc(var(--my) - var(--gw) * .5)!important;bottom:auto!important;width:var(--gw)!important;transform:translateX(-50%)!important;z-index:3!important}
 body.myRoll #rollBtn{position:fixed!important;left:var(--mx)!important;top:var(--my)!important;bottom:auto!important;margin:0!important;width:var(--rbw)!important;height:var(--rbw)!important;transform:translate(-50%,-50%)!important;font-size:calc(var(--rbw) * .24)!important;z-index:7!important}
@@ -5890,12 +5890,12 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
       if (document.body.classList.contains('myRoll')) {
         const a = this.proj(0, 9, 0), b = this.proj(9, 0, 0), m = this.proj(4.5, 4.5, 0);
         const bw = Math.abs(b.x - a.x);
-        const gw = Math.max(140, Math.min(210, bw * .36));
+        const gw = Math.max(128, Math.min(178, bw * .33));
         const k = Math.round(m.x) + ',' + Math.round(m.y) + ',' + Math.round(gw);
         if (k !== this._midKey) {
           this._midKey = k;
           const st = document.body.style;
-          st.setProperty('--mx', m.x.toFixed(1) + 'px'); st.setProperty('--my', (m.y + gw * .2).toFixed(1) + 'px'); st.setProperty('--gw', gw.toFixed(1) + 'px');
+          st.setProperty('--mx', m.x.toFixed(1) + 'px'); st.setProperty('--my', (m.y + gw * .1).toFixed(1) + 'px'); st.setProperty('--gw', gw.toFixed(1) + 'px');
         }
       }
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -6392,10 +6392,26 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
         c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = isCurAim ? 10 : 5;
         c.fillStyle = isCurAim ? '#ff4d5e' : '#ffc93a'; c.strokeStyle = isCurAim ? '#fff' : '#7a4a00'; c.lineWidth = isCurAim ? 3 : 1.8;
         const _bA = this.art(), _bIm = _bA && (isCurAim ? _bA.badge_r : _bA.badge_y);
+        if (_bIm && _bA.pinFoot) { /* 핀: 꼭지 끝을 칸 위에, 숫자는 판 가운데 */
+          c.shadowBlur = 0;
+          const tip = this.tileScreen(t.i, z + .06), bw = Math.max(isCurAim ? 24 : 18, this.U * (isCurAim ? .6 : .44)), bh = bw * _bIm.naturalHeight / _bIm.naturalWidth;
+          const top = tip.y - bh * _bA.pinFoot;
+          c.drawImage(_bIm, tip.x - bw / 2, top, bw, bh);
+          const cy = top + bh * .46, ds = String(diceNum);
+          c.font = `900 ${Math.round(bw * (ds.length > 2 ? .36 : ds.length > 1 ? .46 : .54))}px ${FONT}`;
+          c.lineJoin = 'round'; c.lineWidth = 0;
+          c.fillStyle = isCurAim ? '#ffffff' : '#22304f';
+          c.fillText(ds, tip.x, cy + 1);
+          if (isCurAim) {
+            c.font = `900 ${Math.max(11, Math.round(this.U * .15))}px ${FONT}`; c.lineWidth = 3; c.strokeStyle = 'rgba(30,36,60,.85)'; c.fillStyle = '#fff';
+            const nm = t.n || ''; c.strokeText(nm, tip.x, top - 8); c.fillText(nm, tip.x, top - 8);
+          }
+          c.restore(); return;
+        }
         if (_bIm) { c.shadowBlur = 0; const bs = rad * 2.5; c.drawImage(_bIm, p.x - bs / 2, p.y - bs / 2, bs, bs); }
         else { c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.3); c.fill(); c.stroke(); }
         c.shadowBlur = 0;
-        c.font = `900 ${Math.round(rad * 1.05)}px ${FONT}`;
+        c.font = `900 ${Math.round(rad * (String(diceNum).length > 2 ? .62 : 1.05))}px ${FONT}`;
         c.fillStyle = isCurAim ? '#fff' : '#4a2a00'; c.lineWidth = 3; c.strokeStyle = isCurAim ? 'rgba(120,0,20,.8)' : 'rgba(255,245,210,.9)'; c.lineJoin = 'round';
         c.strokeText(String(diceNum), p.x, p.y + 1); c.fillText(String(diceNum), p.x, p.y + 1);
         if (isCurAim) {
@@ -7276,7 +7292,9 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
     tree: 'park_tree_a01.webp', pine: 'park_pine_a01.webp', bush: 'park_bush_a01.webp', bench: 'park_bench_a01.webp', lamp: 'park_lamp_a01.webp', tulip: 'park_tulip_a01.webp',
     sp_start: 'sp_start_a01.webp', sp_jail: 'sp_jail_a01.webp', sp_olympic: 'sp_olympic_a01.webp', sp_train: 'sp_train_a01.webp', sp_key: 'sp_key_a01.webp', sp_hand: 'sp_hand_a01.webp', soil: 'soil_a01.webp',
     dice1: 'dice1_a01.webp', dice2: 'dice2_a01.webp', dice3: 'dice3_a01.webp', dice4: 'dice4_a01.webp', dice5: 'dice5_a01.webp', dice6: 'dice6_a01.webp',
-    arc: 'arc_a01.webp', btn_pink: 'btn_pink_a01.webp', btn_blue: 'btn_blue_a01.webp', btn_cream: 'btn_cream_a01.webp' /* 다음: badge_y·badge_r·needle 그림이 생기면 여기에 넣기 (코드는 준비됨) */
+    arc: 'arc_a01.webp', btn_pink: 'btn_pink_a01.webp', btn_blue: 'btn_blue_a01.webp', btn_cream: 'btn_cream_a01.webp',
+    badge_y: 'badge_y_a02.webp', badge_r: 'badge_r_a02.webp', /* 도착 칸 표지 핀 (제미나이, 2026-12-20 GPT 기획) */
+    needle: 'needle_a02.webp' /* 게이지 바늘 (산호색, 제미나이) */
   };
   MB.ART_A_NEED = ['sky', 'ground', 'tile'];
   (function () {
@@ -7287,7 +7305,9 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
         const ok = k => r[k] && r[k].naturalWidth > 0;
         if (!MB.ART_A_NEED.every(ok)) return;
         const a = {}; Object.keys(r).forEach(k => { if (ok(k)) a[k] = r[k]; });
-        a.soilBand = .6; /* 흙 띠 그림 높이 중 판 두께에 맞출 비율 (아래 뿌리는 더 내려옴) */
+        a.soilBand = .6;
+        a.pinFoot = .988;
+        a.needleHub = .855; /* 바늘 그림에서 회전 중심 높이(위에서부터 비율) */ /* 핀 그림에서 꼭지 끝 높이(위에서부터 비율, cut_sheet foot_y) */ /* 흙 띠 그림 높이 중 판 두께에 맞출 비율 (아래 뿌리는 더 내려옴) */
         MB.ART_A = a;
         if (a.btn_pink && a.btn_blue && a.btn_cream) document.body.classList.add('artA');
         /* 그림이 읽히기 전에 게이지가 이미 그려졌으면 다시 그림 */
@@ -7880,9 +7900,12 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           for (const s of vals) {
             let cur = me.pos;
             for (let k = 0; k < s; k++) { const nx = (cur + 1) % 32; if (nx === this.g.block) break; cur = nx; }
-            map.set(cur, s);
+            if (!map.has(cur)) map.set(cur, []);
+            map.get(cur).push(s);
             if (s === curTarget) targetTile = cur;
           }
+          /* 한 칸에 여러 숫자가 모이면(막힌 칸) 겨눈 칸은 겨눈 숫자, 나머지는 범위로 */
+          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '~' + list[list.length - 1] : String(list[0])));
           this.view.aimMap = map;
           this.view.aimTargetTile = targetTile;
         };
@@ -7891,8 +7914,8 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           const oeLeft = me.oddEvenUses || 0;
           oddB.disabled = oeLeft <= 0;
           evenB.disabled = oeLeft <= 0;
-          if ($('oddLeftTxt')) $('oddLeftTxt').textContent = parity === 'odd' ? `✔ON(${oeLeft})` : `${oeLeft}회`;
-          if ($('evenLeftTxt')) $('evenLeftTxt').textContent = parity === 'even' ? `✔ON(${oeLeft})` : `${oeLeft}회`;
+          if ($('oddLeftTxt')) $('oddLeftTxt').textContent = `${oeLeft}회`;
+          if ($('evenLeftTxt')) $('evenLeftTxt').textContent = `${oeLeft}회`;
           oddB.classList.toggle('parity-on', parity === 'odd');
           evenB.classList.toggle('parity-on', parity === 'even');
 
@@ -7918,9 +7941,8 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           const destName = this.view.aimTargetTile >= 0 ? this.g.tiles[this.view.aimTargetTile].n : '';
           const pPct = Math.round(out.pExact * 100);
           const oeBadge = parity === 'odd' ? '[홀수 100%] ' : (parity === 'even' ? '[짝수 100%] ' : '');
-          live.textContent = (hold && !isHolding)
-            ? `${oeBadge}[ROLL]을 꾹 누르면 바늘이 움직여요 — 원하는 숫자에서 손을 떼세요!`
-            : `${oeBadge}현재 바늘: 🎲${out.target} (${destName}) · 적중률 ${pPct}% — ${hold ? '지금 손을 떼세요!' : '지금 [ROLL] 탭!'}`;
+          const _lv = (hold && !isHolding) ? 'ROLL을 꾹 눌러요' : `${parity === 'odd' ? '홀수 · ' : parity === 'even' ? '짝수 · ' : ''}${out.target}칸 · ${destName} · ${pPct}%`;
+          if (live.textContent !== _lv) live.textContent = _lv; /* 바뀔 때만 고침 */
           raf = requestAnimationFrame(loop);
         };
 
@@ -8023,7 +8045,7 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
       }
       const NDL = MB.ART_A && MB.ART_A.needle;
       if (ARC && NDL) {
-        const nh = R + 10, nw = nh * NDL.naturalWidth / NDL.naturalHeight, hub = MB.ART_A.needleHub || .93;
+        const hub = MB.ART_A.needleHub || .93, nh = (R + 6) / hub, nw = nh * NDL.naturalWidth / NDL.naturalHeight;
         h += `<image id="gArcN" data-img="1" href="${NDL.src}" x="${(150 - nw / 2).toFixed(1)}" y="${(150 - nh * hub).toFixed(1)}" width="${nw.toFixed(1)}" height="${nh.toFixed(1)}" transform="rotate(0 150 150)"/>`;
       } else {
       h += `<line id="gArcN" x1="150" y1="150" x2="150" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
@@ -8068,9 +8090,12 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           for (const s of vals) {
             let cur = me.pos;
             for (let k = 0; k < s; k++) { const nx = (cur + 1) % 32; if (nx === this.g.block) break; cur = nx; }
-            map.set(cur, s);
+            if (!map.has(cur)) map.set(cur, []);
+            map.get(cur).push(s);
             if (s === curTarget) targetTile = cur;
           }
+          /* 한 칸에 여러 숫자가 모이면(막힌 칸) 겨눈 칸은 겨눈 숫자, 나머지는 범위로 */
+          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '~' + list[list.length - 1] : String(list[0])));
           this.view.aimMap = map;
           this.view.aimTargetTile = targetTile;
         };
@@ -8080,7 +8105,8 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           this.arcNeedle(x); const out = this.g.controlPreview(this.g.players[0], parity, x);
           updateAimMap(out.target);
           const destName = this.view.aimTargetTile >= 0 ? this.g.tiles[this.view.aimTargetTile].n : '';
-          live.textContent = `현재 조준: 🎲${out.target} (${destName}) · 판정 ${out.rating} (정확도 ${Math.round(out.pExact * 100)}%)`;
+          const _lv = `${out.target}칸 · ${destName} · ${Math.round(out.pExact * 100)}%`;
+          if (live.textContent !== _lv) live.textContent = _lv;
           raf = requestAnimationFrame(loop);
         };
         const press = () => { if (pressed) return; pressed = true; btn.classList.add('held'); MB.sfx('click'); };
