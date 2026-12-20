@@ -2083,6 +2083,89 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
 #pcInfo .pi-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;padding:5px 2px;border-top:1px solid rgba(34,48,79,.12)}
 #pcInfo .pi-row em{font-style:normal;color:#22304f;text-align:right}
 #pcInfo .pi-close{margin-top:8px;text-align:center;font-size:12px;font-weight:800;color:#6b7690}
+#pcInfo .pi-sec{margin:10px 0 4px;font-size:12px;font-weight:900;color:#6b7690}
+#pcInfo .pi-sk{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid rgba(34,48,79,.12)}
+#pcInfo .pi-sk img{width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--sc)}
+#pcInfo .pi-sk div{flex:1;min-width:0}
+#pcInfo .pi-sk b{display:block;font-size:14px;font-weight:900;color:#22304f}
+#pcInfo .pi-sk b u{text-decoration:none;font-size:11px;color:#fff;background:var(--sc);padding:1px 5px;margin-right:5px;vertical-align:1px}
+#pcInfo .pi-sk i,#pcInfo .pi-cd i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#4c5a78;line-height:1.35}
+#pcInfo .pi-sk em{flex:none;font-style:normal;font-size:12px;font-weight:900;color:#22304f}
+#pcInfo .pi-cd{padding:5px 2px;border-top:1px solid rgba(34,48,79,.12)}
+#pcInfo .pi-cd b{font-size:14px;font-weight:900;color:#22304f}
+/* [UI 3차] 관전 중엔 내 카드 탭 '자동' */
+body.spect #pc0.active::after{content:'자동'!important}
+/* 꺼진 카드 버튼: 파란 판을 흐리게 (회색 판에서는 흰 카드 그림이 묻힘) */
+#cardBtn:disabled{background:url(art/ui/card_pair_a01.webp) center 40%/56% no-repeat,url(art/ui/k_sq_blue_a01.png) center/100% 100% no-repeat!important;filter:grayscale(.75) brightness(.92)!important}
+#cardBtn:disabled small{color:#fff!important;text-shadow:0 1px 0 #20304b!important}
+/* 질문 창 틀: 위쪽 카드와 같은 Kenney 패널(CC0) */
+#modal{backdrop-filter:none!important}
+#modal .box{background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#22304f;
+  border-style:solid;border-color:transparent;border-width:16px 18px 22px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 16px 18px 22px stretch;padding:14px 16px 10px!important}
+#modal .box h2{color:#22304f;font-weight:900}
+#modal .box .desc{color:#4c5a78}
+#modal .box .desc small{color:#b4233a;font-size:12px}
+#modal .box .rows{background:rgba(34,48,79,.07)!important}
+#modal .box .btns .yes,#modal .box .btns .no{border-radius:0!important;box-shadow:none!important;background:transparent!important;font-weight:900;
+  border-style:solid;border-color:transparent;border-width:8px 10px 12px;padding:4px 8px 2px!important}
+#modal .box .btns .yes{color:#fff;text-shadow:0 2px 0 #20304b;border-image:url(art/ui/k_panel_blue_a01.png) 24 28 32 fill / 8px 10px 12px stretch}
+#modal .box .btns .no{color:#22304f;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 8px 10px 12px stretch;filter:brightness(.93)}
+#modal .box .btns .yes small{color:#e6f0ff}
+#modal .box .btns button:active:not(:disabled){transform:translateY(2px)}
+#modal .box{width:min(420px,94vw)!important;max-height:88vh!important;max-height:88dvh!important;overflow-y:auto!important}
+#modal .box .strip{height:4px!important;margin:-4px 0 10px!important}
+#modal .box .btns{gap:8px!important}
+#modal .box .btns button{min-height:48px;font-size:15px!important;font-weight:800!important}
+#modal .box .btns button:has(small){min-height:58px}
+#modal .box .btns button small{font-size:12px!important;line-height:1.35!important}
+#modal .box .btns.col{flex-direction:column!important}
+#modal .box .btns:not(.col) .yes{flex:1.7!important}
+#modal .box .btns.col button{width:100%!important;flex:0 0 auto!important}
+#modal .box .btns .altbtn{border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#4a3200!important;text-shadow:none!important;
+  border-style:solid;border-color:transparent;border-width:8px 10px 12px;padding:4px 8px 2px!important;border-image:url(art/ui/k_panel_yellow_a01.png) 24 28 32 fill / 8px 10px 12px stretch}
+#modal .box .btns button:disabled{opacity:1!important;filter:none!important;color:#6b7690!important;text-shadow:none!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 8px 10px 12px stretch!important;box-shadow:none!important}
+#modal .box .rows div span:first-child{max-width:48%;white-space:normal}
+#modal .box .rows div span:last-child{min-width:0;overflow-wrap:anywhere;text-align:right}
+#pcInfo .pi-card{width:min(344px,94vw)!important;max-height:88vh;max-height:88dvh;position:relative}
+#pcInfo .pi-x{position:sticky;top:-4px;float:right;z-index:2;min-width:60px;height:40px;line-height:26px;text-align:center;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 0 #20304b;cursor:pointer;
+  border-style:solid;border-color:transparent;border-width:6px 8px 8px;border-image:url(art/ui/k_panel_blue_a01.png) 24 28 32 fill / 6px 8px 8px stretch;margin:-4px -4px 0 6px}
+#pcInfo .pi-sk img{width:42px!important;height:42px!important}
+#pcInfo .pi-sk b{font-size:15px!important}
+#pcInfo .pi-sk i,#pcInfo .pi-cd i{font-size:13px!important;line-height:1.4!important;word-break:keep-all;overflow-wrap:anywhere}
+#pcInfo .pi-sk{gap:8px;padding:6px 2px}
+#pcInfo .pi-x{height:48px!important;line-height:34px!important}
+#modal .box .btns button{word-break:keep-all}
+#modal .box .btns button small{display:block}
+#modal .box .strip{display:none!important}
+#modal .box .sell-item{min-height:48px;border-radius:0!important}
+@media (orientation:landscape) and (max-height:500px){
+  #modal .box{padding:6px 12px 6px!important;border-width:12px 14px 16px!important}
+  #modal .box h2{font-size:19px!important}
+  #modal .box .desc{margin-bottom:8px!important}
+  #modal .box .btns button:has(small){min-height:52px}
+}
+/* 차례 탭은 카드 안, 얼굴 아래에 (카드 밖으로 나와 판을 가리지 않게) */
+.pcard.active::after,.pcard.bot-left.active::after,.pcard.bot-right.active::after{left:-8px!important;transform:none!important;top:auto!important;bottom:-12px!important;height:18px!important;width:46px;box-sizing:border-box;line-height:12px!important;font-size:11px!important;border-width:3px 6px!important;text-align:center;padding:0!important;z-index:2}
+/* 작은 세로 폰 (360x640 기준) */
+@media (orientation:portrait) and (max-height:700px){
+  .pcard{height:56px!important;padding-left:42px!important}
+  .pcard .face{width:42px!important;height:42px!important;left:-6px!important;top:-6px!important}
+  .pcard .nm,.pcard .nm i{font-size:13px!important}
+  .pcard .money{font-size:18px!important}
+  .pcard.bot-left,.pcard.bot-right{bottom:112px!important;height:52px!important}
+  #topbar{top:68px!important}
+  body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{bottom:48px!important;width:52px!important;height:52px!important}
+}
+/* 가로 폰 (844x390 기준) */
+@media (orientation:landscape) and (max-height:500px){
+  .pcard{width:148px!important;height:52px!important;padding-left:38px!important}
+  .pcard .face{width:38px!important;height:38px!important;left:-6px!important;top:-6px!important}
+  .pcard .nm,.pcard .nm i{font-size:12px!important}
+  .pcard .money{font-size:16px!important}
+  .pcard .money b{font-size:11px!important}
+  .pcard.bot-left,.pcard.bot-right{bottom:92px!important}
+  #cardBtn,body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;left:8px!important;bottom:24px!important}
+}
 </style>
 </head>
 <body>
@@ -2133,7 +2216,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       <div class="tl-grid">
         <button id="diceModeBtn" title="주사위 굴리는 방식 선택">🎲 주사위: 멈추기식</button>
         <button id="pracPickBtn" title="연습: 주사위 숫자를 직접 골라 원하는 칸으로 이동">🎯 숫자 지정 연습: 끔</button>
-        <button id="pracAutoBtn" title="연습: 내 차례도 AI가 대신 플레이 (관전)">🤖 AI에게 맡기기: 끔</button>
+        <button id="pracAutoBtn" title="내 차례도 AI가 대신 해요">AI에게 맡기기</button>
         <button id="pracMoneyBtn" title="연습: 돈 1,000G 추가">💰 연습자금 +1000G</button>
         <button id="pracStatBtn" title="주사위 컨트롤 적중 기록" disabled>📈 주컨 기록: -</button>
         <button id="speedBtn" title="게임 진행 속도 (기본 0.5배속 천천히)">🐢 0.5x 속도</button>
@@ -2981,6 +3064,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
                ['바람 여행', '열차여행 칸에 서거나 지나가면 원하는 칸으로 날아가요', '반반']] },
   ];
   MB.BI_SLOTS = [['공격', '#e5484d'], ['땅 사기', '#f08c2e'], ['건물', '#3fa45b'], ['특기', '#3b82f6']];
+  BI.forEach(c => c.skills.forEach(k => { k[1] = k[1].replace(/친구/g, '상대'); }));
   MB.BI_LIST = BI;
   MB.BI_KITS = {};
   BI.forEach(c => {
@@ -3461,7 +3545,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         if (use) {
           if (await this.tryTearCard(defender, attacker, 'angel')) return false;
           this.removeCard(defender, 'angel');
-          await this.emit('shield', { p: defender.idx, by: attacker.idx, text: `👼 천사카드 발동! ${attacker.name}의 [${skillName}] 1회 방어!` });
+          await this.emit('shield', { p: defender.idx, by: attacker.idx, text: `천사카드로 ${attacker.name}의 공격을 막았어요!` });
           return true;
         }
       }
@@ -3476,11 +3560,11 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       if (!attacker || this.sameSide(holder, attacker) || !this.canTear(attacker) || this.rng() >= (this.builtin ? BUILTIN.tear : 0.70)) return false;
       const c = MB.CARDS[kind];
       if (!this.builtin && this.hasSub(holder, 'nullify50') && this.rng() < 0.50) {
-        await this.emit('shield', { p: holder.idx, by: attacker.idx, text: `🛡️ 공방 50%로 ${attacker.name}의 방어무시(천사카드 무력화)를 막아냈습니다!` });
+        await this.emit('shield', { p: holder.idx, by: attacker.idx, text: `${attacker.name}의 천사카드 무력화를 막았어요!` });
         return false;
       }
       this.removeCard(holder, kind);
-      await this.emit('cardTear', { p: holder.idx, by: attacker.idx, kind, text: `✂️ 방어무시 성공! ${holder.name}의 ${c.icon}${c.name}이(가) 찢어졌습니다!` });
+      await this.emit('cardTear', { p: holder.idx, by: attacker.idx, kind, text: `${holder.name}의 ${MB.noEmo(c.name)}가 무력화됐어요!` });
       return true;
     }
     async giveCard(p, kind) {
@@ -5618,15 +5702,16 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       };
       ['topbar', 'pc0', 'pc1'].forEach(id => {
         const r = vis(id); if (!r) return;
-        if (r.right > c0 && r.left < c1 && r.bottom < H * .45) top = Math.max(top, r.bottom);
+        if (r.right > c0 && r.left < c1 && r.bottom < H * .45) top = Math.max(top, r.bottom + 8);
       });
-      ['gLive'].forEach(id => { /* 게이지·버튼은 내 차례에만 판 가운데에 떠서 판 크기 계산에서 뺌 */
+      /* 게이지·버튼은 내 차례에만 판 가운데에 떠서 뺌. 세로 화면이면 아래 3P·4P 카드도 피함 (GPT 결과검수 3 치명) */
+      (H > W ? ['gLive', 'pc2', 'pc3'] : ['gLive']).forEach(id => {
         const r = vis(id); if (!r) return;
-        if (r.right > c0 && r.left < c1 && r.top > H * .45) bot = Math.min(bot, r.top);
+        if (r.right > c0 && r.left < c1 && r.top > H * .45) bot = Math.min(bot, r.top - 8);
       });
       /* 가로 모드 폰처럼 HUD가 화면을 거의 다 덮으면 HUD를 무시하고 화면 전체에 맞춤 */
-      if (bot - top < H * .5) { top = Math.min(top, H * .06); bot = Math.max(bot, H * .94); }
-      if (bot - top < H * .5) { top = 0; bot = H; }
+      if (bot - top < H * .38) { top = Math.min(top, H * .06); bot = Math.max(bot, H * .94); }
+      if (bot - top < H * .38) { top = 0; bot = H; }
       this.safe = { top, bot };
     }
     cam() {
@@ -7316,6 +7401,28 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
 
   MB.View = View;
   MB.PCOL = PCOL;
+  /* 이름 뒤 '이/가' (받침 있으면 '이') */
+  MB.josaIGa = n => { const ch = String(n).trim().slice(-1), c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? '이' : '가';
+    if (/[0-9]/.test(ch)) return '013678'.includes(ch) ? '이' : '가';
+    return '가'; };
+  /* 공격 이름(예: '이안 올림픽 자석 호출') → 아이가 알아듣는 한 줄 */
+  MB.attackLine = (name, skill) => { const k = String(skill || ''), w = name + MB.josaIGa(name);
+    if (/블랙홀/.test(k)) return '블랙홀이 나를 빨아들여요.';
+    if (/물줄기|수류/.test(k)) return '물줄기가 나를 밀어내요.';
+    if (/자석|흡입|호출|확성기|마그네틱/.test(k)) return w + ' 나를 자기 칸으로 끌어와요.';
+    if (/배수/.test(k)) return w + ' 내 땅의 통행료 배수를 가져가려 해요.';
+    if (/기부/.test(k)) return w + ' 내 땅 하나를 가져가려 해요.';
+    if (/강탈|소매치기|향수|글러브/.test(k)) return w + ' 내 돈을 가져가려 해요.';
+    if (/인수/.test(k)) return w + ' 내 땅을 억지로 사려 해요.';
+    if (/매각/.test(k)) return w + ' 내 땅을 팔게 하려 해요.';
+    if (/체인지/.test(k)) return w + ' 내 땅을 바꿔 가려 해요.';
+    if (/정전/.test(k)) return w + ' 내 땅 통행료를 끄려 해요.';
+    if (/가이드북|가북|지도/.test(k)) return w + ' 나를 다른 칸으로 보내요.';
+    if (/설계비/.test(k)) return w + ' 설계비를 받으려 해요.';
+    if (/방울|속박/.test(k)) return w + ' 나를 방울에 가두려 해요.';
+    return w + ' 나를 공격해요.'; };
+  MB.noEmo = t => String(t == null ? '' : t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]/gu, '').replace(/\s{2,}/g, ' ').trim(); /* 화면 글자에서 이모지 빼기 */
   MB.loadImages = function (map) {
     return Promise.all(Object.entries(map).map(([k, src]) => new Promise(res => {
       const im = new Image(); im.onload = () => res([k, im]); im.onerror = () => res([k, im]); im.src = src;
@@ -7418,7 +7525,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         const refreshPrac = () => {
           const P = MB.practice;
           $('pracPickBtn').textContent = `🎯 숫자 지정 연습: ${P.pick ? '켬' : '끔'}`;
-          $('pracAutoBtn').textContent = `🤖 AI에게 맡기기: ${P.auto ? '켬 (관전 중)' : '끔'}`;
+          $('pracAutoBtn').textContent = P.auto ? '직접 하기 (지금 자동 진행 중)' : 'AI에게 맡기기';
           $('pracStatBtn').textContent = P.tries ? `📈 주컨 적중 ${P.hits}/${P.tries} (${Math.round(P.hits / P.tries * 100)}%)` : '📈 주컨 기록: 아직 없음';
           $('pracPickBtn').classList.toggle('on', P.pick); $('pracAutoBtn').classList.toggle('on', P.auto);
         };
@@ -7426,7 +7533,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         $('pracPickBtn').onclick = () => { MB.practice.pick = !MB.practice.pick; refreshPrac(); MB.sfx('click'); };
         $('pracAutoBtn').onclick = () => {
           MB.practice.auto = !MB.practice.auto; refreshPrac(); MB.sfx('click');
-          this.banner(MB.practice.auto ? '🤖 AI가 내 차례를 대신 플레이해요 (관전 모드)' : '🙋 다시 내가 플레이해요', 'key', 1500);
+          this.banner(MB.practice.auto ? '자동 진행: AI가 내 차례를 해요' : '이제 내가 직접 해요', 'key', 1500);
         };
         $('pracMoneyBtn').onclick = () => {
           const me = this.g.players[0]; if (!me || !me.alive) return;
@@ -7505,7 +7612,8 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
 
     /* 플레이어 카드를 누르면: 접어 둔 자세한 정보 (아이용 짧은 말) */
     showPlayerInfo(i) {
-      const g = this.g, p = g.players[i]; if (!p) return;
+      const g = this.g, p = g.players[i]; if (!p || this.modalOpen || g.winner) return;
+      this._piP = i; this._piAlive = p.alive; this._piAuto = !!MB.practice.auto; MB._piT = performance.now();
       const ch = MB.CHARS[p.ch] || {}, box = $('pcInfo') || (() => { const d = document.createElement('div'); d.id = 'pcInfo'; document.body.appendChild(d); d.onclick = () => d.classList.remove('on'); return d; })();
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const rows = [];
@@ -7518,7 +7626,9 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       rows.push(['주사위 조절', Math.round(g.helmetSuccessProb(p) * 100) + '%']);
       const SUBK = { nullify50: ['공격 막기', '반반 (50%)'], tearAngel70: ['천사카드 무력화', '자주 (70%)'], island80: ['무인도 탈출', '자주 (80%)'], double24: ['더블 나오기', '조금 더 (24%)'] };
       (p.subOpts || []).forEach(id => { if (SUBK[id]) rows.push(SUBK[id]); else if (MB.SUB_OPTS[id]) rows.push(['능력', MB.SUB_OPTS[id].name]); });
-      if (p.cards && p.cards.length) rows.push(['카드', p.cards.map(k => MB.CARDS[k] ? MB.CARDS[k].name : '').join(', ') + ` (${p.cards.length}/${MB.CARD_MAX})`]);
+      const KID = { angel: '공격이나 통행료를 한 번 막아요. 상대가 무력화할 수도 있어요.', toll50: '통행료를 한 번 반만 내요. 상대가 무력화할 수도 있어요.', travel: '내 차례에 가고 싶은 칸으로 가요.', escape: '무인도에서 바로 나와요.', citychg: '내 땅과 상대 땅을 바꿔요. 랜드마크는 안 돼요.', forcesale: '상대 땅 하나를 팔게 해요. 랜드마크는 안 돼요.', blackout: '상대 땅 하나의 통행료를 한 번 없애요.' };
+      const cardRows = (p.cards || []).filter(k => MB.CARDS[k]).map(k => `<div class="pi-cd"><b>${esc(MB.noEmo(MB.CARDS[k].name))}</b><i>${esc(KID[k] || MB.noEmo(MB.CARDS[k].desc))}</i></div>`).join('');
+      const itemRows = (!g.builtin && p.items) ? p.items.filter(id => MB.ITEMS[id]).map(id => `<div class="pi-cd"><b>${esc(MB.noEmo(MB.ITEMS[id].name))}</b><i>${esc(MB.noEmo(MB.ITEMS[id].desc))}</i></div>`).join('') : '';
       const cm = g.playerColorMonopolies(p).length, tc = g.playerTourCount(p);
       if (cm > 0) rows.push(['색 독점', cm + ' / 3']);
       if (tc > 0) rows.push(['관광지', tc + ' / 3']);
@@ -7526,8 +7636,13 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       if (p.jail > 0) rows.push(['무인도', p.jail + '턴']);
       if (p.bubbled) rows.push(['비눗방울', '갇혔어요']);
       if (p.ai && MB.AI_LEVELS[p.aiLv]) rows.push(['컴퓨터', MB.AI_LEVELS[p.aiLv].name]);
-      box.innerHTML = `<div class="pi-card" style="--c:${MB.PCOL[i % MB.PCOL.length]}"><div class="pi-head"><img src="${ch.img || ''}" alt=""><div><b>${esc(p.name)}</b><i>${esc(ch.name || '')}</i></div></div>` +
-        rows.map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `<div class="pi-close">눌러서 닫기</div></div>`;
+      const COMMON = new Set(['주사위 조절', '공격 막기', '천사카드 무력화', '무인도 탈출', '더블 나오기', '능력']);
+      const sk4 = (g.builtin && ch.skills4) ? `<div class="pi-sec">능력</div>` + ch.skills4.map((k, n) => `<div class="pi-sk" style="--sc:${(MB.BI_SLOTS[n] || [])[1] || '#888'}"><img src="${(ch.icons || [])[n] || ''}" alt=""><div><b><u>${esc((MB.BI_SLOTS[n] || [''])[0])}</u>${esc(k[0])}</b><i>${esc(k[1])}</i></div><em>${esc(k[2] || '')}</em></div>`).join('') : '';
+      box.innerHTML = `<div class="pi-card" style="--c:${g.mode === '2v2' ? MB.PCOL[p.team === 0 ? 0 : 1] : MB.PCOL[i % MB.PCOL.length]}"><div class="pi-x">닫기</div><div class="pi-head"><img src="${ch.img || ''}" alt=""><div><b>${esc(p.name)}</b><i>${esc(ch.name || '')}${ch.tier ? ' · ' + esc(ch.tier) : ''}</i></div></div>` + sk4 +
+        `<div class="pi-sec">가진 카드 ${(p.cards || []).length} / ${MB.CARD_MAX}</div>` + (cardRows || '<div class="pi-cd"><i>아직 없어요</i></div>') +
+        (itemRows ? `<div class="pi-sec">장착 아이템</div>` + itemRows : '') +
+        `<div class="pi-sec">기본 능력</div>` + rows.filter(r => COMMON.has(r[0])).map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') +
+        `<div class="pi-sec">지금 상태</div>` + rows.filter(r => !COMMON.has(r[0])).map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `</div>`;
       box.classList.add('on'); this._piCur = g.cur; MB.sfx && MB.sfx('click');
     }
 
@@ -7580,14 +7695,15 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       { const _ri = `${g.mapMode === 'water' ? '수상도시' : '신의 손'}  ${Math.min(g.round + 1, g.maxRounds)} / ${g.maxRounds}`; if ($('roundInfo').textContent !== _ri) $('roundInfo').textContent = _ri; }
       if (g.warnTiles.size > 0) {
         const names = Array.from(g.warnTiles).map(idx => g.tiles[idx].n).join(', ');
-        $('monoAlert').textContent = `독점 경보: ${names}` + (g.blackhole ? ` · 블랙홀(${g.tiles[g.blackhole.tile].n})` : '');
+        $('monoAlert').textContent = `독점 경보: ${names}` + (g.blackhole ? ` · 블랙홀 ${g.tiles[g.blackhole.tile].n} → ${g.tiles[g.blackhole.whiteTile].lmName || g.tiles[g.blackhole.whiteTile].n}` : '');
       } else if (g.blackhole) {
-        $('monoAlert').textContent = `블랙홀(${g.tiles[g.blackhole.tile].n}) → 화이트홀(${g.tiles[g.blackhole.whiteTile].lmName || g.tiles[g.blackhole.whiteTile].n}) 작동 중!`;
+        $('monoAlert').textContent = `블랙홀 ${g.tiles[g.blackhole.tile].n} → ${g.tiles[g.blackhole.whiteTile].lmName || g.tiles[g.blackhole.whiteTile].n}`;
       } else {
         $('monoAlert').textContent = g.builtin ? '' : '파산 & 독점: 비눗방울 · 블랙홀 · 재벌문서(x80) · 라인도약';
       }
       $('topbar').classList.toggle('quiet', !$('monoAlert').textContent);
-      { const pi = $('pcInfo'); if (pi && pi.classList.contains('on') && (g.cur !== this._piCur || g.winner || this.modalOpen)) pi.classList.remove('on'); }
+      { const pi = $('pcInfo'); if (pi && pi.classList.contains('on') && (g.cur !== this._piCur || g.winner || this.modalOpen || (g.players[this._piP] && g.players[this._piP].alive !== this._piAlive) || !!MB.practice.auto !== this._piAuto)) pi.classList.remove('on'); }
+      document.body.classList.toggle('spect', !!MB.practice.auto || /[?&]autoplay/.test(location.search));
       requestAnimationFrame(() => this.tick());
     }
 
@@ -7659,9 +7775,11 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
 
     modal(html, btns) {
       this.modalOpen = true; this.tipEl.classList.add('hidden');
+      { const pi = $('pcInfo'); if (pi) pi.classList.remove('on'); } /* 질문 창이 열리면 정보 창은 닫음 */
       return new Promise(res => {
         const m = $('modal'), box = $('modalBox');
-        box.innerHTML = html + `<div class="btns${btns.length > 2 ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${b.text}</button>`).join('')}</div>`;
+        const _long = btns.some(b => String(b.text).replace(/<small>.*?<\/small>/g, '').replace(/<[^>]+>/g, '').length > 12);
+        box.innerHTML = MB.noEmo(html) + `<div class="btns${btns.length > 2 || _long ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${MB.noEmo(b.text)}</button>`).join('')}</div>`;
         m.classList.remove('hidden');
         box.querySelectorAll('.btns button').forEach(bt => bt.onclick = () => {
           MB.sfx('click'); m.classList.add('hidden'); this.modalOpen = false; res(btns[+bt.dataset.i].v);
@@ -7758,10 +7876,10 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
     }
 
     askAngel(t, toll) {
-      return this.modal(`<div class="strip" style="background:#9a72dc"></div><h2>👼 천사 카드 사용</h2>
-        <div class="desc">${t.n}의 통행료 <b>${toll}G</b>를 천사 카드로 완전 면제받을까요?</div>
+      return this.modal(`<h2>천사카드를 쓸까요?</h2>
+        <div class="desc">${t.n} 통행료 <b>${toll}G</b>를 천사카드로 막을까요?</div>
         <div class="rows"><div><span>청구 통행료</span><span>${toll}G</span></div><div><span>보유 천사 카드</span><span>${this.g.players[0].angelCard}장</span></div></div>`,
-        [{ text: '천사 카드 사용 (0원)', cls: 'yes', v: true }, { text: '아껴두기 (통행료 지불)', cls: 'no', v: false }]);
+        [{ text: '천사카드 쓰기<small>성공하면 0G</small>', cls: 'yes', v: true }, { text: `그냥 ${toll}G 내기`, cls: 'no', v: false }]);
     }
 
     askCardMenu(d) {
@@ -7777,18 +7895,19 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
     }
     askTollCard(t, d) {
       const btns = [];
-      if (d.hasAngel) btns.push({ text: '👼 천사카드 사용<small>통행료 0원</small>', cls: 'yes', v: 'angel' });
-      if (d.hasHalf) btns.push({ text: `🎟️ 통행료 50% 할인권<small>${Math.ceil(d.toll / 2)}G만 지불</small>`, cls: 'altbtn', v: 'half' });
-      btns.push({ text: '아껴두기 (통행료 지불)', cls: 'no', v: null });
-      return this.modal(`<div class="strip" style="background:#9a72dc"></div><h2>🃏 카드 사용</h2>
-        <div class="desc">${t.n}의 통행료 <b>${d.toll}G</b>를 카드로 줄일까요?</div>
-        <div class="rows"><div><span>청구 통행료</span><span>${d.toll}G</span></div></div>`, btns);
+      if (d.hasAngel) btns.push({ text: '천사카드 쓰기<small>성공하면 0G</small>', cls: 'yes', v: 'angel' });
+      if (d.hasHalf) btns.push({ text: `반값 할인권<small>성공하면 ${Math.ceil(d.toll / 2)}G</small>`, cls: 'altbtn', v: 'half' });
+      btns.push({ text: `그냥 ${d.toll}G 내기`, cls: 'no', v: null });
+      const _ow = this.g.players[t.owner], _tear = _ow && this.g.canTear(_ow);
+      return this.modal(`<h2>통행료 ${d.toll}G</h2>
+        <div class="desc">${t.n} 통행료를 카드로 줄일까요?${_tear ? `<br><small>카드가 막히면 ${d.toll}G를 내요.</small>` : ''}</div>`, btns);
     }
     askAngelDef(d) {
       const by = this.g.players[d.by];
-      return this.modal(`<div class="strip" style="background:#9a72dc"></div><h2>👼 천사카드로 방어?</h2>
-        <div class="desc">${by ? by.name : '상대'}의 <b>[${d.skill}]</b> 공격! 천사카드로 1회 방어할까요?</div>`,
-        [{ text: '👼 천사카드로 방어', cls: 'yes', v: true }, { text: '그냥 맞기 (카드 아끼기)', cls: 'no', v: false }]);
+      const tear = by && this.g.canTear(by);
+      return this.modal(`<h2>천사카드를 쓸까요?</h2>
+        <div class="desc">${MB.attackLine(by ? by.name : '상대', d.skill)}${tear ? '<br><small>상대가 카드를 무력화할 수 있어요.</small>' : ''}</div>`,
+        [{ text: '카드 쓰기', cls: 'yes', v: true }, { text: '아껴두기', cls: 'no', v: false }]);
     }
     askCardFull(d) {
       const nc = MB.CARDS[d.kind];
@@ -7847,8 +7966,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
             <span>+${sp}G</span>
           </div>`;
         }).join('');
-        box.innerHTML = `<div class="strip" style="background:#e24a5e"></div>
-          <h2>자금 부족 · 매각할 땅 선택</h2>
+        box.innerHTML = `<h2>돈이 모자라요 · 팔 땅 고르기</h2>
           <div class="desc">통행료 지불을 위해 매각할 부동산을 선택하세요 (매각가 50%)</div>
           <div class="sell-list">${itemsHtml}</div>
           <div class="rows">
@@ -8073,11 +8191,12 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         /* [3단계] 멈추기식: 누르는 순간 바늘 정지+굴림 / 홀드식: 누르는 동안 바늘 이동, 떼는 순간 굴림 */
         const pressStart = () => {
           if (settled || MB.pause.on || MB.practice.pick) return;
-          if (MB.diceMode === 'hold') { if (!isHolding) { isHolding = true; holdStart = MB.gnow(); } }
+          if (MB.diceMode === 'hold') { if (!isHolding) { isHolding = true; holdStart = MB.gnow(); MB._holdT = performance.now(); } }
           else finishRoll();
         };
         const pressEnd = () => {
           if (settled || MB.pause.on) return;
+          if (MB.diceMode === 'hold' && isHolding && MB._piT && MB._piT > (MB._holdT || 0)) { isHolding = false; return; } /* 누르는 중에 정보 창을 열었으면 누르기 취소 */
           if (MB.diceMode === 'hold' && isHolding) { const xr = curX(); isHolding = false; finishRoll(false, undefined, xr); }
         };
         const winUp = () => pressEnd();
@@ -8087,7 +8206,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         b.onclick = e => { if (e.detail === 0 && MB.diceMode === 'stop' && !settled) finishRoll(); };
 
         const keyDown = e => {
-          if (e.code === 'Space' && !this.modalOpen && !e.repeat) { e.preventDefault(); pressStart(); }
+          if (e.code === 'Space' && !this.modalOpen && !e.repeat && !($('pcInfo') && $('pcInfo').classList.contains('on'))) { e.preventDefault(); pressStart(); }
         };
         const keyUp = e => {
           if (e.code === 'Space' && !this.modalOpen) { e.preventDefault(); pressEnd(); }
@@ -8242,7 +8361,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
       };
       const rows = g.players.map(p => `<div><span>${p.name} (${MB.CHARS[p.ch].name})</span><span>${g.assets(p).toLocaleString('ko-KR')}G</span></div>`).join('');
       MB.sfx(meWin ? 'win' : 'lose');
-      return this.modal(`<div class="result"><h2>${meWin ? '🏆 파산/독점 승리!' : '패배...'}</h2>
+      return this.modal(`<div class="result"><h2>${meWin ? '승리했어요!' : '아쉽게 졌어요'}</h2>
         <div class="desc">${reasonMap[reason] || reasonMap.bankrupt}</div>
         <div class="rows"><div><span>최종 자산 현황</span><span></span></div>${rows}</div></div>`,
         [{ text: '다시 하기', cls: 'yes', v: true }]).then(onAgain);
@@ -9769,6 +9888,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
         view.resetFocus(); /* 주사위 굴리기 전(턴 대기) → 무조건 전체 보기 */
         if (auto || MB.practice.auto) { await sleep(200); return null; }
         view.reach = { from: p.pos, who: p.idx };
+        if (!MB._piTip) { MB._piTip = 1; ui.banner('캐릭터 얼굴을 누르면 능력을 볼 수 있어요', 'key', 2600); }
         try { return await ui.waitRoll(left); } finally { view.reach = null; document.body.classList.remove('myRoll'); }
       },
       async ask(kind, d, p) {
@@ -10049,9 +10169,9 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
             view.focusToken(who);
             const pt = view.tokenScreen(who);
             MB.sfx('skill'); view.burst(pt, 24, ['#7dd3fc', '#ffffff', '#3b82f6', '#fde047']);
-            ui.shieldFx(d.text);
-            ui.banner(d.text, 'skill', 1700);
-            view.bubble(who, '🛡️ 방어!', 1300);
+            ui.shieldFx(MB.noEmo(d.text));
+            ui.banner(MB.noEmo(d.text), 'skill', 1700);
+            view.bubble(who, '막았어요!', 1300);
             await sleep(1100); view.resetFocus(); break;
           }
           case 'cardTear': {
@@ -10060,7 +10180,7 @@ body[data-np="3"] #cardBtn,body[data-np="4"] #cardBtn{position:fixed!important;l
             MB.sfx('thud'); view.shakeScreen(.5);
             ui.tearFx(d.kind);
             view.burst(pt, 18, ['#ffffff', '#ff8a8a', '#ffd54a']);
-            ui.banner(d.text, 'warn', 1900);
+            ui.banner(MB.noEmo(d.text), 'warn', 1900);
             await sleep(1500); view.resetFocus(); break;
           }
           case 'skill': {

@@ -283,6 +283,47 @@ rep("""        <div class="desc">${t.n}의 통행료 <b>${toll}G</b>를 천사 �
 rep("""        box.innerHTML = html + `<div class="btns${btns.length > 2 ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${b.text}</button>`).join('')}</div>`;""",
     """        box.innerHTML = MB.noEmo(html) + `<div class="btns${btns.length > 2 ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${MB.noEmo(b.text)}</button>`).join('')}</div>`;""")
 
+# ---------- 10) GPT 결과검수(v422, e19446d) 반영 ----------
+# 10-1 강제 기부(땅을 가져감)·배수 강탈(통행료 배수)을 돈 강탈보다 먼저
+rep("""    if (/강탈|기부|소매치기|향수|글러브/.test(k)) return w + ' 내 돈을 가져가려 해요.';""",
+    """    if (/배수/.test(k)) return w + ' 내 땅의 통행료 배수를 가져가려 해요.';
+    if (/기부/.test(k)) return w + ' 내 땅 하나를 가져가려 해요.';
+    if (/강탈|소매치기|향수|글러브/.test(k)) return w + ' 내 돈을 가져가려 해요.';""")
+# 10-2 통행료 카드 창: 위에 금액이 있으니 '청구 통행료' 줄은 뺌
+rep("""        <div class="desc">${t.n} 통행료를 카드로 줄일까요?${_tear ? `<br><small>카드가 막히면 ${d.toll}G를 내요.</small>` : ''}</div>
+        <div class="rows"><div><span>청구 통행료</span><span>${d.toll}G</span></div></div>`, btns);""",
+    """        <div class="desc">${t.n} 통행료를 카드로 줄일까요?${_tear ? `<br><small>카드가 막히면 ${d.toll}G를 내요.</small>` : ''}</div>`, btns);""")
+# 10-3 매각 창도 이모지 빼기
+rep("""        box.innerHTML = `<div class="strip" style="background:#e24a5e"></div>
+          <h2>자금 부족 · 매각할 땅 선택</h2>""", """        box.innerHTML = `<h2>돈이 모자라요 · 팔 땅 고르기</h2>""")
+# 10-4 결과 제목: 끝난 이유와 상관없이 '승리했어요!' / '아쉽게 졌어요'
+rep("""<h2>${meWin ? '🏆 파산/독점 승리!' : '패배...'}</h2>""", """<h2>${meWin ? '승리했어요!' : '아쉽게 졌어요'}</h2>""")
+# 10-5 꾹 누르는 중에 정보 창을 열었으면(열고 바로 닫았어도) 손 뗄 때 굴리지 않음
+rep("""          if (MB.diceMode === 'hold') { if (!isHolding) { isHolding = true; holdStart = MB.gnow(); } }""",
+    """          if (MB.diceMode === 'hold') { if (!isHolding) { isHolding = true; holdStart = MB.gnow(); MB._holdT = performance.now(); } }""")
+rep("""          if (MB.diceMode === 'hold' && isHolding && $('pcInfo') && $('pcInfo').classList.contains('on')) { isHolding = false; return; } /* 정보 창을 보는 중이면 누르기 취소 */""",
+    """          if (MB.diceMode === 'hold' && isHolding && MB._piT && MB._piT > (MB._holdT || 0)) { isHolding = false; return; } /* 누르는 중에 정보 창을 열었으면 누르기 취소 */""")
+rep("""      this._piP = i; this._piAlive = p.alive; this._piAuto = !!MB.practice.auto;""",
+    """      this._piP = i; this._piAlive = p.alive; this._piAuto = !!MB.practice.auto; MB._piT = performance.now();""")
+# 10-6 '모두 같은 능력' → '기본 능력' (컴퓨터는 주사위 조절이 달라서)
+rep("""        `<div class="pi-sec">모두 같은 능력</div>`""", """        `<div class="pi-sec">기본 능력</div>`""")
+# 10-7 긴 단추 글자가 있으면 세로 배열 (단어 중간 줄바꿈 막기)
+rep("""        box.innerHTML = MB.noEmo(html) + `<div class="btns${btns.length > 2 ? ' col' : ''}">""",
+    """        const _long = btns.some(b => String(b.text).replace(/<small>.*?<\\/small>/g, '').replace(/<[^>]+>/g, '').length > 12);
+        box.innerHTML = MB.noEmo(html) + `<div class="btns${btns.length > 2 || _long ? ' col' : ''}">""")
+rep("""#pcInfo .pi-sk{gap:8px;padding:6px 2px}""", """#pcInfo .pi-sk{gap:8px;padding:6px 2px}
+#pcInfo .pi-x{height:48px!important;line-height:34px!important}
+#modal .box .btns button{word-break:keep-all}
+#modal .box .btns button small{display:block}
+#modal .box .strip{display:none!important}
+#modal .box .sell-item{min-height:48px;border-radius:0!important}
+@media (orientation:landscape) and (max-height:500px){
+  #modal .box{padding:6px 12px 6px!important;border-width:12px 14px 16px!important}
+  #modal .box h2{font-size:19px!important}
+  #modal .box .desc{margin-bottom:8px!important}
+  #modal .box .btns button:has(small){min-height:52px}
+}""")
+
 assert '👼 천사카드로 방어' not in s
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')
