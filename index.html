@@ -32795,12 +32795,35 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .rdx-out{animation:rdxOut .22s ease-in forwards}
 #online-ov .rdx-in{animation:rdxIn .16s ease-out forwards}
 @keyframes rdxIn{0%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(.85);filter:brightness(.8)}}
-#online-ov .wgrd-num.rdx-pn{animation:rdxPn .7s ease-out forwards;pointer-events:none}
+#online-ov .wgrd-num.rdx-pn{animation:rdxPn .7s ease-out forwards;pointer-events:none;white-space:nowrap}
+#online-ov .wgrd-num{white-space:nowrap}#online-ov .wgrd-num .wgkn{display:inline-flex;flex-wrap:nowrap}   /* [v426] 좁은 오른쪽에서 숫자가 세로로 한 자씩 꺾이던 것 */
+@keyframes rdxPnIn{0%{transform:translate(-50%,8px) scale(1.35);opacity:0}60%{transform:translate(-50%,-2px) scale(1.05);opacity:1}100%{transform:translate(-50%,0) scale(1)}}
+@keyframes rdxPnOut{to{transform:translate(-50%,-14px) scale(.9);opacity:0}}
+#online-ov .rdx-l.rdx-pop{animation:rdxPop .12s ease-out}
+@keyframes rdxPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
 @keyframes rdxPn{0%{transform:translate(-50%,0) scale(1.3);opacity:1}60%{transform:translate(-50%,-14px) scale(1);opacity:1}100%{transform:translate(-50%,-22px);opacity:0}}
 /* 보스 그림: 무대 높이의 약 60% (GPT: 50~60%부터 시험) — 넘치던 도트 확대를 줄임 */
 #online-ov .wgrd-boss .wgrd-cv{width:auto!important;height:62%!important;max-width:100%;align-self:flex-end;margin-bottom:6%}
 @keyframes rdxOut{0%{transform:translate(-50%,-50%) scale(.85)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(18deg)}}
 #online-ov .wgrd-boss.rdx-flinch canvas,#online-ov .wgrd-boss.rdx-flinch img{translate:3px 0}
+/* [v426] 종호 님 17:52 "보스 흔들림도 너무 적어" → 글자마다 크게 움찔(좌우 9px·기울기·하얗게 번쩍), 마지막 강타 넉백 2배쯤, 무대 흔들림 2배 */
+#online-ov .wgrd-boss.rdx-flinch canvas,#online-ov .wgrd-boss.rdx-flinch img{translate:none;animation:rdxFl .16s ease-out}
+@keyframes rdxFl{0%{transform:translate(9px,-3px) rotate(3deg) scale(.96,1.03);filter:brightness(2.2) saturate(.4)}35%{transform:translate(-6px,1px) rotate(-2deg);filter:brightness(1.3)}70%{transform:translate(3px,0) rotate(1deg);filter:none}100%{transform:none}}
+#online-ov .wgrd-boss.rd-kb img,#online-ov .wgrd-boss.rd-kb canvas,#online-ov .wgrd-boss.rd-kb .rdx-layer{animation:rdKbX .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes rdKbX{0%{transform:none;filter:brightness(3) saturate(0)}10%{transform:translate(46px,-12px) rotate(9deg) scale(.9,1.08);filter:brightness(2.4) saturate(.2)}30%{transform:translate(30px,-4px) rotate(5deg) scale(1.04,.96);filter:none}55%{transform:translate(-8px,0) rotate(-2deg)}75%{transform:translate(4px,0) rotate(1deg)}100%{transform:none}}
+#online-ov .wgrd-stage.rd-shk{animation:rdShkX .3s}
+#online-ov .wgrd-stage.rd-shk2{animation:rdShk2X .5s}
+@keyframes rdShkX{20%{translate:-10px 4px}40%{translate:10px -4px}60%{translate:-6px 2px}80%{translate:3px -1px}}
+/* [v426] 종호 님 17:52 "점수도 막 흔들려야하는 거 아냐? 데미지" → 발라트로처럼 숫자도 흔들림: 글자 데미지 숫자·큰 합계 숫자는 나올 때 덜덜, 점수·배수 상자는 굴러 올라가는 동안 계속 덜덜, 합계는 더 세게 */
+#online-ov .wgrd-num .wgkn{display:inline-flex;animation:rdxNumShk .38s linear}#online-ov .wgrd-num b{display:inline-block;animation:rdxNumShk .38s linear}   /* inline-block이면 숫자 그림(i, block)이 세로로 쌓였음 */
+#online-ov .wgrd-num.crit .wgkn,#online-ov .wgrd-num.one .wgkn{animation:rdxNumShk2 .55s linear}
+@keyframes rdxNumShk{0%{transform:translate(-4px,2px) rotate(-6deg)}15%{transform:translate(4px,-2px) rotate(5deg)}30%{transform:translate(-3px,1px) rotate(-4deg)}45%{transform:translate(3px,-1px) rotate(3deg)}60%{transform:translate(-2px,0) rotate(-2deg)}80%{transform:translate(1px,0) rotate(1deg)}100%{transform:none}}
+@keyframes rdxNumShk2{0%{transform:translate(-7px,3px) rotate(-9deg) scale(1.1)}12%{transform:translate(7px,-3px) rotate(8deg)}24%{transform:translate(-6px,2px) rotate(-6deg)}36%{transform:translate(5px,-2px) rotate(5deg)}50%{transform:translate(-4px,1px) rotate(-3deg)}65%{transform:translate(3px,0) rotate(2deg)}82%{transform:translate(-1px,0) rotate(-1deg)}100%{transform:none}}
+#online-ov .rdx-bal .bx b.roll{animation:rdxBoxShk .09s linear infinite}
+#online-ov .rdx-bal .bx.tot b.roll{animation:rdxBoxShk2 .07s linear infinite}
+@keyframes rdxBoxShk{0%{transform:translate(-1px,1px) rotate(-2deg) scale(1.08)}50%{transform:translate(1px,-1px) rotate(2deg) scale(1.08)}100%{transform:translate(-1px,1px) rotate(-2deg) scale(1.08)}}
+@keyframes rdxBoxShk2{0%{transform:translate(-3px,1px) rotate(-4deg) scale(1.16)}50%{transform:translate(3px,-1px) rotate(4deg) scale(1.16)}100%{transform:translate(-3px,1px) rotate(-4deg) scale(1.16)}}
+@keyframes rdShk2X{10%{translate:-20px 9px}22%{translate:18px -9px}36%{translate:-14px 6px}50%{translate:11px -4px}66%{translate:-6px 2px}82%{translate:3px -1px}}
 /* [v422] 발라트로식 계산 띠 — 단어 대박(wordatro)의 파란 점수 x 빨간 배수 상자를 그대로 옮김 (내 공격만) */
 #online-ov .rdx-bal{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;z-index:66;pointer-events:none;font-family:var(--jd-pfont,'Jua'),sans-serif;animation:rdxBalIn .14s ease-out}
 #online-ov .rdx-bal.bye{animation:rdxBalOut .3s ease-in forwards}
@@ -32847,7 +32870,9 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
     /* 시간·세기 숫자 한곳 — [v419b] GPT 재설계(종호 님 "한글자씩 타격감 있게 날라가야하는데 그냥 단어 전체가 날라가서 사라져버리잖아"):
        한 글자가 꽂힌 다음에 다음 글자가 출발. 글자 수별 [발사 간격, 비행] */
     const RX = {
-        first: 60, byLen: [[2, 200, 160], [4, 165, 145], [6, 135, 120], [9, 110, 95], [99, 90, 80]],
+        first: 60, byLen: [[6, 200, 140], [9, 160, 120], [99, 120, 100]],   /* [v426] 종호 님 17:55 "0.2초가 나으려나" → 글자 간격 0.2초 (17:54 0.3초 안에서 바꿈) · 17:54 "플 0.3초 라 0.3초 즈 0.3초 마 0.3초 나와서 각각 하나씩 날라가서 박히고 계단형식으로 다단히트" (예전: 2:[200,160] 4:[165,145] 6:[135,120] 9:[110,95] 10+:[90,80]) */
+        appear: 100,                                    /* 내 글자: 입력칸 위에 톡 나타났다가 날아감 */
+        stairH: 42, stairX: 10, stairAt: [0.6, 0.85], stairMax: 150,   /* 계단 전체 높이 최대(px) — 긴 단어는 칸 간격을 줄임 */   /* 계단식 다단히트 숫자: 보스 오른쪽 위에서 글자마다 한 칸씩 위로 */
         lastFlyCut: 15,                                 /* 마지막 글자는 조금 더 빠르게 */
         letterStop: 32,                                 /* 글자마다 피격 정지(내 공격만) */
         stop: { n: 85, crit: 110, one: 135 },           /* 마지막 히트스톱 */
@@ -32872,9 +32897,9 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         /* 숫자 굴리기: 지금 보이는 값에서 목표까지 ms 동안 촤라락 (처음 빠르고 끝에 천천히) */
         roll(tok, k, to, ms, done){ if(tok !== this.tok || !this.el) return; const b = this.el.querySelector(k === 'p' ? '.bx.p b' : '.bx.m b'), from = this.v[k], t0 = performance.now();
             const show = v => { b.textContent = k === 'p' ? Math.round(v).toLocaleString() : fmtM(v); };
-            this.v[k] = to; cancelAnimationFrame(this.raf[k]); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+            this.v[k] = to; cancelAnimationFrame(this.raf[k]); b.classList.remove('bump'); b.classList.add('roll');   /* [v426] 굴러 올라가는 동안 덜덜 */
             const step = now => { if(tok !== this.tok || !b.isConnected) return; const q = Math.max(0, Math.min(1, (now - t0) / ms))   /* 화면 시각이 시작보다 살짝 이르면 숫자가 거꾸로 내려갔음 */, e = 1 - Math.pow(1 - q, 3);
-                show(from + (to - from) * e); if(q < 1) this.raf[k] = requestAnimationFrame(step); else if(done) done(); };
+                show(from + (to - from) * e); if(q < 1) this.raf[k] = requestAnimationFrame(step); else { b.classList.remove('roll'); if(done) done(); } };
             this.raf[k] = requestAnimationFrame(step); },
         total(tok, d){ if(tok !== this.tok || !this.el) return; const p = this.el.querySelector('.bx.p'); p.classList.add('tot'); p.querySelector('i').textContent = '합계';
             this.el.querySelector('.bx.m').classList.add('dim'); this.roll(tok, 'p', d, RX.rollTotal, () => this.end(tok)); },
@@ -32953,12 +32978,15 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         if(!a || a < b){ putHp(k >= 1 ? to : from); return; } const v = Math.round(a - (a - b) * k), rest = String(to.t).split('/')[1];
         HP.disp = { w: (w0 - (w0 - w1) * k) + '%', t: v.toLocaleString() + (rest != null ? ' /' + rest : '') }; putHp(HP.disp); }
     /* [v422] 글자마다 실제 데미지 숫자: 맞은 자리 바로 위, 충돌 그림보다 앞에 (예전엔 무대 안 아래층이라 충돌 그림에 가려졌음) */
-    function partNum(v, at, fx){ const ov = $('online-ov'); if(!ov || !at) return; const e = document.createElement('div'); e.className = 'wgrd-num rdx-pn'; let h = '';
+    /* [v426] 계단식 다단히트 자리: 보스 오른쪽 위 기준, i번째 글자는 한 칸 위·조금 오른쪽 */
+    function stairPt(bossEl, i, n){ const TB = (bossEl.querySelector('canvas,img') || bossEl).getBoundingClientRect(), h = n > 1 ? Math.min(RX.stairH, RX.stairMax / (n - 1)) : 0; return { x: TB.left + TB.width * RX.stairAt[0] + i * RX.stairX, y: TB.top + TB.height * RX.stairAt[1] - i * h }; }
+    function partNum(v, at, fx, life){ const ov = $('online-ov'); if(!ov || !at) return; const e = document.createElement('div'); e.className = 'wgrd-num rdx-pn'; let h = '';
         try{ h = WG.kNum(v, (WG.dsOf && WG.dsOf(Online.myId)) || 'gold', RX.partNum); }catch(er){}   /* 'gold' 없으면 dmg_undefined 그림을 찾아 숫자가 안 보였음 */
         e.innerHTML = h || `<b>${Number(v).toLocaleString()}</b>`; const z = parseFloat(getComputedStyle(ov).zoom) || 1, O = ov.getBoundingClientRect();
-        const x = Math.max(40, Math.min(O.width / z - 40, (at.x - O.left) / z)), y = Math.max(40, (at.y - O.top) / z - RX.partNum - 8);
+        const x = Math.max(70, Math.min(O.width / z - 70, (at.x - O.left) / z)), y = Math.max(40, (at.y - O.top) / z - RX.partNum - 8);
         e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.zIndex = 65;
-        ov.appendChild(e); setTimeout(() => e.remove(), 700); }
+        life = Math.max(700, life || 0); e.style.transform = 'translate(-50%,0)'; e.style.animation = `rdxPnIn .14s ease-out, rdxPnOut .26s ease-in ${life - 260}ms forwards`;   /* 강타 때까지 계단으로 남았다가 같이 사라짐 */
+        ov.appendChild(e); setTimeout(() => e.remove(), life + 40); }
     WG.raidHitFx = function(f, d){
         const ov = $('online-ov'), st = document.querySelector('#online-ov .wgrd-stage'), bossEl = $('wgrd-boss'), w = String(f.w || '');
         if(!ov || !st || !bossEl || !w || !pre[SH.core.f].complete){ return; }
@@ -32992,7 +33020,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         try{ WG.sfx('send'); }catch(e){}
         chs.forEach((ch, i) => {
             const last = i === n - 1, S0 = last ? SH.last : SH.core, lp = mine ? (last ? RX.meLast : RX.meCore) : (last ? RX.otherLast : RX.otherCore);
-            const fsz = mine ? RX.fontMe * (last ? 1.1 : 1) : RX.fontOther, fireAt = RX.first + i * gap, fl = last ? Math.max(80, fly - RX.lastFlyCut) : fly, hitAt = fireAt + fl;
+            const fsz = mine ? RX.fontMe * (last ? 1.1 : 1) : RX.fontOther, fireAt = RX.first + i * gap, fl = last ? Math.max(80, fly - RX.lastFlyCut) : fly, ap = mine ? RX.appear : 0, hitAt = fireAt + ap + fl;
             if(last) lastHitAt = hitAt;
             setTimeout(() => {
                 if(!bossEl.isConnected) return; live++;
@@ -33009,6 +33037,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                 ov.appendChild(T); ov.appendChild(Lt);
                 let tf = 0; const ti = setInterval(() => { tf = (tf + 1) % TS.n; T.style.backgroundPosition = `${-tf * TS.w * tk}px 0`; }, TS.ms);
                 const ease = 'cubic-bezier(.45,0,.85,.6)';
+                const go = () => { if(ap){ T.style.opacity = ''; Lt.classList.remove('rdx-pop'); }
                 [Lt, T].forEach(el => { el.style.transition = `left ${fl}ms ${ease},top ${fl}ms ${ease}`; });
                 void Lt.offsetWidth;
                 Lt.style.left = (b.x - lp / 2) + 'px'; Lt.style.top = (b.y - lp / 2) + 'px';
@@ -33026,8 +33055,8 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                     if(!last || mine){
                         play(ov, SH.small, b.x, b.y, lp * 1.5);
                         try{ WG.sfx(['r_hit1', 'r_hit2', 'r_hit3'][i % 3]); }catch(e){}
-                        if(mine){ partNum(parts[i], p, $('wgrd-fx')); if(D) hpFrac(from, HP.target, cum / D);
-                            freezeBoss(RX.letterStop); bossEl.classList.remove('rdx-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rdx-flinch'); setTimeout(() => bossEl.classList.remove('rdx-flinch'), RX.letterStop + 30); }
+                        if(mine){ partNum(parts[i], stairPt(bossEl, i, n), $('wgrd-fx'), (lastHitAt + slamDelay + 260) - hitAt); if(D) hpFrac(from, HP.target, cum / D);
+                            freezeBoss(RX.letterStop); bossEl.classList.remove('rdx-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rdx-flinch'); setTimeout(() => bossEl.classList.remove('rdx-flinch'), 170); }   /* [v426] 움찔 0.16초가 다 보이게 */
                         if(!last) return;
                         /* [v422] 마지막 글자까지 박힌 뒤: 배수가 하나씩 오르고(박힌 글자가 같이 밝아짐) → 강타 */
                         let mm = 1; steps.forEach((s, k) => setTimeout(() => { if(!bossEl.isConnected) return; mm *= s[1]; BAL.roll(btok, 'm', mm, RX.rollMult); BAL.label(btok, s[0] + ' ' + fmtM(s[1]));
@@ -33055,7 +33084,8 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                     afterHit(f, { cx: p.x, cy: p.y });
                     if(mine && btok){ try{ WG.sfx('r_slam'); }catch(e){} BAL.total(btok, D); }   /* [v423] 마지막엔 점수 상자가 합계까지 굴러 올라감 */
                     }
-                }, fl);
+                }, fl); };
+                if(ap){ T.style.opacity = '0'; Lt.classList.add('rdx-pop'); try{ WG.sfx('pop'); }catch(e){} setTimeout(go, ap); } else go();   /* [v426] 글자가 먼저 톡 나타남 */
             }, fireAt);
         });
         holdHp(lastHitAt + slamDelay + 60);
