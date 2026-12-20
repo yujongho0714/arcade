@@ -2267,6 +2267,21 @@ body.paused *{animation-play-state:paused!important}
       <h2>🎲 게임 시작 설정 (맵 & 대결 인원 선택)</h2>
 
       <div>
+        <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:6px;">규칙</div>
+        <div class="nm-mode-cards" id="ruleBar" style="grid-template-columns:repeat(2,1fr);">
+          <div class="nm-mode-card" data-rule="builtin">
+            <b>캐릭터 능력</b>
+            <small>아이템 없이 캐릭터마다 고유 능력 2개</small>
+          </div>
+          <div class="nm-mode-card" data-rule="items">
+            <b>아이템 장착</b>
+            <small>기존 방식 · 행운아이템 4칸 + 보조능력</small>
+          </div>
+        </div>
+        <div id="ruleDesc" style="margin-top:6px;font-size:11px;line-height:1.45;color:#e2e8f0;background:rgba(0,0,0,.3);border-radius:8px;padding:6px 9px;"></div>
+      </div>
+
+      <div>
         <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:6px;">1️⃣ 어떤 맵으로 플레이할까요?</div>
         <div class="nm-map-cards" id="mapBar">
           <div class="nm-map-card sel" data-map="god">
@@ -2748,6 +2763,56 @@ body.paused *{animation-play-state:paused!important}
   };
 })(window.MB = window.MB || {});
 
+/* ===== 내장형 캐릭터 (아이템 없음, 캐릭터마다 고유 능력 2개) =====
+   kit 숫자만 고치면 확률이 바뀜. desc는 화면 설명. borrow는 새 그림 전 임시 그림 */
+(function (MB) {
+  const BI = [
+    { id: 'bi_moru', name: '모루', type: '밸런스', color: '#e0a030', borrow: 'katrina',
+      concept: '방패를 든 꿀곰 기사. 버티면서 땅을 모아요',
+      kit: { angelStart: 2, instantLm: 0.50 },
+      skills: [['천사의 선물', '시작할 때 천사카드를 2장 받아요'], ['튼튼 공사', '땅·별장·호텔을 한 번에 지으면 50% 확률로 바로 랜드마크가 돼요']] },
+    { id: 'bi_neon', name: '뇌온', type: '파산', color: '#f2c230', borrow: 'dennis',
+      concept: '번개 갈기 호랑이. 상대를 끌어와 파산시켜요',
+      kit: { magnetOnBuild: 0.80, tollBonus: 0.70 },
+      skills: [['천둥 자석', '랜드마크를 지으면 80% 확률로 앞뒤 4칸 안의 상대를 끌어와요'], ['번개 보너스', '통행료를 받으면 70% 확률로 은행에서 20%를 더 받아요']] },
+    { id: 'bi_lupin', name: '루핀', type: '독점', color: '#e8743b', borrow: 'rolland',
+      concept: '황금 열쇠 사막여우. 상대 땅까지 사들여 한 줄을 채워요',
+      kit: { lineTakeover: 0.30, buyRefund: 1, acquireDiscount: 0.50 },
+      skills: [['황금 열쇠', '땅을 사거나 내 땅에 오면 30% 확률로 같은 줄 상대 건물 1개를 인수비 내고 강제로 사요'], ['알뜰 구매', '빈 땅을 사면 땅값 20%를 돌려받고, 상대 건물 인수비는 반값이에요']] },
+    { id: 'bi_tongtong', name: '통통', type: '이동', color: '#5ac8a0', borrow: 'helen',
+      concept: '스프링 신발 토끼. 내 땅을 발판 삼아 뛰어다녀요',
+      kit: { trampoline: 0.50, homeCash: 1, homeCashAmt: 0.40 },
+      skills: [['트램폴린', '내 땅에 도착하면 50% 확률로 같은 줄 아무 칸으로 뛰어가요'], ['당근 배달', '내 땅에 도착하면 월급의 40%를 받아요']] },
+    { id: 'bi_monggeul', name: '몽글', type: '속박', color: '#ff7ac8', borrow: 'psyche',
+      concept: '비눗방울 마법사 문어. 들어온 상대를 방울에 가둬요',
+      kit: { bubble: 0.78, tollCushion: 0.40 },
+      skills: [['꼼짝 마', '내 랜드마크에 온 상대를 78% 확률로 가둬요. 다음 턴에 못 움직이고 통행료를 한 번 더 내요'], ['거품 쿠션', '상대 땅에서 40% 확률로 통행료를 30% 덜 내요']] },
+    { id: 'bi_nova', name: '노바', type: '함정', color: '#8a5cf0', borrow: 'mirage',
+      concept: '별빛 망토 고양이. 길목에 블랙홀을 열어요',
+      kit: { blackholeOnBuild: 0.85, whiteMult: 1.5 },
+      skills: [['블랙홀', '랜드마크를 지으면 85% 확률로 빈 칸에 블랙홀을 열어요. 밟은 상대는 그 랜드마크로 빨려 와요'], ['화이트홀', '블랙홀을 연 랜드마크는 통행료가 1.5배가 돼요']] },
+    { id: 'bi_ttukttak', name: '뚝딱', type: '건설', color: '#c8783c', borrow: 'white_leonardo',
+      concept: '큰 망치 비버. 순식간에 랜드마크를 올려요',
+      kit: { instantLm: 0.78, buildRefund: 0.10 },
+      skills: [['초고속 건설', '땅·별장·호텔을 한 번에 지으면 78% 확률로 바로 랜드마크가 돼요'], ['자재 할인', '건물을 지으면 10% 확률로 건설비 20%를 돌려받아요']] },
+    { id: 'bi_haram', name: '하람', type: '여행', color: '#4aa8f0', borrow: 'watson',
+      concept: '나침반 하늘 탐험가. 먼 곳으로 날아가 역전해요',
+      kit: { travelWarp: 0.50, cornerWarp: 0.20 },
+      skills: [['바람 여행', '세계여행 칸을 지나가거나 도착하면 50% 확률로 원하는 칸으로 날아가요'], ['기적의 나침반', '모서리에 도착하면 20% 확률로 원하는 칸으로 날아가요']] },
+  ];
+  MB.BI_LIST = BI;
+  MB.BI_KITS = {};
+  BI.forEach(c => {
+    MB.BI_KITS[c.id] = c.kit;
+    const base = MB.CHARS[c.borrow] || Object.values(MB.CHARS)[0];
+    MB.CHARS[c.id] = {
+      id: c.id, name: c.name, tier: c.type + '형', role: c.concept, color: c.color, img: base.img, builtin: true,
+      skill: `[${c.skills[0][0]}] ${c.skills[0][1]}`, skill2: `[${c.skills[1][0]}] ${c.skills[1][1]}`,
+    };
+  });
+})(window.MB = window.MB || {});
+
+
 ;
 /* AI 의사결정 (독점 방어·완성, 블랙홀 설치, 라인 도약, 바퀴별 다단계 건설, 감옥 탈출, 매각 선택 지원) */
 (function (MB) {
@@ -2941,6 +3006,7 @@ body.paused *{animation-play-state:paused!important}
         ts.sort((a, b) => (b.lv >= 1 && me.ch === 'ian' ? 1e4 : 0) + g.toll(b) - ((a.lv >= 1 && me.ch === 'ian' ? 1e4 : 0) + g.toll(a)));
         return ts[0].i;
       }
+      case 'biWarp': return decide('train', data, g, p);
       case 'train': {
         const ts = data.options.map(i => g.tiles[i]);
         const crit = ts.filter(t => g.isCriticalTile(t.i) && (t.owner === -1 || (!g.isAlly(me, t) && g.canAcquire(t) && me.money >= g.toll(t) + g.acquireCost(t, me))));
@@ -3068,6 +3134,19 @@ body.paused *{animation-play-state:paused!important}
     aiUseProb: 0.5, aiExactProb: 0.70, gaugeMs: 2400 /* 바늘 속도를 여유롭게 하여 원하는 숫자 조준이 쉽도록 설정 */
   };
 
+  /* ===== 내장형 모드 숫자 (여기만 고치면 됨) =====
+     공통: 주사위 컨트롤(나 게이지 맞추면 90% · AI 50%), 무인도 탈출 80%, 상대 공격 방어 50%, 천사카드 무력화 70%, 천사카드 시작 장수
+     캐릭터별 능력 확률은 MB.BI_KITS(캐릭터 정의)에 있음 */
+  const BUILTIN = {
+    diceHuman: { HIT: 0.90, GOOD: 0.60, MISS: 0.30 },
+    diceAI: 0.50,
+    island: 0.80, nullify: 0.50, tear: 0.70,
+    angelCards: 1, /* 기본 1장 (모루는 2장) */
+    magnetRange: 4,
+    maxWarpsPerRoll: 1, /* 한 번 굴릴 때 원하는 곳 이동(모서리·세계여행)은 1번만 */
+  };
+  MB.BUILTIN = BUILTIN;
+
   /* ===== 황금카드 정의 (최대 2장 보유) ===== */
   MB.CARD_MAX = 2;
   MB.CARDS = {
@@ -3093,6 +3172,7 @@ body.paused *{animation-play-state:paused!important}
       this.rng = opt.rng || Math.random;
       this.mode = opt.mode || '1v1';
       this.mapMode = opt.mapMode || 'god';
+      this.builtin = Boolean(opt.builtin);
       this.tiles = MB.makeTiles();
       if (this.mapMode === 'water') {
         [4, 12, 20, 28].forEach(i => { this.tiles[i].n = '워터펌프'; });
@@ -3129,6 +3209,7 @@ body.paused *{animation-play-state:paused!important}
           else if (rec && AL.recSubs === 1) pSubs = [rec.subs[0], defSubs.find(x => x !== rec.subs[0]) || defSubs[0]];
           else pSubs = defSubs;
         }
+        if (this.builtin) { pItems = []; pSubs = ['nullify50', 'tearAngel70', 'island80']; }
         const hasClaw = pItems.includes('claw');
         const hasCompass = pItems.includes('compass');
         const hasPharaoh = pItems.includes('pharaoh');
@@ -3146,7 +3227,9 @@ body.paused *{animation-play-state:paused!important}
           ctl: CONTROL.uses + extraCtl,
           oddEvenUses: 3, /* 홀·짝 선택권 한 판에 3개 기본 탑재 (체크 시 100% 홀/짝 발동) */
           ctlTurn: -1, ctlN: 0, lapped: false, laps: 0,
-          cards: ['angel'], /* 황금카드 보관함 (최대 2장) · 시작 시 천사카드 1장 무료 지급 */
+          cards: this.builtin ? Array.from({ length: Math.min(MB.CARD_MAX, (MB.BI_KITS && MB.BI_KITS[ch] && MB.BI_KITS[ch].angelStart) || BUILTIN.angelCards) }, () => 'angel') : ['angel'], /* 황금카드 보관함 (최대 2장) */
+          kit: (this.builtin && MB.BI_KITS && MB.BI_KITS[ch]) ? MB.BI_KITS[ch] : {},
+          warpsThisRoll: 0,
           get angelCard() { return this.cards.filter(c => c === 'angel').length; },
           set angelCard(v) { MB.setCardCount(this, 'angel', v); },
           get escapeCard() { return this.cards.filter(c => c === 'escape').length; },
@@ -3177,6 +3260,8 @@ body.paused *{animation-play-state:paused!important}
     }
 
     hasItem(p, itemId) { return Boolean(p && p.items && p.items.includes(itemId)); }
+    /* 내장형 캐릭터 능력 확률 (없으면 0) */
+    kit(p, key) { return (this.builtin && p && p.kit && p.kit[key]) || 0; }
     hasSub(p, subId) { return Boolean(p && p.subOpts && p.subOpts.includes(subId)); }
     async checkNullify(defender, attacker, skillName) {
       /* 1) 보조옵션 [공격/방어 무력화] 50% → 방패 연출 */
@@ -3204,7 +3289,7 @@ body.paused *{animation-play-state:paused!important}
     async tryTearCard(holder, attacker, kind) {
       if (!attacker || this.sameSide(holder, attacker) || !this.canTear(attacker) || this.rng() >= 0.70) return false;
       const c = MB.CARDS[kind];
-      if (this.hasSub(holder, 'nullify50') && this.rng() < 0.50) {
+      if (!this.builtin && this.hasSub(holder, 'nullify50') && this.rng() < 0.50) {
         await this.emit('shield', { p: holder.idx, by: attacker.idx, text: `🛡️ 공방 50%로 ${attacker.name}의 방어무시(카드 찢기)를 막아냈습니다!` });
         return false;
       }
@@ -3528,6 +3613,7 @@ body.paused *{animation-play-state:paused!important}
       let mult = ACQUIRE.rate;
       if (p && p.ch === 'rolland') mult *= 0.85;
       if (p && this.hasItem(p, 'badge')) mult *= 0.75;
+      if (p && this.kit(p, 'acquireDiscount')) mult *= (1 - this.kit(p, 'acquireDiscount'));
       return Math.round(this.value(t) * mult / 10) * 10;
     }
     canAcquire(t) { return t.kind === 'city' && t.lv >= ACQUIRE.minLv && t.lv < MAX_LV; }
@@ -3542,7 +3628,7 @@ body.paused *{animation-play-state:paused!important}
     async run() {
       await this.emit('start', {});
       /* [5단계] 전원(나·AI) 시작 지급: 천사카드 1장 + 홀/짝 선택권 3개 */
-      await this.emit('skill', { p: 0, icon: '👼', text: '👼 전원 시작 지급! [천사카드 1장] & [홀/짝 선택권 3개] — 나·상대 모두 동일' });
+      await this.emit('skill', { p: 0, icon: '👼', text: this.builtin ? '전원 시작 지급: 천사카드 1장(모루 2장) · 홀짝 선택권 3개' : '👼 전원 시작 지급! [천사카드 1장] & [홀/짝 선택권 3개] — 나·상대 모두 동일' });
       while (!this.winner) {
         const p = this.players[this.cur];
         if (p.alive) {
@@ -3589,6 +3675,7 @@ body.paused *{animation-play-state:paused!important}
     helmetSuccessProb(p) {
       /* 기본 주사위 게이지 적중 확률 70% (데니스 92%) / 헬멧류 장착 시 거의 100%(97~100%)! */
       if (!p) return 0.70;
+      if (this.builtin) return p.ai ? BUILTIN.diceAI : BUILTIN.diceHuman.HIT;
       if (this.hasItem(p, 'pharaoh')) return 1.00;
       if (this.hasItem(p, 'ninja_helm')) return Math.min(1.00, 0.99 + (p.ninjaGrowth || 0));
       if (this.hasItem(p, 'racer')) return 0.98;
@@ -3623,7 +3710,7 @@ body.paused *{animation-play-state:paused!important}
       const baseP = this.helmetSuccessProb(p);
       /* 게이지 숫자 구간(HIT/GOOD)을 맞추면 기본 70%(헬멧 시 97~100%) 확률로 정확히 해당 숫자 이동! */
       const rating = ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : 'HIT');
-      const pExact = baseP;
+      const pExact = this.builtin ? BUILTIN.diceHuman[ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : 'MISS')] : baseP;
       const pickedVal = this.controlPick(vals, target, pExact);
       if (p && this.hasItem(p, 'ninja_helm')) {
         if (pickedVal !== target) p.ninjaGrowth = Math.min(0.30, (p.ninjaGrowth || 0) + 0.03);
@@ -3632,7 +3719,7 @@ body.paused *{animation-play-state:paused!important}
       return { parity, target, rating, pExact, value: pickedVal, usedOddEven: (parity === 'odd' || parity === 'even') };
     }
     controlOutcomeAI(parity, target) {
-      const pExact = Math.min(CONTROL.pCap, CONTROL.aiExactProb);
+      const pExact = this.builtin ? BUILTIN.diceAI : Math.min(CONTROL.pCap, CONTROL.aiExactProb);
       return { parity, target, rating: 'AI', pExact, value: this.controlPick(this.allowedValues(parity), target, pExact) };
     }
     aiControl(p) {
@@ -3679,9 +3766,9 @@ body.paused *{animation-play-state:paused!important}
           if (d1 === d2) {
             p.jail = 0;
             await this.say(p, '더블 성공! 감옥에서 탈출합니다');
-            p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false;
+            p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false; p.warpsThisRoll = 0;
             await this.move(p, d1 + d2);
-            if (!this.winner) await this.arrive(p);
+            if (!this.winner && !(await this.tryTravelPass(p))) await this.arrive(p);
             return;
           } else {
             p.jail--;
@@ -3770,10 +3857,10 @@ body.paused *{animation-play-state:paused!important}
           }
           await this.say(p, '더블 혜택! 한 번 더 굴립니다');
         }
-        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false;
+        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false; p.warpsThisRoll = 0;
         await this.move(p, d1 + d2);
         if (this.winner) return;
-        await this.arrive(p);
+        if (!(await this.tryTravelPass(p))) await this.arrive(p);
         if (this.winner) return;
         if (!(dbl && p.jail === 0 && p.alive && !p.bubbled)) {
           /* 헬렌 스킬2: 상대 독점 경보 중일 때 40% 확률로 폭주 추가 주사위 1회 */
@@ -3789,6 +3876,7 @@ body.paused *{animation-play-state:paused!important}
 
     salaryFor(p) {
       let sal = p.ch === 'katrina' ? Math.round(SALARY * 1.5) : SALARY;
+      if (this.kit(p, 'salaryBonus')) sal = Math.round(sal * (1 + this.kit(p, 'salaryBonus')));
       if (this.hasItem(p, 'badge')) sal += 150;
       if (this.hasItem(p, 'adv_build')) sal += Math.round(SALARY * 0.8);
       return sal;
@@ -4006,6 +4094,12 @@ body.paused *{animation-play-state:paused!important}
             /* 공방 50% 보조옵션으로 블랙홀 워프 방어 성공 */
           } else {
             await this.emit('blackholeSuck', { p: p.idx, from: bh.tile, to: bh.whiteTile });
+            if (this.kit(bhOwner, 'bhBonus')) {
+              const c = Math.round(this.salaryFor(bhOwner) * this.kit(bhOwner, 'bhBonus'));
+              bhOwner.money += c;
+              await this.emit('skill', { p: bhOwner.idx, icon: '🌙', kind: 'bonus', text: `[별빛 충전] ${c}G 받았어요` });
+              await this.emit('gain', { p: bhOwner.idx, amt: c });
+            }
             p.pulledByMagnet = true;
             await this.teleport(p, bh.whiteTile);
             await this.arrive(p);
@@ -4061,6 +4155,15 @@ body.paused *{animation-play-state:paused!important}
         }
       }
 
+      if (isCorner && !p.pulledByMagnet) {
+        const cp = p.pos === 24 ? Math.max(this.kit(p, 'cornerWarp'), this.kit(p, 'travelWarp')) : this.kit(p, 'cornerWarp');
+        if (cp > 0 && this.rng() < cp) {
+          const lbl = p.pos === 24 && this.kit(p, 'travelWarp') >= this.kit(p, 'cornerWarp') ? '세계여행' : '모서리 이동';
+          if (await this.builtinWarp(p, lbl)) return;
+          if (this.winner || !p.alive) return;
+        }
+      }
+
       switch (t.kind) {
         case 'city': case 'tour': return this.land(p, t);
         case 'statue': return this.statue(p, t);
@@ -4089,20 +4192,78 @@ body.paused *{animation-play-state:paused!important}
       }
     }
 
+    /* [내장형] 원하는 칸으로 즉시 이동 (한 번 굴릴 때 BUILTIN.maxWarpsPerRoll번까지) */
+    async builtinWarp(p, label) {
+      if (this.winner || !p.alive || (p.warpsThisRoll || 0) >= BUILTIN.maxWarpsPerRoll) return false;
+      const from = p.pos;
+      const options = this.tiles.filter(x => x.i !== from && x.kind !== 'jail').map(x => x.i);
+      await this.emit('skill', { p: p.idx, icon: '✈️', kind: 'warp', text: `[${label}] 원하는 칸으로 바로 이동할 수 있어요` });
+      const pick = await this.ask(p, 'biWarp', { from, options, label });
+      if (pick == null || pick < 0 || pick === from || !options.includes(pick)) return false;
+      p.warpsThisRoll = (p.warpsThisRoll || 0) + 1;
+      p.cornerWarpedThisRoll = true;
+      if (pick < from) {
+        const sal = this.salaryFor(p);
+        p.money += sal; p.laps++; p.lapped = true;
+        await this.emit('gain', { p: p.idx, amt: sal });
+      }
+      await this.emit('warp', { p: p.idx, from, to: pick, label });
+      await this.teleport(p, pick);
+      await this.arrive(p);
+      return true;
+    }
+
+    /* [내장형] 세계여행 칸(24)을 지나가면 확률로 원하는 곳 이동 (도착은 arrive의 모서리 처리) */
+    async tryTravelPass(p) {
+      const pr = this.kit(p, 'travelWarp');
+      if (!pr || p.pos === 24 || !(p.lastPassedTiles || []).includes(24) || this.rng() >= pr) return false;
+      return this.builtinWarp(p, '세계여행');
+    }
+
+    async tryBuyRefund(p, t) {
+      if (!this.kit(p, 'buyRefund') || this.rng() >= this.kit(p, 'buyRefund')) return;
+      const c = Math.round(t.price * 0.20);
+      p.money += c;
+      await this.emit('skill', { p: p.idx, icon: '🪙', kind: 'bonus', targetTile: t.i, text: `[알뜰 구매] 땅값 ${c}G 돌려받았어요` });
+      await this.emit('gain', { p: p.idx, amt: c });
+    }
+
+    /* [내장형] 같은 라인 땅을 살 때 확률로 상대 건물을 인수비 내고 강제 인수 */
+    async tryLineTakeover(p, t) {
+      const pr = this.kit(p, 'lineTakeover');
+      if (!pr || this.winner || !p.alive || this.rng() >= pr) return;
+      const line = new Set(this.sideOf(Math.floor(t.i / 8) * 8));
+      const cands = this.tiles.filter(x => line.has(x.i) && x.owner >= 0 && !this.isAlly(p, x) && this.canAcquire(x) && p.money >= this.acquireCost(x, p))
+        .sort((a, b) => this.value(b) - this.value(a));
+      const x = cands[0];
+      if (!x) return;
+      const owner = this.players[x.owner];
+      const cost = this.acquireCost(x, p);
+      const yes = await this.ask(p, 'acquire', { tile: x.i, cost, lv: x.lv });
+      if (!yes || p.money < cost || x.owner !== owner.idx) return;
+      await this.emit('skill', { p: p.idx, icon: '🤝', kind: 'takeover', targetTile: x.i, text: `[강제 인수] ${owner.name}의 ${x.n}을(를) 인수비 ${cost}G 내고 가져와요` });
+      if (await this.checkNullify(owner, p, '강제 인수')) return;
+      p.money -= cost; owner.money += cost; x.owner = p.idx;
+      await this.emit('acquire', { p: p.idx, tile: x.i, cost, lv: x.lv });
+      await this.checkMonopolyStatus(p);
+    }
+
     /* 슈퍼 블랙홀 증폭기 & 차원의 건틀렛 & 믹스 미라쥬 블랙홀 설치:
        - 사람이 현재 서 있는 칸에는 블랙홀을 설치할 수 없음! (빈 길목 칸에만 설치)
        - 블랙홀을 설치할 때는 상대를 끌어오지 않으며, 상대가 이동하여 그 블랙홀 칸에 도착해야 빨려 들어옴! */
-    async tryPlaceBlackhole(p, landmarkTile) {
+    async tryPlaceBlackhole(p, landmarkTile, onBuild) {
       const hasGauntlet = this.hasItem(p, 'dim_gauntlet');
-      const hasBH = this.hasItem(p, 'blackhole') || hasGauntlet || p.ch === 'mirage';
+      const biBH = onBuild ? this.kit(p, 'blackholeOnBuild') : 0;
+      const hasBH = this.hasItem(p, 'blackhole') || hasGauntlet || p.ch === 'mirage' || biBH > 0;
       if (!landmarkTile.lm || !hasBH) return;
-      const prob = (this.hasItem(p, 'blackhole') || p.ch === 'mirage') ? 0.85 : 0.76;
+      const prob = (this.hasItem(p, 'blackhole') || p.ch === 'mirage') ? 0.85 : (biBH > 0 ? biBH : 0.76);
       if (this.rng() >= prob) return;
       const occupied = new Set(this.players.filter(q => q.alive).map(q => q.pos));
       const cands = this.tiles.filter(x => !occupied.has(x.i) && x.i !== landmarkTile.i && x.kind !== 'jail' && !(x.lm && this.isAlly(p, x))).map(x => x.i);
       if (!cands.length) return;
-      /* 화이트홀 랜드마크 통행료 x2 증폭 */
-      landmarkTile.bonusMult = Math.min(80, (landmarkTile.bonusMult || 1) * 2);
+      /* 화이트홀 랜드마크 통행료 x2 증폭 (내장형 캐릭터 능력은 설치만) */
+      if (!biBH || this.hasItem(p, 'blackhole') || hasGauntlet || p.ch === 'mirage') landmarkTile.bonusMult = Math.min(80, (landmarkTile.bonusMult || 1) * 2);
+      else if (this.kit(p, 'whiteMult')) landmarkTile.bonusMult = Math.min(80, Math.round((landmarkTile.bonusMult || 1) * this.kit(p, 'whiteMult') * 10) / 10);
       const pick = await this.ask(p, 'blackhole', { whiteTile: landmarkTile.i, options: cands });
       if (pick != null && pick >= 0 && !occupied.has(pick)) {
         this.blackhole = { tile: pick, whiteTile: landmarkTile.i, owner: p.idx };
@@ -4120,6 +4281,12 @@ body.paused *{animation-play-state:paused!important}
     /* 건설 페이백 및 캐릭터 건설 패시브 */
     async tryAdvBuildPayback(p, t, paidCost) {
       if (paidCost <= 0) return;
+      if (!t.lm && this.kit(p, 'buildRefund') && this.rng() < this.kit(p, 'buildRefund')) {
+        const c = Math.round(paidCost * 0.20);
+        p.money += c;
+        await this.emit('skill', { p: p.idx, icon: '🧱', kind: 'bonus', targetTile: t.i, text: `[자재 할인] 건설비 ${c}G 돌려받았어요` });
+        await this.emit('gain', { p: p.idx, amt: c });
+      }
       /* 화이트 레오나르도 [황제의 건설장비]: 건설 시 통행료 x2배 & 건설비 40% 환급 */
       if (p.ch === 'white_leonardo' && this.rng() < 0.85) {
         const leoBack = Math.round(paidCost * 0.40);
@@ -4159,6 +4326,7 @@ body.paused *{animation-play-state:paused!important}
       else if (p.ch === 'white_leonardo') { prob = 0.85; tag = '⚙️ 화이트 레오나르도 [자동 설계]'; }
       else if (p.ch === 'rolland') { prob = 0.85; tag = '👑 롤랑 [로타운 랜드마크]'; }
       else if (this.hasItem(p, 'castle')) { prob = 0.78; tag = '🏰 성주신령의 건장 발동'; }
+      else if (this.kit(p, 'instantLm')) { prob = this.kit(p, 'instantLm'); tag = '[3건 즉시 랜드마크]'; }
       if (prob <= 0 || this.rng() >= prob) return false;
       const lmStepCost = this.stepBuildCost(t, 4);
       t.invest = (t.invest || 0) + lmStepCost;
@@ -4192,8 +4360,8 @@ body.paused *{animation-play-state:paused!important}
         t.bonusMult = Math.min(80, (t.bonusMult || 1) * 2);
         await this.emit('skill', { p: p.idx, icon: '🔔', targetTile: t.i, text: `🔔 바리 [무녀의 축복]! [${t.lmName}] 통행료 x2배 & 건설비 +${refund}G 환급!` });
       }
-      await this.tryPlaceBlackhole(p, t);
-      await this.triggerMagnetIfAny(p, t);
+      await this.tryPlaceBlackhole(p, t, true);
+      await this.triggerMagnetIfAny(p, t, true);
       if (this.winner || !p.alive) return;
       /* 🥷 닌자 헬멧: 랜드마크 건설 시 45% 확률로 원하는 내 땅으로 즉시 [순간이동]! */
       if (this.hasItem(p, 'ninja_helm') && !p.ninjaWarpedThisTurn) {
@@ -4261,10 +4429,11 @@ body.paused *{animation-play-state:paused!important}
     }
 
     /* 확성기(같은 라인 전체 호출) & 마그네틱 코어 / 믹스 프시케(앞뒤 4칸 자석 호출) 분리 */
-    async triggerMagnetIfAny(p, t) {
+    async triggerMagnetIfAny(p, t, onBuild) {
       if (!t.lm || this.winner || !p.alive) return;
       const hasMega = this.hasItem(p, 'megaphone');
-      const hasMag = this.hasItem(p, 'magnet') || p.ch === 'psyche';
+      const biMag = onBuild ? this.kit(p, 'magnetOnBuild') : 0;
+      const hasMag = this.hasItem(p, 'magnet') || p.ch === 'psyche' || biMag > 0;
       if (!hasMega && !hasMag) return;
 
       const sameSideSet = new Set(this.sideOf(Math.floor(t.i / 8) * 8));
@@ -4280,11 +4449,15 @@ body.paused *{animation-play-state:paused!important}
           usedMega = true;
         }
       }
-      const prob = p.ch === 'psyche' ? 0.82 : (hasMag ? 0.80 : 0.75);
+      const prob = p.ch === 'psyche' ? 0.82 : (biMag > 0 && !this.hasItem(p, 'magnet') ? biMag : (hasMag ? 0.80 : 0.75));
+      if (biMag > 0 && this.kit(p, 'magnetOne') && targets.length > 1) {
+        const dist = o => { const d = Math.abs(o.pos - t.i); return Math.min(d, N - d); };
+        targets.sort((a, b) => dist(a) - dist(b)); targets.length = 1;
+      }
       if (!targets.length || this.rng() >= prob) return;
       const label = usedMega
         ? '📢 [성능 좋은 확성기] 같은 라인 호출'
-        : (p.ch === 'psyche' ? '🦋 믹스 프시케 [앞뒤 4칸 자석 소환]' : '🧲 [마그네틱 코어] 앞뒤 4칸 자석 흡입');
+        : (p.ch === 'psyche' ? '🦋 믹스 프시케 [앞뒤 4칸 자석 소환]' : (biMag > 0 ? '[자석] 앞뒤 4칸 끌어오기' : '🧲 [마그네틱 코어] 앞뒤 4칸 자석 흡입'));
       await this.emit('skill', {
         p: p.idx, icon: usedMega ? '📢' : '🧲', targetTile: t.i,
         text: `${label}! [${t.lmName}](으)로 ${targets.map(v => v.name).join('·')} 강제 끌어당김!`
@@ -4307,9 +4480,11 @@ body.paused *{animation-play-state:paused!important}
       if (t.bubbleTrap) prob = Math.max(prob, 0.92);
       if (this.hasItem(owner, 'bubble')) prob = Math.max(prob, 0.78);
       if (['psyche', 'mirage', 'nirvana', 'bari'].includes(owner.ch)) prob = Math.max(prob, 0.75);
+      prob = Math.max(prob, this.kit(owner, 'bubble'));
       if (prob <= 0 || this.rng() >= prob) return;
       if (await this.checkNullify(victim, owner, '비눗방울 속박 공격')) return;
-      const bonusToll = Math.max(30, Math.round((baseToll || this.toll(t)) * 0.30));
+      /* 내장형: 추가 징수 없이 다음 턴에 통행료 한 번 더 (2턴에 걸쳐 두 번) */
+      const bonusToll = this.builtin ? 0 : Math.max(30, Math.round((baseToll || this.toll(t)) * 0.30));
       victim.bubbled = { by: owner.idx, tile: t.i };
       await this.emit('bubbleTrap', { p: victim.idx, by: owner.idx, tile: t.i, lmName: t.lmName || t.n, bonusToll });
       if (bonusToll > 0 && victim.alive && !this.winner) {
@@ -4356,22 +4531,23 @@ body.paused *{animation-play-state:paused!important}
       const isPsyche = p.ch === 'psyche';
       const isLeo = p.ch === 'white_leonardo';
       const hasDoc = this.hasItem(p, 'document');
-      if (!hasTramp && !isPsyche && !isLeo && !hasDoc) return;
+      const biTramp = this.kit(p, 'trampoline');
+      if (!hasTramp && !isPsyche && !isLeo && !hasDoc && !biTramp) return;
 
-      /* 내 땅 도착 시 배수 증폭 */
-      if (this.tileMultiplier(t) < 80) {
+      /* 내 땅 도착 시 배수 증폭 (내장형 트램폴린은 이동만) */
+      if ((hasTramp || isPsyche || isLeo || hasDoc) && this.tileMultiplier(t) < 80) {
         const boost = hasDoc && this.rng() < 0.65 ? 4 : 2;
         t.bonusMult = Math.min(80, (t.bonusMult || 1) * boost);
         await this.emit('multBoost', { p: p.idx, tile: t.i, mult: this.tileMultiplier(t), text: `✨ [${t.lm ? t.lmName : t.n}] 통행료 x${this.tileMultiplier(t)}배 증폭!` });
       }
 
-      if (!hasTramp && !isPsyche && !isLeo) return;
-      const jumpProb = isPsyche ? 0.52 : 0.50;
+      if (!hasTramp && !isPsyche && !isLeo && !biTramp) return;
+      const jumpProb = isPsyche ? 0.52 : (biTramp && !hasTramp && !isLeo ? biTramp : 0.50);
       if (this.rng() >= jumpProb) return;
 
       const sideTiles = this.sideOf(Math.floor(t.i / 8) * 8).filter(idx => idx !== t.i);
       if (!sideTiles.length) return;
-      const tag = isPsyche ? '🦋 믹스 프시케 [라인 도약]' : (isLeo ? '⚙️ 화이트 레오나르도 [라인 이동]' : '🎪 행운의 트램폴린 발동');
+      const tag = isPsyche ? '🦋 믹스 프시케 [라인 도약]' : (isLeo ? '⚙️ 화이트 레오나르도 [라인 이동]' : (biTramp && !hasTramp ? '[트램폴린]' : '🎪 행운의 트램폴린 발동'));
       await this.emit('skill', { p: p.idx, text: `${tag}! 같은 라인(변) 내 원하는 칸으로 이동하세요!` });
       const pick = await this.ask(p, 'lineMove', { from: t.i, options: sideTiles });
       if (pick != null && pick >= 0 && pick !== t.i) {
@@ -4398,6 +4574,8 @@ body.paused *{animation-play-state:paused!important}
               p.money -= t.price; t.owner = p.idx;
               await this.emit('buy', { p: p.idx, tile: t.i, cost: t.price });
               if (p.ch === 'katrina') await this.applyKatrinaTour(p, t);
+              await this.tryBuyRefund(p, t);
+              await this.tryLineTakeover(p, t);
               await this.checkMonopolyStatus(p);
             }
           } else {
@@ -4420,11 +4598,19 @@ body.paused *{animation-play-state:paused!important}
                 const upgraded = await this.tryInstantLandmarkUpgrade(p, t);
                 if (!upgraded && !t.lm) await this.tryRocketInPlaceMove(p, t);
               }
+              await this.tryBuyRefund(p, t);
+              if (!this.winner && p.alive) await this.tryLineTakeover(p, t);
               await this.checkMonopolyStatus(p);
             }
           }
         }
       } else if (this.isAlly(p, t)) {
+        if (this.kit(p, 'homeCash') && this.rng() < this.kit(p, 'homeCash')) {
+          const c = Math.round(this.salaryFor(p) * (this.kit(p, 'homeCashAmt') || 0.20));
+          p.money += c;
+          await this.emit('skill', { p: p.idx, icon: '🥕', kind: 'bonus', text: `[당근 배달] ${c}G 받았어요` });
+          await this.emit('gain', { p: p.idx, amt: c });
+        }
         /* 🚀 로켓엔진 건설장비: 내 도시 도착 시 건설비용의 70% 마블 획득! */
         if (this.hasItem(p, 'rocket_build') && t.kind === 'city') {
           const refund = Math.max(35, Math.round((t.invest || t.price) * 0.70));
@@ -4438,6 +4624,8 @@ body.paused *{animation-play-state:paused!important}
         if (t.kind === 'tour' && p.ch === 'katrina' && !t.tourX2) {
           await this.applyKatrinaTour(p, t);
         }
+        await this.tryLineTakeover(p, t);
+        if (this.winner || !p.alive) return;
         if (t.lm) {
           await this.tryPlaceBlackhole(p, t);
           await this.triggerMagnetIfAny(p, t);
@@ -4500,6 +4688,10 @@ body.paused *{animation-play-state:paused!important}
         }
 
         let tollAmt = this.toll(t);
+        if (tollAmt > 0 && this.kit(p, 'tollCushion') && this.rng() < this.kit(p, 'tollCushion')) {
+          const before = tollAmt; tollAmt = Math.round(tollAmt * 0.70);
+          await this.emit('skill', { p: p.idx, icon: '🫧', kind: 'bonus', targetTile: t.i, text: `[거품 쿠션] 통행료 ${before}G → ${tollAmt}G` });
+        }
         if (tollAmt > 0 && p.spyExemptLeft > 0) {
           p.spyExemptLeft--;
           await this.emit('skill', {
@@ -4650,6 +4842,12 @@ body.paused *{animation-play-state:paused!important}
       p.money -= paid;
       if (to) to.money += paid;
       if (to) await this.emit('toll', { from: p.idx, to: to.idx, amt: paid, tile: tileIdx });
+      if (to && tileIdx != null && paid > 0 && to.alive && this.kit(to, 'tollBonus') && this.rng() < this.kit(to, 'tollBonus')) {
+        const bonus = Math.max(10, Math.round(paid * 0.20));
+        to.money += bonus;
+        await this.emit('skill', { p: to.idx, icon: '⚡', kind: 'bonus', text: `[번개 보너스] 은행에서 ${bonus}G 더 받아요` });
+        await this.emit('gain', { p: to.idx, amt: bonus });
+      }
       if (paid < amt) await this.bankrupt(p, to);
     }
 
@@ -6856,7 +7054,7 @@ body.paused *{animation-play-state:paused!important}
       } else if (g.blackhole) {
         $('monoAlert').textContent = `🌀 블랙홀(${g.tiles[g.blackhole.tile].n}) → 화이트홀(${g.tiles[g.blackhole.whiteTile].lmName || g.tiles[g.blackhole.whiteTile].n}) 작동 중!`;
       } else {
-        $('monoAlert').textContent = '파산 & 독점: 비눗방울 · 블랙홀 · 재벌문서(x80) · 라인도약';
+        $('monoAlert').textContent = g.builtin ? '캐릭터 능력 규칙 · 아이템 없음' : '파산 & 독점: 비눗방울 · 블랙홀 · 재벌문서(x80) · 라인도약';
       }
       requestAnimationFrame(() => this.tick());
     }
@@ -7500,6 +7698,10 @@ body.paused *{animation-play-state:paused!important}
   let picked = 'watson', selectedMode = '1v1', selectedMap = 'god', selectedAiLv = 4;
   try { const v = parseInt(localStorage.getItem('mb_ai_level'), 10); if (v >= 1 && v <= 7) selectedAiLv = v; } catch (e) {}
   let charFilter = 'all', itemFilter = 'all';
+  let selectedRule = 'builtin';
+  try { const r = localStorage.getItem('mb_rule'); if (r === 'builtin' || r === 'items') selectedRule = r; } catch (e) {}
+  const ruleChars = () => Object.values(MB.CHARS).filter(c => (selectedRule === 'builtin') === Boolean(c.builtin));
+  const fixPickedForRule = () => { if (!ruleChars().some(c => c.id === picked)) picked = ruleChars()[0].id; };
   const pickedItems = ['bubble', 'racer', 'castle', 'document'];
   const pickedSubs = ['nullify50', 'tearAngel70'];
 
@@ -7661,6 +7863,8 @@ body.paused *{animation-play-state:paused!important}
 
   function openStartModal() {
     MB.sfx('click');
+    fixPickedForRule();
+    renderRuleBar();
     renderDeckPreview();
     $('startModal').classList.remove('hidden');
   }
@@ -7720,6 +7924,21 @@ body.paused *{animation-play-state:paused!important}
   $('openStartModalBtn').onclick = openStartModal;
   $('cancelStartModalBtn').onclick = () => { MB.sfx('click'); $('startModal').classList.add('hidden'); };
   $('smChangeItemBtn').onclick = () => openItemWin('item');
+
+  function renderRuleBar() {
+    $('ruleBar').querySelectorAll('[data-rule]').forEach(x => x.classList.toggle('sel', x.dataset.rule === selectedRule));
+    const B = MB.BUILTIN;
+    $('ruleDesc').innerHTML = selectedRule === 'builtin'
+      ? `모두 같은 기본 능력: 주사위 컨트롤 ${Math.round(B.diceHuman.HIT * 100)}%(AI ${Math.round(B.diceAI * 100)}%) · 무인도 탈출 ${Math.round(B.island * 100)}% · 상대 공격 방어 ${Math.round(B.nullify * 100)}% · 천사카드 무력화 ${Math.round(B.tear * 100)}%<br>캐릭터 능력은 캐릭터 고르기 창에서 확인`
+      : '행운아이템 4칸과 보조능력 2칸을 직접 골라 끼우는 기존 방식';
+  }
+  $('ruleBar').querySelectorAll('[data-rule]').forEach(bt => {
+    bt.onclick = () => {
+      selectedRule = bt.dataset.rule; MB.sfx('click');
+      try { localStorage.setItem('mb_rule', selectedRule); } catch (e) {}
+      fixPickedForRule(); renderRuleBar(); renderChars(); renderDeckPreview();
+    };
+  });
 
   $('modeBar').querySelectorAll('[data-mode]').forEach(bt => {
     bt.onclick = () => {
@@ -7813,13 +8032,20 @@ body.paused *{animation-play-state:paused!important}
       if ($('cwOrbIcon')) $('cwOrbIcon').textContent = rec.orb || '✨';
       $('cwSkillBox').innerHTML = `<div><b>★ 고유 스킬 1:</b> ${ch.skill}</div>` +
         (ch.skill2 ? `<div style="margin-top:5px;"><b>★ 고유 스킬 2:</b> ${ch.skill2}</div>` : '') +
-        `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,226,122,.35);color:#fde047;"><b>💡 맞춤 추천 세팅:</b> ${rec.reason}</div>`;
+        (ch.builtin ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,226,122,.35);color:#fde047;"><b>${ch.tier}</b> · 아이템 없이 이 능력 2개로 싸워요</div>`
+          : `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,226,122,.35);color:#fde047;"><b>💡 맞춤 추천 세팅:</b> ${rec.reason}</div>`);
 
       const statLabels = [
         ['통행료할인', ''], ['보너스게임승리', ''], ['특수비용할인', ''],
         ['황금포츈획득', '+45'], ['건설비용할인', '+55'], ['주사위컨트롤', '+50'], ['인수비용할인', '+55']
       ];
       const stVals = rec.stats || [85, 78, 60, 85, 95, 112, 102];
+      if (ch.builtin) {
+        const B = MB.BUILTIN;
+        $('cwStatRows').innerHTML = [['주사위 컨트롤', `${Math.round(B.diceHuman.HIT * 100)}%`], ['무인도 탈출', `${Math.round(B.island * 100)}%`], ['상대 공격 방어', `${Math.round(B.nullify * 100)}%`], ['천사카드 무력화', `${Math.round(B.tear * 100)}%`]]
+          .map(([lb, v]) => `<div class="nm-stat-row"><span>${lb}</span><div class="nm-stat-bar"><div class="g-base" style="width:${parseInt(v, 10) * 0.72}%"></div></div><span class="nm-stat-val">${v}</span></div>`).join('')
+          + '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;">모든 캐릭터 공통</div>';
+      } else
       $('cwStatRows').innerHTML = statLabels.map(([lb, bonus], idx) => {
         const v = stVals[idx] || 85;
         const basePct = Math.min(72, Math.round(v * 0.58));
@@ -7898,7 +8124,7 @@ body.paused *{animation-play-state:paused!important}
     /* 게임시작 모달 (#startModal) 요약 업데이트 */
     if ($('smCharName')) {
       $('smCharName').textContent = ch.name;
-      $('smItemCount').textContent = `${pickedItems.length}/4`;
+      $('smItemCount').textContent = selectedRule === 'builtin' ? '없음' : `${pickedItems.length}/4`;
       $('smItemIcons').innerHTML = pickedItems.map(id => {
         const it = MB.ITEMS[id];
         return it ? `<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.5);border:1.5px solid #fde047;border-radius:9px;padding:3px 8px;font-size:11.5px;font-weight:900;">
@@ -7945,8 +8171,9 @@ body.paused *{animation-play-state:paused!important}
     const pane = $('tabCharPane');
     if (!pane) return;
     pane.innerHTML = '';
-    Object.values(MB.CHARS).forEach((ch, idx) => {
-      if (charFilter !== 'all' && CHAR_CAT[ch.id] !== charFilter) return;
+    fixPickedForRule();
+    ruleChars().forEach((ch, idx) => {
+      if (selectedRule !== 'builtin' && charFilter !== 'all' && CHAR_CAT[ch.id] !== charFilter) return;
       const isSel = picked === ch.id;
       const rec = CHAR_RECOMMEND[ch.id] || CHAR_RECOMMEND.watson;
       const d = document.createElement('div');
@@ -8914,13 +9141,15 @@ body.paused *{animation-play-state:paused!important}
     $('startModal').classList.add('hidden');
     MB.unlockAudio();
     const buyAngel = $('buyAngelChk') ? $('buyAngelChk').checked : true;
+    fixPickedForRule();
     start(picked, selectedMode, pickedItems, selectedMap, pickedSubs, buyAngel);
   };
 
   async function start(mine, mode, items, mapMode, subOpts, buyAngel) {
     const imgs = await imgsPromise;
     $('select').classList.add('gone'); $('hud').classList.remove('hidden');
-    const allIds = Object.keys(MB.CHARS);
+    const isBuiltin = Boolean(MB.CHARS[mine] && MB.CHARS[mine].builtin);
+    const allIds = Object.keys(MB.CHARS).filter(id => Boolean(MB.CHARS[id].builtin) === isBuiltin);
     const others = allIds.filter(id => id !== mine);
     const count = mode === '3p' ? 3 : (mode === '4p' || mode === '2v2' ? 4 : 2);
     /* [6단계] 난이도가 낮을수록 약한 캐릭터, 높을수록 강한 캐릭터를 상대로 배정 */
@@ -8973,6 +9202,7 @@ body.paused *{animation-play-state:paused!important}
           case 'cornerMove': return ui.pickTile('🕵️‍♀️ 왓슨 [모서리 이동]! 이동할 다른 모서리(출발·감옥·올림픽·열차)를 클릭하세요!', d.options, true);
           case 'olympic': return ui.pickTile('올림픽! 통행료 2배로 만들 내 땅을 고르세요 (이안은 즉시 ★랜드마크 승격 & 앞뒤 4칸 자석 흡입!)', d.options, true);
           case 'train': return ui.pickTile('열차여행! 이동할 목적지를 고르세요', d.options, false);
+          case 'biWarp': return ui.pickTile(`${d.label}: 이동할 칸을 고르세요 (건너뛰면 제자리)`, d.options, true);
         }
       },
       async emit(type, d) {
@@ -9248,7 +9478,8 @@ body.paused *{animation-play-state:paused!important}
       },
     };
 
-    game = new MB.Game({ chars, mode: mode || '1v1', items: items || pickedItems, mapMode: mapMode || selectedMap, subOpts: subOpts || pickedSubs, buyAngel: buyAngel !== undefined ? buyAngel : true, aiLevel: aiLv, io });
+    if (isBuiltin) { const pool = others.slice(); chars.length = 1; while (chars.length < count && pool.length) chars.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); }
+    game = new MB.Game({ builtin: isBuiltin, chars, mode: mode || '1v1', items: items || pickedItems, mapMode: mapMode || selectedMap, subOpts: subOpts || pickedSubs, buyAngel: buyAngel !== undefined ? buyAngel : true, aiLevel: aiLv, io });
     view = new MB.View($('cv'), game, imgs);
     ui = new MB.UI(game, view);
     /* [4단계] 폰 뒤로가기 → 일시정지 + "나갈까요?" 확인 (history.pushState + popstate) */
