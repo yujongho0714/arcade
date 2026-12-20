@@ -184,6 +184,105 @@ rep("""        view.reach = { from: p.pos, who: p.idx };
         if (!MB._piTip) { MB._piTip = 1; ui.banner('위쪽 카드를 누르면 능력이 보여요', 'key', 2600); }
         try { return await ui.waitRoll(left); }""")
 
+# ---------- 9) GPT 사전검수(v422, 커밋 45f85bf) 반영 ----------
+# 9-1 [치명] 판 자리: HUD 무시 두 번째 조건도 .38 (38~50%에서 다시 화면 전체를 쓰던 것)
+rep("""      if (bot - top < H * .5) { top = 0; bot = H; }""", """      if (bot - top < H * .38) { top = 0; bot = H; }""")
+# 9-2 [중요] 꾹 누르는 중에 정보 창을 열면 손을 떼도 굴리지 않고 누르기를 취소
+rep("""          if (MB.diceMode === 'hold' && isHolding) { const xr = curX(); isHolding = false; finishRoll(false, undefined, xr); }""",
+    """          if (MB.diceMode === 'hold' && isHolding && $('pcInfo') && $('pcInfo').classList.contains('on')) { isHolding = false; return; } /* 정보 창을 보는 중이면 누르기 취소 */
+          if (MB.diceMode === 'hold' && isHolding) { const xr = curX(); isHolding = false; finishRoll(false, undefined, xr); }""")
+# 9-3 [중요] 능력 설명의 '친구' → '상대' (2:2에서 같은 팀은 대상이 아님)
+rep("""  MB.BI_LIST = BI;""", """  BI.forEach(c => c.skills.forEach(k => { k[1] = k[1].replace(/친구/g, '상대'); }));
+  MB.BI_LIST = BI;""")
+# 9-4 천사카드 질문: 공격 이름 대신 무슨 일이 생기는지 짧게 (GPT 문구)
+rep("""      const sk = MB.noEmo(d.skill).replace(/[\\[\\]]/g, '').trim();
+      const tear = by && this.g.canTear(by);
+      return this.modal(`<h2>천사카드를 쓸까요?</h2>
+        <div class="desc">${by ? by.name : '상대'}의 <b>${sk}</b> 공격이에요.<br>천사카드로 한 번 막을 수 있어요.${tear ? '<br><small>상대가 무력화할 수도 있어요.</small>' : ''}</div>`,""",
+    """      const tear = by && this.g.canTear(by);
+      return this.modal(`<h2>천사카드를 쓸까요?</h2>
+        <div class="desc">${MB.attackLine(by ? by.name : '상대', d.skill)}${tear ? '<br><small>상대가 카드를 무력화할 수 있어요.</small>' : ''}</div>`,""")
+rep("""  MB.PCOL = PCOL;""", """  MB.PCOL = PCOL;
+  /* 이름 뒤 '이/가' (받침 있으면 '이') */
+  MB.josaIGa = n => { const ch = String(n).trim().slice(-1), c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? '이' : '가';
+    if (/[0-9]/.test(ch)) return '013678'.includes(ch) ? '이' : '가';
+    return '가'; };
+  /* 공격 이름(예: '이안 올림픽 자석 호출') → 아이가 알아듣는 한 줄 */
+  MB.attackLine = (name, skill) => { const k = String(skill || ''), w = name + MB.josaIGa(name);
+    if (/블랙홀/.test(k)) return '블랙홀이 나를 빨아들여요.';
+    if (/물줄기|수류/.test(k)) return '물줄기가 나를 밀어내요.';
+    if (/자석|흡입|호출|확성기|마그네틱/.test(k)) return w + ' 나를 자기 칸으로 끌어와요.';
+    if (/강탈|기부|소매치기|향수|글러브/.test(k)) return w + ' 내 돈을 가져가려 해요.';
+    if (/인수/.test(k)) return w + ' 내 땅을 억지로 사려 해요.';
+    if (/매각/.test(k)) return w + ' 내 땅을 팔게 하려 해요.';
+    if (/체인지/.test(k)) return w + ' 내 땅을 바꿔 가려 해요.';
+    if (/정전/.test(k)) return w + ' 내 땅 통행료를 끄려 해요.';
+    if (/가이드북|가북|지도/.test(k)) return w + ' 나를 다른 칸으로 보내요.';
+    if (/설계비/.test(k)) return w + ' 설계비를 받으려 해요.';
+    if (/방울|속박/.test(k)) return w + ' 나를 방울에 가두려 해요.';
+    return w + ' 나를 공격해요.'; };""")
+# 9-5 통행료 카드: 무력화될 수 있으니 '성공하면'
+rep("""      if (d.hasAngel) btns.push({ text: '천사카드 쓰기<small>통행료 0원</small>', cls: 'yes', v: 'angel' });
+      if (d.hasHalf) btns.push({ text: `반값 할인권 쓰기<small>${Math.ceil(d.toll / 2)}G만 내요</small>`, cls: 'altbtn', v: 'half' });
+      btns.push({ text: '아껴두기 (통행료 지불)', cls: 'no', v: null });""",
+    """      if (d.hasAngel) btns.push({ text: '천사카드 쓰기<small>성공하면 0G</small>', cls: 'yes', v: 'angel' });
+      if (d.hasHalf) btns.push({ text: `반값 할인권<small>성공하면 ${Math.ceil(d.toll / 2)}G</small>`, cls: 'altbtn', v: 'half' });
+      btns.push({ text: `그냥 ${d.toll}G 내기`, cls: 'no', v: null });""")
+rep("""      return this.modal(`<h2>카드를 쓸까요?</h2>
+        <div class="desc">${t.n}의 통행료 <b>${d.toll}G</b>를 카드로 줄일까요?</div>""",
+    """      const _ow = this.g.players[t.owner], _tear = _ow && this.g.canTear(_ow);
+      return this.modal(`<h2>통행료 ${d.toll}G</h2>
+        <div class="desc">${t.n} 통행료를 카드로 줄일까요?${_tear ? `<br><small>카드가 막히면 ${d.toll}G를 내요.</small>` : ''}</div>""")
+rep("""        [{ text: '카드 쓰기 (0원)', cls: 'yes', v: true }, { text: '아껴두기', cls: 'no', v: false }]);""",
+    """        [{ text: '천사카드 쓰기<small>성공하면 0G</small>', cls: 'yes', v: true }, { text: `그냥 ${toll}G 내기`, cls: 'no', v: false }]);""")
+# 9-6 정보 창: 순서(능력 → 카드 → 장착 아이템 → 모두 같은 능력 → 지금 상태), 카드 설명은 아이 말, 닫기 단추 위에 고정
+rep("""      const cardRows = (p.cards || []).filter(k => MB.CARDS[k]).map(k => `<div class="pi-cd"><b>${esc(MB.noEmo(MB.CARDS[k].name))}</b><i>${esc(MB.noEmo(MB.CARDS[k].desc))}</i></div>`).join('');""",
+    """      const KID = { angel: '공격이나 통행료를 한 번 막아요. 상대가 무력화할 수도 있어요.', toll50: '통행료를 한 번 반만 내요. 상대가 무력화할 수도 있어요.', travel: '내 차례에 가고 싶은 칸으로 가요.', escape: '무인도에서 바로 나와요.', citychg: '내 땅과 상대 땅을 바꿔요. 랜드마크는 안 돼요.', forcesale: '상대 땅 하나를 팔게 해요. 랜드마크는 안 돼요.', blackout: '상대 땅 하나의 통행료를 한 번 없애요.' };
+      const cardRows = (p.cards || []).filter(k => MB.CARDS[k]).map(k => `<div class="pi-cd"><b>${esc(MB.noEmo(MB.CARDS[k].name))}</b><i>${esc(KID[k] || MB.noEmo(MB.CARDS[k].desc))}</i></div>`).join('');
+      const itemRows = (!g.builtin && p.items) ? p.items.filter(id => MB.ITEMS[id]).map(id => `<div class="pi-cd"><b>${esc(MB.noEmo(MB.ITEMS[id].name))}</b><i>${esc(MB.noEmo(MB.ITEMS[id].desc))}</i></div>`).join('') : '';""")
+rep("""        (cardRows ? `<div class="pi-sec">가진 카드 ${p.cards.length} / ${MB.CARD_MAX}</div>` + cardRows : '') + `<div class="pi-sec">모두 같은 능력 · 지금 상태</div>` +
+        rows.map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `<div class="pi-close">눌러서 닫기</div></div>`;""",
+    """        `<div class="pi-sec">가진 카드 ${(p.cards || []).length} / ${MB.CARD_MAX}</div>` + (cardRows || '<div class="pi-cd"><i>아직 없어요</i></div>') +
+        (itemRows ? `<div class="pi-sec">장착 아이템</div>` + itemRows : '') +
+        `<div class="pi-sec">모두 같은 능력</div>` + rows.filter(r => COMMON.has(r[0])).map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') +
+        `<div class="pi-sec">지금 상태</div>` + rows.filter(r => !COMMON.has(r[0])).map(([k, v]) => `<div class="pi-row"><span>${esc(k)}</span><em>${esc(v)}</em></div>`).join('') + `</div>`;""")
+rep("""      const sk4 = (g.builtin && ch.skills4)""", """      const COMMON = new Set(['주사위 조절', '공격 막기', '천사카드 무력화', '무인도 탈출', '더블 나오기', '능력']);
+      const sk4 = (g.builtin && ch.skills4)""")
+rep("""<div class="pi-card" style="--c:${g.mode === '2v2' ? MB.PCOL[p.team === 0 ? 0 : 1] : MB.PCOL[i % MB.PCOL.length]}"><div class="pi-head">""",
+    """<div class="pi-card" style="--c:${g.mode === '2v2' ? MB.PCOL[p.team === 0 ? 0 : 1] : MB.PCOL[i % MB.PCOL.length]}"><div class="pi-x">닫기</div><div class="pi-head">""")
+rep("""        if (!MB._piTip) { MB._piTip = 1; ui.banner('위쪽 카드를 누르면 능력이 보여요', 'key', 2600); }""",
+    """        if (!MB._piTip) { MB._piTip = 1; ui.banner('캐릭터 얼굴을 누르면 능력을 볼 수 있어요', 'key', 2600); }""")
+# 9-7 질문 창 규격 (GPT): 너비·버튼 높이·세로 배열·altbtn·꺼진 단추·긴 줄
+rep("""#modal .box .btns button:active:not(:disabled){transform:translateY(2px)}""", """#modal .box .btns button:active:not(:disabled){transform:translateY(2px)}
+#modal .box{width:min(420px,94vw)!important;max-height:88vh!important;max-height:88dvh!important;overflow-y:auto!important}
+#modal .box .strip{height:4px!important;margin:-4px 0 10px!important}
+#modal .box .btns{gap:8px!important}
+#modal .box .btns button{min-height:48px;font-size:15px!important;font-weight:800!important}
+#modal .box .btns button:has(small){min-height:58px}
+#modal .box .btns button small{font-size:12px!important;line-height:1.35!important}
+#modal .box .btns.col{flex-direction:column!important}
+#modal .box .btns:not(.col) .yes{flex:1.7!important}
+#modal .box .btns.col button{width:100%!important;flex:0 0 auto!important}
+#modal .box .btns .altbtn{border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#4a3200!important;text-shadow:none!important;
+  border-style:solid;border-color:transparent;border-width:8px 10px 12px;padding:4px 8px 2px!important;border-image:url(art/ui/k_panel_yellow_a01.png) 24 28 32 fill / 8px 10px 12px stretch}
+#modal .box .btns button:disabled{opacity:1!important;filter:none!important;color:#6b7690!important;text-shadow:none!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 8px 10px 12px stretch!important;box-shadow:none!important}
+#modal .box .rows div span:first-child{max-width:48%;white-space:normal}
+#modal .box .rows div span:last-child{min-width:0;overflow-wrap:anywhere;text-align:right}
+#pcInfo .pi-card{width:min(344px,94vw)!important;max-height:88vh;max-height:88dvh;position:relative}
+#pcInfo .pi-x{position:sticky;top:-4px;float:right;z-index:2;min-width:60px;height:40px;line-height:26px;text-align:center;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 0 #20304b;cursor:pointer;
+  border-style:solid;border-color:transparent;border-width:6px 8px 8px;border-image:url(art/ui/k_panel_blue_a01.png) 24 28 32 fill / 6px 8px 8px stretch;margin:-4px -4px 0 6px}
+#pcInfo .pi-sk img{width:42px!important;height:42px!important}
+#pcInfo .pi-sk b{font-size:15px!important}
+#pcInfo .pi-sk i,#pcInfo .pi-cd i{font-size:13px!important;line-height:1.4!important;word-break:keep-all;overflow-wrap:anywhere}
+#pcInfo .pi-sk{gap:8px;padding:6px 2px}""")
+
+rep("""        <div class="desc">${t.n}의 통행료 <b>${toll}G</b>를 천사 카드로 완전 면제받을까요?</div>""", """        <div class="desc">${t.n} 통행료 <b>${toll}G</b>를 천사카드로 막을까요?</div>""")
+
+# 9-8 모든 질문 창 글자에서 이모지 빼기 (창 틀을 바꾼 김에 같이, GPT 일반 지적)
+rep("""        box.innerHTML = html + `<div class="btns${btns.length > 2 ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${b.text}</button>`).join('')}</div>`;""",
+    """        box.innerHTML = MB.noEmo(html) + `<div class="btns${btns.length > 2 ? ' col' : ''}">${btns.map((b, i) => `<button class="${b.cls}" data-i="${i}"${b.dis ? ' disabled' : ''}>${MB.noEmo(b.text)}</button>`).join('')}</div>`;""")
+
 assert '👼 천사카드로 방어' not in s
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')
