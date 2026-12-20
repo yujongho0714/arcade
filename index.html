@@ -33180,4 +33180,83 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 })();
 </script>
 
+<style id="rdx-ba01">
+/* [v429] 보스 레이드 2단계 — 보스 공격 예고·방어 성공·분노 단계 (종호 님 23:08 "다음", GPT 설계 9번 + 사전검수 반영). 새 그림 없이 1차 */
+#online-ov .wgrd-at.d6{color:#ffd36b;background:#3a2000cc;border-color:#ffb02e}
+#online-ov .wgrd-at.d3{color:#fff;background:#b3121bcc;border-color:#ff8a8a;animation:rdAt .35s ease-in-out infinite alternate}
+#online-ov .wgrd-at.d1{color:#fff;background:#e0101ccc;border-color:#fff;font-size:14px;animation:rdAt .18s ease-in-out infinite alternate}
+#online-ov .wgrd-at.ok{color:#d9ffe9;background:#0c5a36cc;border-color:#51E8B5;animation:none}
+#online-ov .wgrd-at.mini{font-size:10px;padding:1px 8px;opacity:.85}
+#online-ov .wgrd-stage.rdd2{box-shadow:inset 0 0 26px 4px #ff2a2a77;animation:rddP .5s ease-in-out infinite alternate}
+#online-ov .wgrd-stage.rdd1{box-shadow:inset 0 0 40px 10px #ff1a1aaa;animation:rddP .22s ease-in-out infinite alternate}
+@keyframes rddP{to{box-shadow:inset 0 0 12px 2px #ff2a2a33}}
+#online-ov .wgrd-boss.ph1{filter:drop-shadow(0 0 10px #ff9a2e)}
+#online-ov .wgrd-boss.ph2{filter:drop-shadow(0 0 12px #ff2a3a) drop-shadow(0 0 4px #ff2a3a)}
+#online-ov .wgrd-boss.ph3{filter:drop-shadow(0 0 12px #ffd23f) drop-shadow(0 0 4px #ff2a3a)}
+#online-ov .wgrd-fl.rage{color:#ff9a2e;font-size:22px}#online-ov .wgrd-fl.rage.r2{color:#ff4b5c}#online-ov .wgrd-fl.rage.r3{color:#ffd23f}
+#online-ov .wgrd-fl.guard{color:#51E8B5;font-size:22px}
+#online-ov .wgrd-boss.rdx-bnc img,#online-ov .wgrd-boss.rdx-bnc canvas{animation:rdxBnc .55s ease-out}
+@keyframes rdxBnc{0%{transform:none}30%{transform:translate(-26px,14px) scale(1.08)}45%{transform:translate(10px,-6px) rotate(6deg);filter:brightness(1.8) hue-rotate(80deg)}70%{transform:translate(-4px,0) rotate(-2deg)}100%{transform:none}}
+</style>
+<script id="rdx-ba01-js">
+/* [v429] 보스 공격 예고: 안 막혔을 때만 6초·3초·1초 단계, 경고음은 3초·1초 한 번씩(공격 주기마다), 막히면 초록 '일반 공격 막았어요'로 바뀌고 남은 경고 취소.
+   막은 사람 이름은 안 씀(fx.by는 마지막 공격자라 다를 수 있음 — GPT 검수). 보스 스킬(독가루 등)이 떠 있으면 이 띠는 작게.
+   분노 단계: 전체 남은 체력 60%·30%·10% 아래로 처음 내려갈 때 한 번만(회복해서 다시 넘어도 반복 안 함), 처음 그릴 때는 효과 없이 상태만. 공격력·간격은 안 바꿈. */
+(function(){
+    const BA = { warn: 6000, mid: 3000, last: 1000, edge2: 2000, phases: [0.6, 0.3, 0.1] };   /* 숫자 한곳 */
+    const st = { cyc: null, b3: 0, b1: 0, g: null, ph: null, init: 1, room: null };
+    const now0 = () => (typeof srvNow === 'function' ? srvNow() : Date.now());
+    const $ = id => document.getElementById(id);
+    function tick(d){
+        const r = (d && d.rd) || {}, now = now0(), at = $('wgrd-at'), stage = document.querySelector('#online-ov .wgrd-stage'), boss = $('wgrd-boss');
+        if(!at || !stage || !boss || r.corpse) return;
+        const rk = (d.code || '') + ':' + (r.at || 0); if(st.room !== rk){ st.room = rk; st.cyc = null; st.ph = null; st.init = 1; }   /* 같은 방에서 새 판이 시작돼도 처음부터 (GPT 결과검수) */
+        if(now < (r.at || 0)) return;
+        const cyc = r.pa || r.at || 0; if(st.cyc !== cyc){ st.cyc = cyc; st.b3 = st.b1 = 0; st.g = null; }
+        const guarded = (r.last || 0) > cyc, left = (r.nx || 0) - now, s = Math.max(0, Math.ceil(left / 1000));
+        const sk = r.sk && !r.sk.done && now < (r.sk.hit || 0);
+        let t, c = '';
+        if(guarded){ t = `일반 공격 막았어요 · ${s}초`; c = 'ok'; }
+        else if(left <= 0){ t = '보스 공격!'; c = 'd1'; }
+        else if(left <= BA.last){ t = '지금 공격하세요!'; c = 'd1'; }
+        else if(left <= BA.mid){ t = `${s}초! 한 단어면 막아요!`; c = 'd3'; }
+        else if(left <= BA.warn){ t = `${s}초 안에 한 명만 맞혀요!`; c = 'd6'; }
+        else t = `보스 공격까지 ${s}초`;
+        if(at.textContent !== t) at.textContent = t;
+        at.className = 'wgrd-at' + (c ? ' ' + c : '') + (sk ? ' mini' : '');
+        boss.classList.toggle('charge', !guarded && left < 4000 && left > 0);
+        stage.classList.toggle('rdd2', !guarded && left <= BA.edge2 && left > BA.last);
+        stage.classList.toggle('rdd1', !guarded && left <= BA.last && left > 0);
+        /* 경고음: 주기마다 3초·1초 한 번씩, 막혔으면 안 냄, 들어오자마자는 안 냄 */
+        if(!guarded && !st.init){
+            const quiet = Date.now() - (WG._rdWarnAt || 0) < 500;   /* 보스 스킬 경고음과 0.5초 안에 겹치면 스킬 것만 (GPT 결과검수) */
+            if(left <= BA.mid && left > BA.mid - 1000 && !st.b3){ st.b3 = 1; if(!quiet) try{ WG.sfx('r_warn'); }catch(e){} }
+            if(left <= BA.last && left > 0 && !st.b1){ st.b1 = 1; if(!quiet) try{ WG.sfx('r_warn'); }catch(e){} }
+        }
+        /* 막힌 순간 (위험 6초 안에서 안 막힘 → 막힘) */
+        if(st.g === false && guarded && left <= BA.warn && left > 0 && !st.init){
+            try{ WG.raidFloat('우리 팀이 막았어요!', 'guard'); WG.sfx('r_block'); WG.kfx && WG.kfx('holy_gold', $('wgrd-team'), Math.min(innerWidth, 520) * 0.5, { dur: 0.6 }); }catch(e){}
+        }
+        st.g = guarded;
+        /* 분노 단계 */
+        const mhp = r.mhp || 0; if(mhp){ const hp = Math.max(0, (r.hp0 || 0) - (r.dealt || 0)), q = hp / mhp;
+            let ph = 0; BA.phases.forEach((v, i) => { if(q <= v) ph = i + 1; });
+            if(st.ph === null) st.ph = ph;
+            else if(ph > st.ph){ st.ph = ph;
+                const T = ['', '보스가 화났어요!', '보스가 분노했어요!', '조금만 더!'][ph];
+                try{ WG.raidFloat(T, 'rage r' + ph); WG.sfx(ph === 3 ? 'r_slam' : 'r_warn'); }catch(e){}
+                const sh = ph === 3 ? 'rd-shk2' : 'rd-shk'; if(ph !== 2){ stage.classList.remove(sh); void stage.offsetWidth; stage.classList.add(sh); setTimeout(() => stage.classList.remove(sh), 520); } }
+            boss.classList.remove('ph1', 'ph2', 'ph3'); if(st.ph) boss.classList.add('ph' + st.ph); }
+        st.init = 0;
+    }
+    const hook = () => {
+        if(!WG.raidClock || WG.raidClock._ba) return !!(WG.raidClock && WG.raidClock._ba);
+        const _sx = WG.sfx; if(_sx && !_sx._ba){ WG.sfx = function(n){ if(n === 'r_warn') WG._rdWarnAt = Date.now(); return _sx.apply(this, arguments); }; WG.sfx._ba = 1; }
+        const _c = WG.raidClock; WG.raidClock = function(d){ const out = _c.apply(this, arguments); try{ tick(d); }catch(e){} return out; }; WG.raidClock._ba = 1;
+        const _b = WG.raidBossAtk; if(_b) WG.raidBossAtk = function(t){ if(t === 'miss'){ const b = $('wgrd-boss'); if(b){ b.classList.remove('rdx-bnc'); void b.offsetWidth; b.classList.add('rdx-bnc'); setTimeout(() => b.classList.remove('rdx-bnc'), 600); } } return _b.apply(this, arguments); };
+        return true; };
+    if(!hook()){ const iv = setInterval(() => { if(hook()) clearInterval(iv); }, 500); }
+})();
+</script>
+
 </body></html>
