@@ -15,22 +15,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 .scr.on{display:block}
 /* 메뉴 */
 #s-menu{background:radial-gradient(100% 60% at 50% 20%,#4a2e14,#170c06 75%)}
-.logo{position:absolute;left:0;right:0;top:60px;text-align:center}
+.logo{position:absolute;left:0;right:0;top:40px;text-align:center}
 .logo .t{font-family:'Black Han Sans';font-size:52px;letter-spacing:2px;color:#ffe08a;text-shadow:0 4px 0 #8a4a10,0 8px 18px rgba(0,0,0,.6)}
 .logo .s{font-size:17px;color:#e9d2b0;margin-top:4px}
 .gemrow{display:flex;justify-content:center;gap:10px;margin-top:18px}
 .gemrow img{width:44px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 2px rgba(0,0,0,.5));animation:bob 2.4s ease-in-out infinite}
 .gemrow img:nth-child(2){animation-delay:.3s}.gemrow img:nth-child(3){animation-delay:.6s}.gemrow img:nth-child(4){animation-delay:.9s}.gemrow img:nth-child(5){animation-delay:1.2s}
 @keyframes bob{50%{transform:translateY(-6px)}}
-.mbox{position:absolute;left:24px;right:24px;top:260px;background:rgba(0,0,0,.35);border:2px solid #6e4524;border-radius:16px;padding:14px}
+.mbox{position:absolute;left:24px;right:24px;top:200px;background:rgba(0,0,0,.35);border:2px solid #6e4524;border-radius:16px;padding:14px}
 .mrow{display:flex;align-items:center;gap:8px;margin:8px 0}
 .mrow>span{width:70px;font-size:17px;color:#e9d2b0}
 .opt{flex:1;height:44px;border-radius:10px;background:#3a2716;border:2px solid #6e4524;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:17px;color:#cdb08a}
 .opt.on{background:#ffd36b;color:#3a2200;border-color:#fff3c4;box-shadow:0 4px 0 #a8741a}
+.rsub{font-size:13px;color:#ffd98a;margin:-2px 0 4px 78px}
 .how{margin-top:12px;font-size:15px;line-height:1.55;color:#e9d2b0}
 .how b{color:#ffe08a;font-weight:400;font-family:'Black Han Sans'}
 .big{position:absolute;left:24px;right:24px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:26px}
 #go{bottom:110px;background:linear-gradient(#ffcf4a,#f0a010);color:#3a2200;box-shadow:0 6px 0 #9a5a08,0 12px 20px rgba(0,0,0,.5)}
+#prac{bottom:184px;height:56px;background:#2b6fd6;color:#fff;font-size:20px;box-shadow:0 5px 0 #163f80}
 #back{bottom:30px;height:56px;background:#3a2716;border:2px solid #6e4524;color:#e9d2b0;font-size:20px}
 /* 게임 */
 #opps{position:absolute;left:6px;right:6px;top:6px;height:62px;display:flex;gap:5px}
@@ -42,7 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 .opp .pt small{font-family:'Do Hyeon';font-size:11px;color:#e9d2b0}
 .opp .mb{display:flex;gap:2px;margin-top:2px}
 .mbx{position:relative;width:15px;height:15px}
-.mbx img{width:15px;height:14px;object-fit:contain}
+.mbx img{width:14px;height:14px;object-fit:contain;border-radius:3px}
 .mbx b{position:absolute;right:-3px;bottom:-4px;font-weight:400;font-family:'Black Han Sans';font-size:10px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000}
 .bubble{position:absolute;left:4px;right:4px;top:64px;background:#fff8e2;color:#3a2200;border-radius:9px;padding:4px 6px;font-size:13px;text-align:center;z-index:30;box-shadow:0 4px 10px rgba(0,0,0,.4);animation:pop .25s}
 .bubble:before{content:'';position:absolute;left:24px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#fff8e2}
@@ -65,11 +67,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 .card.can{border-color:#f5c542;transform:translateY(-6px);box-shadow:0 0 0 2px rgba(255,211,107,.5),0 1px 0 #ddd,0 3px 0 #bbb,0 5px 0 #888,0 14px 12px rgba(0,0,0,.5)}
 .card.empty{background:rgba(0,0,0,.2)!important;border-style:dashed;box-shadow:none}
 .card .pt{position:absolute;left:-2px;top:-2px;min-width:24px;height:24px;border-radius:6px 0 9px 0;background:rgba(20,14,8,.88);color:#ffd36b;font-family:'Black Han Sans';font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.card .tg{position:absolute;right:1px;top:1px;width:24px;height:22px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.card .tg{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:4px;box-shadow:0 0 0 1.5px #fff;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 .card .cs{position:absolute;left:0;right:0;bottom:0;padding:2px;background:linear-gradient(transparent,rgba(0,0,0,.8) 30%);display:flex;gap:1px;flex-wrap:wrap;border-radius:0 0 5px 5px}
 .gm{position:relative;display:inline-block}
 .gm img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .gm b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:400;font-family:'Black Han Sans';color:#fff;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000}
+.gm.sm img{border-radius:5px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.gm.sm b{inset:auto;right:-5px;bottom:-5px;min-width:15px;height:15px;border-radius:8px;background:#111;border:1.5px solid #fff;font-size:11px;padding:0 2px;text-shadow:none}
 .card .ok{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:12px;background:rgba(63,174,110,.92);padding:1px 0}
 #piles{position:absolute;left:6px;right:6px;top:574px;height:70px;display:flex;justify-content:space-around;align-items:flex-end}
 .pile{width:60px;height:70px;position:relative}
@@ -140,8 +144,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
     <div class="mbox">
       <div class="mrow"><span>상대</span><div class="opt" data-k="n" data-v="1">1명</div><div class="opt" data-k="n" data-v="2">2명</div><div class="opt" data-k="n" data-v="3">3명</div></div>
       <div class="mrow"><span>컴퓨터</span><div class="opt" data-k="lv" data-v="0">쉬움</div><div class="opt" data-k="lv" data-v="1">보통</div><div class="opt" data-k="lv" data-v="2">어려움</div></div>
+      <div class="mrow"><span>규칙</span><div class="opt" data-k="rule" data-v="easy">초보</div><div class="opt" data-k="rule" data-v="mid">중수</div><div class="opt" data-k="rule" data-v="pro">원작</div></div>
+      <div class="rsub" id="rsub"></div>
+      <div class="mrow"><span>가이드</span><div class="opt gd" data-g="1">켜기</div><div class="opt gd" data-g="0">끄기</div></div>
       <div class="how" id="how"></div>
     </div>
+    <div class="big" id="prac">연습 판 (처음이면 여기)</div>
     <div class="big" id="go">시작</div>
     <div class="big" id="back">오락실로</div>
   </div>
@@ -149,7 +157,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
     <div id="opps"></div>
     <div id="nobles"></div>
     <div id="felt-wrap"><div id="felt"></div></div>
-    <div id="topbtn"><div class="ib" id="snd"></div><div class="ib" id="quit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+    <div id="topbtn"><div class="ib" id="gbtn"></div><div class="ib" id="snd"></div><div class="ib" id="quit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
     <div id="piles"></div>
     <div id="me"></div>
     <div id="pop"></div>
@@ -160,18 +168,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 </div>
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
+<script src="../pk/pkguide.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES, ALL = TY.concat('m');
 K.fit($('stage'), 420, 860);
 K.preload(['x_tap', 'coin', 'card', 'x_win2', 'x_lose', 'tier', 'r_loot', 'turn', 'wrong', 'pop', 'item']);
-const gemImg = (t, s, n, fs) => `<span class="gm" style="width:${s}px;height:${s * .9}px"><img src="${T[t].gem}">${n != null ? `<b style="font-size:${fs || Math.round(s * .55)}px">${n}</b>` : ''}</span>`;
+// 작은 자리(32px 이하)는 타입 문양 네모 + 오른쪽 아래 숫자, 큰 자리는 주얼 그림
+const gemImg = (t, s, n, fs) => s <= 32 ? `<span class="gm sm" style="width:${s}px;height:${s}px"><img src="${T[t].ic}">${n != null ? `<b>${n}</b>` : ''}</span>` : `<span class="gm" style="width:${s}px;height:${s * .9}px"><img src="${T[t].gem}">${n != null ? `<b style="font-size:${fs || Math.round(s * .55)}px">${n}</b>` : ''}</span>`;
 $('gemrow').innerHTML = TY.map(t => `<img src="${T[t].gem}">`).join('');
-$('how').innerHTML = `<b>내 차례에 하나만 해요</b><br>· 다른 색 주얼 3개 가져오기 (같은 색 2개도 돼요)<br>· 주얼로 포켓몬 카드 사기 — 산 카드는 그 색 주얼 1개로 계속 쳐 줘요<br>· 카드 찜하기 — 마스터볼(아무 색) 1개를 받아요<br>· 카드가 모이면 전설 포켓몬이 찾아와요 · <b>${TV('winPts')}점</b> 먼저!`;
-let CFG = { n: 2, lv: 1 }; try{ Object.assign(CFG, JSON.parse(localStorage.getItem('gem_cfg') || '{}')); }catch(e){}
-function paintOpts(){ document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', String(CFG[o.dataset.k]) === o.dataset.v)); }
-document.querySelectorAll('.opt').forEach(o => o.onclick = () => { CFG[o.dataset.k] = +o.dataset.v; try{ localStorage.setItem('gem_cfg', JSON.stringify(CFG)); }catch(e){} K.snd('x_tap'); paintOpts(); });
-paintOpts();
+function paintRule(){ applyRules(CFG.rule); const r = RULES[CFG.rule] || RULES.pro; $('rsub').textContent = r.sub; $('how').innerHTML = `<b>내 차례에 하나만 해요</b><br>· 주얼 가져오기 · 카드 사기 · 카드 찜하기<br>· 산 카드는 그 색 주얼 1개로 계속 쳐 줘요 · <b>${TV('winPts')}점</b> 먼저!`; }
+let CFG = { n: 2, lv: 1, rule: 'easy' }; try{ Object.assign(CFG, JSON.parse(localStorage.getItem('gem_cfg') || '{}')); }catch(e){}
+function paintOpts(){ document.querySelectorAll('.opt:not(.gd)').forEach(o => o.classList.toggle('on', String(CFG[o.dataset.k]) === o.dataset.v)); }
+document.querySelectorAll('.opt:not(.gd)').forEach(o => o.onclick = () => { CFG[o.dataset.k] = o.dataset.k === 'rule' ? o.dataset.v : +o.dataset.v; paintRule(); try{ localStorage.setItem('gem_cfg', JSON.stringify(CFG)); }catch(e){} K.snd('x_tap'); paintOpts(); });
+paintOpts(); paintRule();
 $('go').onclick = () => { K.snd('tier'); start(); };
 $('back').onclick = () => { try{ if(P) P.postMessage({ wgGem: 'close' }, '*'); else history.back(); }catch(e){} };
 $('quit').onclick = () => { if(confirm('그만할까요?')) show('s-menu'); };
@@ -210,7 +220,8 @@ function start(){
   G = { n, bank, decks: { 1: K.shuffle(cards[1]), 2: K.shuffle(cards[2]), 3: K.shuffle(cards[3]) }, board: { 1: [], 2: [], 3: [] }, nobles: makeNobles(n + 1), turn: 0, last: false, over: false, round: 1,
     seats: NAMES.slice(0, n).map((a, i) => ({ nm: a[0], k: a[1], ai: i > 0, tok: { f: 0, w: 0, g: 0, e: 0, p: 0, m: 0 }, cards: [], res: [], nob: [], pts: 0 })) };
   for(const t of [1, 2, 3]) for(let i = 0; i < 4; i++) G.board[t].push(G.decks[t].pop() || null);
-  G.first = G.turn = TV('firstRandom') ? Math.floor(Math.random() * n) : 0;   // 먼저 하는 사람은 무작위
+  G.seats.forEach(s => K.shuffle(TY.slice()).slice(0, TV('startTokens')).forEach(t => { if(G.bank[t] > 0){ G.bank[t]--; s.tok[t]++; } }));
+  G.first = G.turn = window.FORCE_FIRST != null ? window.FORCE_FIRST : TV('firstRandom') ? Math.floor(Math.random() * n) : 0;   // 먼저 하는 사람은 무작위
   SEL = []; BUSY = false; show('s-game'); render(); toast(G.first ? G.seats[G.first].nm + '부터 시작해요' : '내가 먼저 해요'); if(G.seats[G.turn].ai) setTimeout(() => aiTurn(G.turn), 1400); else K.snd('turn');
 }
 const bonus = s => { const b = {}; TY.forEach(t => b[t] = 0); s.cards.forEach(c => b[c.t]++); return b; };
@@ -221,16 +232,16 @@ const canBuy = (s, c) => c && needOf(s, c).short === 0;
 function cardHTML(c, opt = {}){
   if(!c) return `<div class="card empty"></div>`;
   const cost = TY.filter(t => c.cost[t]).map(t => gemImg(t, opt.big ? 30 : 22, c.cost[t], opt.big ? 17 : 13)).join('');
-  return `<div class="card${opt.can ? ' can' : ''}" data-id="${c.id}" style="${K.cardBg(c.ai)}${opt.style || ''}">${c.pt ? `<div class="pt">${c.pt}</div>` : ''}<img class="tg" src="${T[c.t].gem}">${opt.can ? '<div class="ok">살 수 있음</div>' : ''}<div class="cs">${cost}</div></div>`;
+  return `<div class="card${opt.can ? ' can' : ''}" data-id="${c.id}" style="${K.cardBg(c.ai)}${opt.style || ''}">${c.pt ? `<div class="pt">${c.pt}</div>` : ''}<img class="tg" src="${T[c.t].ic}">${opt.can ? '<div class="ok">살 수 있음</div>' : ''}<div class="cs">${cost}</div></div>`;
 }
 function render(){
   const me = G.seats[0], myTurn = G.turn === 0 && !G.over;
   // 상대
   $('opps').innerHTML = G.seats.slice(1).map((s, j) => { const i = j + 1, b = bonus(s);
-    return `<div class="opp${G.turn === i ? ' turn' : ''}" id="opp${i}"><div class="av" id="av${i}"></div><div class="nm">${s.nm}</div><div class="pt">${s.pts}<small> 점 · 주얼 ${tokN(s)} · 찜 ${s.res.length}</small></div><div class="mb">${TY.map(t => `<span class="mbx"><img src="${T[t].gem}"><b>${b[t]}</b></span>`).join('')}</div></div>`; }).join('');
+    return `<div class="opp${G.turn === i ? ' turn' : ''}" id="opp${i}"><div class="av" id="av${i}"></div><div class="nm">${s.nm}</div><div class="pt">${s.pts}<small> 점 · 주얼 ${tokN(s)} · 찜 ${s.res.length}</small></div><div class="mb">${TY.map(t => `<span class="mbx"><img src="${T[t].ic}"><b>${b[t]}</b></span>`).join('')}</div></div>`; }).join('');
   G.seats.slice(1).forEach((s, j) => { const box = $('av' + (j + 1)); const d = document.createElement('div'); box.appendChild(d); K.sprite(d, s.k, { h: 46, dir: 'f' }); });
   // 전설
-  $('nobles').innerHTML = G.nobles.map((nb, i) => `<div class="nob${nb.who >= 0 ? ' took' : ''}" id="nob${i}"><div class="rq">${Object.keys(nb.req).map(t => `<span class="mbx"><img src="${T[t].gem}"><b>${nb.req[t]}</b></span>`).join('')}</div><div class="np">+3</div><div class="sp" id="nsp${i}"></div><div class="nn">${nb.nm}</div></div>`).join('');
+  $('nobles').innerHTML = G.nobles.map((nb, i) => `<div class="nob${nb.who >= 0 ? ' took' : ''}" id="nob${i}"><div class="rq">${Object.keys(nb.req).map(t => `<span class="mbx"><img src="${T[t].ic}"><b>${nb.req[t]}</b></span>`).join('')}</div><div class="np">+3</div><div class="sp" id="nsp${i}"></div><div class="nn">${nb.nm}</div></div>`).join('');
   G.nobles.forEach((nb, i) => { const d = document.createElement('div'); $('nsp' + i).appendChild(d); K.sprite(d, nb.k, { h: 50, dir: 'f' }); });
   // 판
   const packs = { 3: 'pack3', 2: 'pack2', 1: 'pack1' };
@@ -243,10 +254,11 @@ function render(){
   const b = bonus(me);
   $('me').className = myTurn ? 'turn' : '';
   $('me').innerHTML = `<div class="mh"><div class="bh">${myTurn ? '내 차례' : (G.over ? '게임 끝' : G.seats[G.turn].nm + ' 차례')} · <em>${me.pts}점</em> / ${TV('winPts')}점</div><div id="hint"></div></div>
-    <div class="bon">${TY.map(t => `<div style="background:${T[t].c};box-shadow:0 3px 0 ${T[t].d}"><img src="${T[t].gem}"><span class="bc">${b[t]}</span><span class="tk">카드</span></div>`).join('')}</div>
+    <div class="bon">${TY.map(t => `<div style="background:${T[t].c};box-shadow:0 3px 0 ${T[t].d}"><img src="${T[t].ic}" style="border-radius:4px;box-shadow:0 0 0 1.5px #fff"><span class="bc">${b[t]}</span><span class="tk">카드</span></div>`).join('')}</div>
     <div class="toks"><span class="lb">내 주얼<br>${tokN(me)}/${TV('maxTokens')}</span>${ALL.map(t => gemImg(t, 30, me.tok[t], 15)).join('')}<div class="res">${me.res.map(c => cardHTML(c, { can: myTurn && canBuy(me, c) })).join('') || '<span style="font-size:12px;color:#9a8468">찜 없음</span>'}</div></div>
     <div class="act" id="act"></div>`;
   paintAct(); paintHint();
+  setTimeout(guideTick, 30);
   bindBoard();
 }
 function paintAct(){
@@ -315,6 +327,7 @@ function openCard(id){
     <div class="act">${(f.where === 'board' || mine) ? `<div class="btn o${myTurn && ok ? '' : ' x'}" id="mbuy">사기</div>` : ''}${f.where === 'board' ? `<div class="btn g${canRes ? '' : ' x'}" id="mres">찜하기${G.bank.m ? ' +' + gemImg('m', 22) : ''}</div>` : ''}<div class="btn d" id="mclose">닫기</div></div></div>`;
   $('modal').classList.add('on'); K.snd('x_tap');
   $('mclose').onclick = closeModal; $('modal').onclick = e => { if(e.target.id === 'modal') closeModal(); };
+  setTimeout(guideTick, 30);
   if($('mbuy')) $('mbuy').onclick = () => { if(!(myTurn && ok)){ K.snd('wrong'); toast(myTurn ? '주얼이 모자라요' : '내 차례가 아니에요'); return; } closeModal(); doBuy(0, id); };
   if($('mres')) $('mres').onclick = () => { if(!canRes){ K.snd('wrong'); toast(me.res.length >= TV('maxReserve') ? `찜은 ${TV('maxReserve')}장까지예요` : '내 차례가 아니에요'); return; } closeModal(); doReserve(0, id); };
 }
@@ -325,7 +338,7 @@ function openDeck(t){
   $('mclose').onclick = closeModal;
   $('mres').onclick = () => { if(me.res.length >= TV('maxReserve') || !G.decks[t].length){ K.snd('wrong'); return; } closeModal(); doReserve(0, null, t); };
 }
-function closeModal(){ $('modal').classList.remove('on'); }
+function closeModal(){ $('modal').classList.remove('on'); setTimeout(guideTick, 30); }
 let toastT = 0;
 function toast(msg, ms = 1300){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; t.style.animation = 'none'; t.offsetWidth; t.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms); }
 function bubble(si, msg){ if(si === 0) return; const o = $('opp' + si); if(!o) return; const b = document.createElement('div'); b.className = 'bubble'; b.textContent = msg; o.appendChild(b); setTimeout(() => b.remove(), 1800); }
@@ -473,6 +486,62 @@ function end(){
     try{ if(P) P.postMessage({ wgGem: 'end', win, score: G.seats[0].pts, place: order.findIndex(o => o.i === 0) + 1, n: G.n }, '*'); }catch(e){}
   }, 1200);
 }
+
+/* ---------- 가이드 (연습 판 + 실전 코치) ---------- */
+const GD = PKGuide({ game: 'gem', stage: $('stage') });
+let PRACTICE = false;
+const ICON_Q = on => `<svg viewBox="0 0 24 24" fill="none" stroke="${on ? '#ffe28a' : '#fff'}" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.6v.1"/></svg>`;
+function paintGuideOpts(){ document.querySelectorAll('.opt.gd').forEach(o => o.classList.toggle('on', (o.dataset.g === '1') === GD.on)); $('gbtn').innerHTML = ICON_Q(GD.on); }
+document.querySelectorAll('.opt.gd').forEach(o => o.onclick = () => { GD.set(o.dataset.g === '1'); K.snd('x_tap'); paintGuideOpts(); });
+$('gbtn').onclick = () => { GD.set(!GD.on); paintGuideOpts(); toast(GD.on ? '가이드를 켰어요' : '가이드를 껐어요'); guideTick(); };
+paintGuideOpts();
+const waitFor = (f, ms = 30000) => new Promise(res => { const t0 = Date.now(), go = () => (f() || Date.now() - t0 > ms) ? res() : setTimeout(go, 120); go(); });
+function guideTick(){
+  if(!G || PRACTICE || !GD.on || G.over || G.turn !== 0 || BUSY || !$('s-game').classList.contains('on')){ GD.clearCoach(); return; }
+  const me = G.seats[0];
+  if($('modal').classList.contains('on')){
+    const b = $('mbuy'); if(b && !b.classList.contains('x')) return GD.coach('#mbuy', '사기를 눌러요');
+    if($('mres') && !$('mres').classList.contains('x')) return GD.coach('#mres', '아직 못 사요. 찜하면 나만 살 수 있고 마스터볼도 받아요');
+    return GD.coach('#mclose', '닫고 주얼을 모아요');
+  }
+  if(SEL.length){ if(validSel()) return GD.coach('#take', '가져오기를 눌러요');
+    return GD.coach('#piles', SEL.length === 1 ? '다른 색을 2개 더 골라요 (같은 색을 한 번 더 누르면 그 색 2개)' : '다른 색을 하나 더 골라요'); }
+  const all = [1, 2, 3].flatMap(t => G.board[t]).concat(me.res).filter(Boolean), can = all.filter(c => canBuy(me, c)).sort((a, b) => b.pt - a.pt);
+  if(can.length) return GD.coach(`.card[data-id="${can[0].id}"]`, `${can[0].nm} 살 수 있어요! 눌러서 사요`);
+  const sug = suggestTake(me);
+  if(sug) return GD.coach(`#piles .pile[data-t="${sug.take[0]}"]`, `${sug.take.map(t => T[t].nm).join('·')} 주얼을 가져오면 ${sug.c.nm}에 가까워져요`);
+  GD.coach('#piles', '주얼 3개를 골라 가져와요');
+}
+async function practice(){
+  const save = { ...CFG }; PRACTICE = true; CFG.n = 1; CFG.lv = 0; CFG.rule = 'easy'; applyRules('easy'); window.FORCE_FIRST = 0; start(); window.FORCE_FIRST = null;
+  const me = G.seats[0], end = () => { PRACTICE = false; Object.assign(CFG, save); GD.clear(); render(); };   // 규칙은 이번 판 끝날 때까지 초보 그대로
+  const step = async (t, txt, o) => { const r = await GD.say(t, txt, o); if(r === 'skip'){ end(); throw 'skip'; } return r; };
+  try{
+    await step(null, '안녕! 나랑 포켓몬 주얼을 연습해 보자. 주얼을 모아서 포켓몬 카드를 사고, 점수를 모으는 게임이야.', { wait: 'next' });
+    await step('#piles', '여기가 주얼 더미야. 내 차례에는 다른 색 주얼을 3개 가져올 수 있어.', { wait: 'next' });
+    const sug = suggestTake(me); let cols = (sug ? [...new Set(sug.take)] : []); TY.forEach(t => { if(cols.length < 3 && !cols.includes(t) && G.bank[t]) cols.push(t); }); cols = cols.slice(0, 3);
+    for(const t of cols) await step(`#piles .pile[data-t="${t}"]`, `${T[t].nm}주얼을 눌러 봐.`);
+    await step('#take', '좋아! 이제 가져오기를 눌러.');
+    await waitFor(() => G.turn === 0 && !BUSY);
+    await step('#opps', '다람이도 자기 차례에 주얼을 가져갔어. 이제 다시 내 차례야.', { wait: 'next' });
+    let all = () => [1, 2, 3].flatMap(t => G.board[t]).filter(Boolean);
+    if(!all().some(c => canBuy(me, c))){ // 연습이라 제일 싼 카드를 살 만큼 주얼을 줘요
+      const c = all().filter(c => c.tier === 1).sort((a, b) => TY.reduce((x, t) => x + a.cost[t], 0) - TY.reduce((x, t) => x + b.cost[t], 0))[0];
+      TY.forEach(t => { const need = Math.max(0, c.cost[t] - bonus(me)[t] - me.tok[t]); me.tok[t] += need; }); render();
+      await step('.toks', '연습이니까 주얼을 조금 더 줄게!', { wait: 'next' });
+    }
+    const c = all().filter(c => canBuy(me, c)).sort((a, b) => b.pt - a.pt)[0];
+    await step(`.card[data-id="${c.id}"]`, '"살 수 있음"이 붙은 카드는 지금 살 수 있어. 눌러 봐.');
+    await step('#mbuy', '사기를 눌러!');
+    await waitFor(() => G.turn === 0 && !BUSY);
+    await step('.bon', '산 카드는 그 색 주얼 1개로 계속 쳐 줘. 카드가 모이면 나중엔 주얼 없이도 살 수 있어!', { wait: 'next' });
+    await step('#nobles', '전설 포켓몬은 적힌 색 카드를 다 모으면 찾아와서 3점을 줘.', { wait: 'next' });
+    await step('#hint', `뭘 할지 모르겠으면 여기 추천을 봐. ${TV('winPts')}점을 먼저 모으면 이겨!`, { wait: 'next' });
+    await step(null, '이제 혼자 해 봐! 차례마다 할 일을 짚어 줄게. 오른쪽 위 물음표로 가이드를 끄고 켤 수 있어.', { wait: 'next', btn: '해 볼게', skip: false });
+    GD.cheer(); GD.markPracticed(); GD.set(true); paintGuideOpts(); end();
+  }catch(e){ if(e !== 'skip') throw e; }
+}
+$('prac').onclick = () => { K.snd('tier'); practice(); };
 K.loadDex();
 window.GEM = { get G(){ return G; }, start, aiTurn, doTake, doBuy, canBuy, CFG };
 </script>

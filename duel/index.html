@@ -25,6 +25,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
 .u.gen .sv{background-image:url(../assets/duel/icon_general_hp.png)}
 .u.done .bd{filter:saturate(.45) brightness(.8)}
 /*c*/.u .crown{position:absolute;left:-14px;top:-96px;width:28px;text-align:center;font-family:'Black Han Sans';font-size:11px;background:rgba(0,0,0,.6);border-radius:6px}
+#lbls{position:absolute;left:0;top:0;width:420px;height:600px;pointer-events:none;z-index:40}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:'Black Han Sans';font-size:12px;padding:2px 6px;border-radius:7px;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.lb.kill{background:#c8102e;color:#fff;font-size:13px}
+.lb.hit{background:#e8742a;color:#fff}
+.lb.risk{background:#5a2a10;color:#ffd0a0}
+.lb.go{background:#1c6fd0;color:#fff}
+.lb.best{background:#ffd36b;color:#3a2200;border-color:#fff}
+.lb.dead{background:#3a0a14;color:#ff9a9a}
 .dmg{position:absolute;font-family:'Black Han Sans';font-size:30px;z-index:70;pointer-events:none;animation:dmg .9s ease-out forwards;text-shadow:3px 0 #8a0010,-3px 0 #8a0010,0 3px #8a0010,0 -3px #8a0010,3px 4px 0 #300}
 .dmg.heal{text-shadow:3px 0 #0a6a2a,-3px 0 #0a6a2a,0 3px #0a6a2a,0 -3px #0a6a2a}
 @keyframes dmg{0%{transform:translate(-50%,0) scale(.6)}20%{transform:translate(-50%,-18px) scale(1.25)}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
@@ -66,10 +74,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
 .vs .a,.vs .b{position:absolute;bottom:0;width:120px;height:140px}
 .vs .a{left:60px}.vs .b{right:60px}
 .vs .x{position:absolute;left:0;right:0;top:50px;text-align:center;font-family:'Black Han Sans';font-size:40px;color:#ffd36b}
-.how{position:absolute;left:24px;right:24px;top:370px;background:rgba(0,0,0,.4);border:2px solid #2a6a80;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;color:#d8f3ff}
+.how{position:absolute;left:24px;right:24px;top:344px;background:rgba(0,0,0,.4);border:2px solid #2a6a80;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;color:#d8f3ff}
 .how b{font-family:'Black Han Sans';font-weight:400;color:#ffd36b}
 .big{position:absolute;left:24px;right:24px;height:62px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:24px;background-size:100% 100%}
-#go{bottom:104px;background-image:url(../assets/duel/button_end_turn_mine.png);color:#3a2a00}
+#go{bottom:104px;background-image:url(../assets/duel/button_end_turn_mine.png);color:#fff;text-shadow:0 2px 0 #4a3200,0 0 6px #000}
+#prac{bottom:176px;height:56px;background:rgba(43,111,214,.92);border:2px solid #8fd0ff;border-radius:14px;color:#fff;font-size:20px}
+.grow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.grow span{width:60px;font-family:'Black Han Sans';color:#ffd36b}
+.gopt{flex:1;height:38px;border-radius:10px;border:2px solid #2a6a80;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:16px;color:#9fc6d6}
+.gopt.on{background:#bff0ff;color:#0a3a50;border-color:#fff}
 #back{bottom:30px;height:54px;background:rgba(0,0,0,.5);border:2px solid #2a6a80;border-radius:14px;color:#d8f3ff;font-size:19px}
 .rt{position:absolute;left:0;right:0;top:170px;text-align:center;font-family:'Black Han Sans';font-size:54px}
 .rmon{position:absolute;left:150px;top:260px;width:120px;height:150px}
@@ -80,18 +93,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
   <div id="bg"></div><div id="shade"></div>
   <canvas id="cv" width="840" height="1200"></canvas>
   <div id="units"></div>
+  <div id="lbls"></div>
   <div class="hd" id="top"></div>
   <div class="hd" id="mine"></div>
   <div id="info"></div>
   <div id="hand"></div>
   <div id="btns"><div class="btn" id="repb">카드 바꾸기</div><div class="btn" id="endb">턴 끝</div></div>
   <div class="ib" id="snd" style="left:8px;top:60px"></div>
+  <div class="ib" id="gbtn" style="left:8px;top:140px"></div>
+  <div class="ib" id="vbtn" style="left:8px;top:180px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 15l9-5 9 5-9 5z"/><path d="M3 9l9-5 9 5"/></svg></div>
   <div class="ib" id="quit" style="left:8px;top:100px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
   <div id="banner"></div>
   <div class="scr on" id="s-menu">
     <div class="logo"><div class="t">포켓몬 듀엘</div><div class="s">카드로 포켓몬을 불러 상대 대장을 쓰러뜨려요</div></div>
     <div class="vs"><div class="a" id="vsa"></div><div class="x">VS</div><div class="b" id="vsb"></div></div>
-    <div class="how"><b>내 차례에</b><br>· 카드를 눌러 <b>반짝이는 칸</b>에 포켓몬을 불러요 (마나만큼)<br>· 내 포켓몬을 누르고 파란 칸으로 이동, 빨간 표시를 눌러 공격<br>· 불꽃: 바로 공격 · 물: 대장 회복 · 풀: 매 턴 회복<br>· 전기: 나오자마자 번개 · 에스퍼: 3칸 밖에서도 공격<br>· 상대 <b>대장</b>의 체력을 0으로 만들면 이겨요</div>
+    <div class="how"><b>내 차례에</b><br>· 카드를 눌러 <b>반짝이는 칸</b>에 포켓몬을 불러요 (마나만큼)<br>· 내 포켓몬을 누르고 파란 칸으로 이동, 빨간 표시를 눌러 공격<br>· 불꽃: 바로 공격 · 물: 대장 회복 · 풀: 매 턴 회복<br>· 전기: 나오자마자 번개 · 에스퍼: 3칸 밖에서도 공격<br>· 상대 <b>대장</b>의 체력을 0으로 만들면 이겨요<div class="grow"><span>가이드</span><div class="gopt" data-g="1">켜기</div><div class="gopt" data-g="0">끄기</div></div></div>
+    <div class="big" id="prac">연습 판 (처음이면 여기)</div>
     <div class="big" id="go">대결 시작</div>
     <div class="big" id="back">오락실로</div>
   </div>
@@ -101,6 +118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07161b;font-family:'D
 </div>
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
+<script src="../pk/pkguide.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T;
@@ -118,7 +136,12 @@ $('quit').onclick = () => { if(confirm('그만할까요?')){ G = null; show('s-m
 (function menuMons(){ const a = document.createElement('div'); $('vsa').appendChild(a); K.sprite(a, 'PIKACHU', { h: 110, dir: 'fr' }); const b = document.createElement('div'); $('vsb').appendChild(b); K.sprite(b, 'GENGAR', { h: 110, dir: 'fl' }); })();
 
 /* ---------- 판 (원근: 아래쪽 가장자리를 축으로 뒤로 눕힘) ---------- */
-const COLS = 5, ROWS = 9, S = 66, Wp = COLS * S, Hp = ROWS * S, L = (420 - Wp) / 2, YB = 556, D = 1000, TH = 37 * Math.PI / 180, SN = Math.sin(TH), CS = Math.cos(TH), OX = 210, OY = 0;
+const COLS = 5, ROWS = 9, D = 1000, OX = 210, OY = 0;
+const VIEWS = { tilt: { nm: '기울여 보기', S: 66, th: 37, YB: 556, us: 1 }, top: { nm: '위에서 보기', S: 56, th: 6, YB: 560, us: .95 }, big: { nm: '크게 보기', S: 76, th: 48, YB: 560, us: 1.18 } };
+let VIEW = 'tilt'; try{ VIEW = localStorage.getItem('pk_view_duel') || 'tilt'; }catch(e){} if(!VIEWS[VIEW]) VIEW = 'tilt';
+let S, Wp, Hp, L, YB, TH, SN, CS, US;
+function setView(v){ VIEW = v; const p = VIEWS[v]; S = p.S; Wp = COLS * S; Hp = ROWS * S; L = (420 - Wp) / 2; YB = p.YB; TH = p.th * Math.PI / 180; SN = Math.sin(TH); CS = Math.cos(TH); US = p.us; try{ localStorage.setItem('pk_view_duel', v); }catch(e){} }
+setView(VIEW);
 function proj(px, py){ const dy = Hp - py, k = D / (D + dy * SN); return { x: OX + (L + px - OX) * k, y: OY + (YB - dy * CS - OY) * k, k }; }
 const P2 = (c, r, fx = .5, fy = .5) => proj((c + fx) * S, (r + fy) * S);
 function unproj(X, Y){ const dy = (YB - Y) * D / (Y * SN + CS * D); if(dy < 0 || dy > Hp) return null; const k = D / (D + dy * SN); const px = (X - OX) / k + OX - L, py = Hp - dy; if(px < 0 || px >= Wp) return null; return { c: Math.floor(px / S), r: Math.floor(py / S) }; }
@@ -166,7 +189,8 @@ async function start(){
   for(const p of G.pl) for(let i = 0; i < TV('startHand'); i++) p.hand.push(p.deck.pop());
   $('units').innerHTML = ''; G.units.forEach(mount);
   SELU = null; SELC = -1; HL = {}; draw();
-  G.first = window.FIRST != null ? window.FIRST : (Math.random() < .5 ? 0 : 1);   // 먼저 하는 쪽은 무작위, 나중 쪽은 첫 차례에 마나 +2
+  G.first = window.FIRST != null ? window.FIRST : (Math.random() < .5 ? 0 : 1);
+  if(window.PRACTICE_SETUP) window.PRACTICE_SETUP();   // 먼저 하는 쪽은 무작위, 나중 쪽은 첫 차례에 마나 +2
   G.pl[1 - G.first].hand.push(G.pl[1 - G.first].deck.pop());
   beginTurn(G.first);
 }
@@ -179,7 +203,7 @@ function mount(u){
   $('units').appendChild(el); const sp = document.createElement('div'); el.querySelector('.bd').appendChild(sp);
   K.sprite(sp, u.k, { sc: u.gen ? 2.4 : 2.1, foot: .2, dir: u.side ? 'f' : 'b' }); u.sp = sp; u.el = el; place(u);
 }
-function place(u){ const m = P2(u.c, u.r, .5, .62); u.el.style.left = m.x + 'px'; u.el.style.top = m.y + 'px'; u.el.style.zIndex = 10 + u.r; u.el.querySelector('.bd').style.transform = `scale(${m.k})`; u.el.querySelector('.sh').style.transform = u.el.querySelector('.ring').style.transform = `scale(${m.k})`; }
+function place(u){ const m = P2(u.c, u.r, .5, .62); u.el.style.left = m.x + 'px'; u.el.style.top = m.y + 'px'; u.el.style.zIndex = 10 + u.r; u.el.querySelector('.bd').style.transform = `scale(${m.k * US})`; u.el.querySelector('.sh').style.transform = u.el.querySelector('.ring').style.transform = `scale(${m.k * US})`; }
 function paintUnit(u){ if(!u.el) return; u.el.querySelector('.sa').textContent = u.atk; u.el.querySelector('.sv').textContent = u.hp; u.el.classList.toggle('done', u.side === G.turn && u.acted); }
 function face(u, tc, tr){ const dx = Math.sign(tc - u.c), dy = Math.sign(tr - u.r); const m = { '0,1': 'f', '1,1': 'fr', '1,0': 'r', '1,-1': 'br', '0,-1': 'b', '-1,-1': 'bl', '-1,0': 'l', '-1,1': 'fl' }; const d = m[dx + ',' + dy]; if(d) K.setDir(u.sp, d); }
 function rest(u){ K.setDir(u.sp, u.side ? 'f' : 'b'); }
@@ -212,11 +236,15 @@ function paintHUD(){
   $('endb').className = 'btn' + (my ? '' : ' en'); $('endb').textContent = my ? '턴 끝' : '상대 차례';
   $('repb').className = 'btn' + (my && !me.rep && SELC >= 0 ? '' : ' x');
   G.units.forEach(paintUnit);
+  if(endAsk && my) $('endb').textContent = '그래도 턴 끝';
+  paintLabels();
+  setTimeout(guideTick, 30);
 }
 function info(msg){ $('info').textContent = msg; }
-function clearSel(){ SELU = null; SELC = -1; HL = {}; draw(); }
+function clearSel(){ SELU = null; SELC = -1; HL = {}; draw(); if(typeof paintLabels === 'function') paintLabels(); }
 /* ---------- 내 조작 ---------- */
 function tapCard(i){
+  endAsk = false;
   if(BUSY || G.turn !== 0 || G.over) return; const c = G.pl[0].hand[i];
   if(SELC === i){ clearSel(); paintHUD(); info(''); return; }
   clearSel(); SELC = i; sfx('sel', 1, .5);
@@ -244,13 +272,13 @@ function tapTile(c, r){
   clearSel(); info('');
 }
 function selectU(u){
+  endAsk = false;
   clearSel(); if(u.hp <= 0 || G.turn !== 0) return; SELU = u; HL[u.c + ',' + u.r] = 'sel';
   moveTiles(u).forEach(([x, y]) => HL[x + ',' + y] = 'move'); targets(u).forEach(o => HL[o.c + ',' + o.r] = 'atk');
   const can = moveTiles(u).length + targets(u).length; sfx('sel', 1.1, .45);
   info(`${u.nm} · 공${u.atk} 체${u.hp}/${u.max}${can ? (u.moved ? ' · 공격할 상대를 눌러요' : ' · 파란 칸으로 이동, 빨간 표시는 공격') : ' · 이번 차례엔 다 했어요'}`);
   draw(); paintHUD();
 }
-$('endb').onclick = e => { e.stopPropagation(); if(!G || G.turn !== 0 || BUSY || G.over) return; clearSel(); endTurn(); };
 $('repb').onclick = e => { e.stopPropagation(); const me = G && G.pl[0]; if(!G || G.turn !== 0 || BUSY || me.rep || SELC < 0) return; const c = me.hand.splice(SELC, 1)[0]; me.deck.unshift(c); K.shuffle(me.deck); me.hand.push(me.deck.pop()); me.rep = true; clearSel(); sfx('burn'); info('카드를 바꿨어요'); paintHUD(); };
 /* ---------- 행동 ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -286,6 +314,7 @@ async function attack(a, d){
   rest(a); if(await cleanup()) return; BUSY = false; paintHUD();
 }
 function beginTurn(side){
+  endAsk = false;
   if(!G || G.over) return; G.turn = side; G.no++;
   const p = G.pl[side]; p.max = Math.min(TV('maxMana'), p.max + 1); p.mana = p.max + (side !== G.first && G.no === 2 ? TV('secondMana') : 0) + (side === G.first && G.no === 1 ? TV('firstMana') : 0); p.rep = false;
   if(p.deck.length && p.hand.length < TV('handMax')) p.hand.push(p.deck.pop());
@@ -349,6 +378,105 @@ function finish(win){
 $('go').onclick = () => { sfx('legend', 1, .5); start(); };
 $('again').onclick = () => { sfx('summon'); $('bg').style.backgroundImage = `url(../assets/duel/bg${1 + Math.floor(Math.random() * 3)}.jpg)`; start(); };
 $('tomenu').onclick = () => show('s-menu');
+
+/* ---------- 가이드 (연습 판 + 실전 코치) ---------- */
+const GD = PKGuide({ game: 'duel', stage: $('stage') });
+let PRACTICE = false;
+const ICON_Q = on => `<svg viewBox="0 0 24 24" fill="none" stroke="${on ? '#ffe28a' : '#fff'}" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.6v.1"/></svg>`;
+function paintGuideOpts(){ document.querySelectorAll('.gopt').forEach(o => o.classList.toggle('on', (o.dataset.g === '1') === GD.on)); $('gbtn').innerHTML = ICON_Q(GD.on); }
+document.querySelectorAll('.gopt').forEach(o => o.onclick = () => { GD.set(o.dataset.g === '1'); sfx('sel'); paintGuideOpts(); });
+$('gbtn').onclick = e => { e.stopPropagation(); GD.set(!GD.on); paintGuideOpts(); info(GD.on ? '가이드를 켰어요' : '가이드를 껐어요'); guideTick(); };
+paintGuideOpts();
+function tileRect(c, r){ const q = quad(c, r); const xs = q.map(p => p.x), ys = q.map(p => p.y); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+function unitRect(u){ const t = tileRect(u.c, u.r), m = P2(u.c, u.r, .5, .62); return { x: t.x, y: Math.min(t.y, m.y - 62 * m.k), w: t.w, h: t.y + t.h - Math.min(t.y, m.y - 62 * m.k) }; }
+const fwd = (side, a, b) => side === 0 ? a[1] - b[1] : b[1] - a[1];
+function bestSum(side){ const fg = gen(1 - side); return sumTiles(side).sort((a, b) => (Math.abs(a[0] - fg.c) + Math.abs(a[1] - fg.r)) - (Math.abs(b[0] - fg.c) + Math.abs(b[1] - fg.r)))[0]; }
+function guideTick(){
+  if(!G || PRACTICE || !GD.on || G.over || G.turn !== 0 || BUSY){ GD.clearCoach(); return; }
+  const me = G.pl[0], mine = G.units.filter(u => u.side === 0 && u.hp > 0);
+  if(SELC >= 0){ const c = me.hand[SELC]; if(c && c.cost <= me.mana){ const b = sumEval(c)[0]; if(b) return GD.coach(tileRect(b.c, b.r), b.txt ? `여기 부르면 ${b.txt}` : '추천 칸을 눌러 불러요'); } return GD.coach('#hand', '마나가 모자라요. 다른 카드를 골라요'); }
+  if(SELU){ const ts = targets(SELU); if(ts.length){ const t = bestTarget(SELU) || ts[0]; return GD.coach(unitRect(t), `${t.nm} 공격: ${atkText(SELU, t)}`); }
+    const mv = moveTiles(SELU).sort((a, b) => fwd(0, a, b)); if(mv.length) return GD.coach(tileRect(mv[0][0], mv[0][1]), '파란 칸을 눌러 움직여요'); }
+  const atk = mine.find(u => targets(u).length && bestTarget(u)); if(atk) return GD.coach(unitRect(atk), `${atk.nm}이(가) 공격할 수 있어요. 눌러요`);
+  const ci = me.hand.map((c, i) => ({ c, i })).filter(x => x.c.cost <= me.mana).sort((a, b) => b.c.cost - a.c.cost)[0];
+  if(ci && sumTiles(0).length) return GD.coach(`#hand .hc[data-i="${ci.i}"]`, `${ci.c.nm} 카드를 낼 수 있어요 (마나 ${ci.c.cost})`);
+  const mv = mine.filter(u => !u.gen && moveTiles(u).length)[0]; if(mv) return GD.coach(unitRect(mv), `${mv.nm}을(를) 눌러 앞으로 움직여요`);
+  GD.coach('#endb', '할 일을 다 했어요. 턴 끝을 눌러요');
+}
+const waitFor = (f, ms = 40000) => new Promise(res => { const t0 = Date.now(), go = () => (f() || Date.now() - t0 > ms) ? res() : setTimeout(go, 150); go(); });
+async function practice(){
+  PRACTICE = true; window.FIRST = 0;
+  window.PRACTICE_SETUP = () => { const p = G.pl[0]; if(!p.hand.some(c => c.cost <= 1)){ const j = p.deck.findIndex(c => c.cost <= 1); if(j >= 0){ const c = p.deck.splice(j, 1)[0]; p.deck.unshift(p.hand[0]); p.hand[0] = c; } else { p.hand[0] = { ...p.hand[0], cost: 1 }; } } };
+  await start(); window.FIRST = null; window.PRACTICE_SETUP = null;
+  const end = () => { PRACTICE = false; GD.clear(); paintHUD(); };
+  const step = async (t, txt, o) => { const r = await GD.say(t, txt, o); if(r === 'skip'){ end(); throw 'skip'; } return r; };
+  try{
+    await waitFor(() => !BUSY && G.turn === 0, 3000);
+    await step(null, '포켓몬 듀엘을 연습해 보자! 카드로 포켓몬을 불러서 싸우는 게임이야.', { wait: 'next' });
+    await step(unitRect(gen(1)), '맨 위에 있는 게 상대 대장이야. 이 대장 체력을 0으로 만들면 이겨!', { wait: 'next' });
+    await step(unitRect(gen(0)), '아래는 내 대장 피카츄. 내 대장이 쓰러지면 져. 잘 지켜야 해.', { wait: 'next' });
+    await step('#hand', '아래 카드가 내 포켓몬이야. 왼쪽 위 파란 숫자는 낼 때 드는 마나야.', { wait: 'next' });
+    await step('#mine .manab', '이번 차례 마나는 1이야. 차례마다 1씩 늘어나.', { wait: 'next' });
+    const i = G.pl[0].hand.findIndex(c => c.cost <= G.pl[0].mana);
+    await step(`#hand .hc[data-i="${i}"]`, '마나 1짜리 카드를 눌러 봐.');
+    const g0 = gen(0), sl = sumTiles(0).sort((a, b) => (a[0] === g0.c) - (b[0] === g0.c) || a[1] - b[1]), t = sl[0]; await step(tileRect(t[0], t[1]), '반짝이는 칸을 누르면 포켓몬이 나와. 내 포켓몬 바로 옆 칸에만 부를 수 있어.');
+    await waitFor(() => !BUSY);
+    await step(unitRect(gen(0)), '대장도 움직일 수 있어. 피카츄를 눌러 봐.');
+    const mv = moveTiles(gen(0)).sort((a, b) => (a[1] !== gen(0).r) - (b[1] !== gen(0).r) || Math.abs(a[0] - gen(0).c) - Math.abs(b[0] - gen(0).c))[0];
+    if(mv) await step(tileRect(mv[0], mv[1]), '파란 칸은 갈 수 있는 곳이야. 옆으로 한 칸 비켜 서 보자.');
+    await waitFor(() => !BUSY);
+    await step('#endb', '할 일을 다 했으면 턴 끝을 눌러.');
+    await waitFor(() => G.turn === 0 && !BUSY && G.no >= 3); await new Promise(r => setTimeout(r, 1200));
+    await step(null, '상대도 포켓몬을 불렀어. 포켓몬은 한 차례에 2칸까지 움직일 수 있어.', { wait: 'next' });
+    await step(null, '바로 옆(대각선도)에 상대가 있으면 빨간 표시가 떠. 눌러서 공격해!', { wait: 'next' });
+    await step('#hand', '카드 아래 글자가 그 포켓몬 능력이야. 불꽃은 바로 공격, 에스퍼는 멀리서 공격!', { wait: 'next' });
+    await step(null, '이제 혼자 해 봐! 차례마다 할 일을 짚어 줄게. 왼쪽 물음표로 가이드를 끄고 켤 수 있어.', { wait: 'next', btn: '해 볼게', skip: false });
+    GD.cheer(); GD.markPracticed(); GD.set(true); paintGuideOpts(); end();
+  }catch(e){ if(e !== 'skip') throw e; }
+}
+$('prac').onclick = () => { sfx('legend', 1, .5); practice(); };
+
+/* ---------- 헬퍼: 미리 보기 표시 · 턴 끝 붙잡기 · 보기 바꾸기 ---------- */
+function lbl(c, r, txt, cls, up){ const m = P2(c, r, .5, .62), d = document.createElement('div'); d.className = 'lb ' + cls; d.textContent = txt; d.style.left = m.x + 'px'; d.style.top = (up ? m.y - 74 * m.k * US : m.y - 14 * m.k) + 'px'; $('lbls').appendChild(d); }
+function sumEval(card){ // 부를 칸마다 무슨 일이 생길지 + 점수 (높은 순)
+  return sumTiles(0).map(([c, r]) => { const nr = foesNear(0, c, r), fg = gen(1); let sc = -Math.max(Math.abs(c - fg.c), Math.abs(r - fg.r)) * .3, txt = '', cls = '';
+    if(card.t === 'f' || card.t === 'L'){ if(nr.length){ const k = nr.find(o => o.hp <= card.atk); txt = k ? '바로 공격 · 쓰러뜨림' : '바로 공격'; cls = k ? 'kill' : 'hit'; sc += k ? 6 : 3; } }
+    else if(card.t === 'p'){ const far = foesNear(0, c, r, RR()); if(nr.length){ txt = '맞을 수 있음'; cls = 'risk'; sc -= 2; } else if(far.length){ txt = '다음 차례 멀리 공격'; cls = 'go'; sc += 2; } }
+    else if(nr.length){ const dmg = nr.reduce((a, o) => a + o.atk, 0); txt = dmg >= card.hp ? '바로 쓰러질 수 있음' : '맞을 수 있음'; cls = dmg >= card.hp ? 'dead' : 'risk'; sc -= dmg >= card.hp ? 5 : 1; }
+    return { c, r, txt, cls, sc }; }).sort((a, b) => b.sc - a.sc);
+}
+function foesNear(side, c, r, rng = 1){ return G.units.filter(o => o.side !== side && o.hp > 0 && Math.max(Math.abs(o.c - c), Math.abs(o.r - r)) <= rng); }
+function paintLabels(){
+  const box = $('lbls'); if(!box) return; box.innerHTML = '';
+  if(!G || G.over || G.turn !== 0 || BUSY) return;
+  const me = G.pl[0];
+  if(SELC >= 0){ const card = me.hand[SELC]; if(!card || card.cost > me.mana) return;
+    const ev = sumEval(card); ev.forEach(x => { if(x.txt) lbl(x.c, x.r, x.txt, x.cls); });
+    const b = ev[0]; if(b && !b.txt) lbl(b.c, b.r, '추천', 'best');
+    return;
+  }
+  if(SELU){ const u = SELU;
+    targets(u).forEach(o => { const kill = o.hp <= u.atk, back = !kill && (near(u, o) || (ranged(o) && dist(u, o) <= RR())) ? o.atk : 0;
+      lbl(o.c, o.r, atkText(u, o), o.hp <= u.atk ? 'kill' : atkBack(u, o) >= u.hp ? 'dead' : 'hit', false); });
+    if(!targets(u).length) moveTiles(u).forEach(([c, r]) => { const f = ranged(u) ? foesNear(0, c, r, RR()) : foesNear(0, c, r); if(f.length) lbl(c, r, '여기서 공격 가능', 'go'); });
+  }
+}
+function atkBack(u, o){ return o.hp > u.atk && (near(u, o) || (ranged(o) && dist(u, o) <= RR())) ? o.atk : 0; }
+function atkText(u, o){ const b = atkBack(u, o); return o.hp <= u.atk ? `-${u.atk} 쓰러짐!` : `-${u.atk}` + (b ? ` · 반격 -${b}${b >= u.hp ? ' 내가 쓰러짐' : ''}` : ''); }
+function pending(){ // 아직 할 수 있는 좋은 일
+  const me = G.pl[0], out = [];
+  const atk = G.units.filter(u => u.side === 0 && u.hp > 0 && targets(u).length); if(atk.length) out.push({ msg: `${atk[0].nm}이(가) 아직 공격할 수 있어요`, el: unitRect(atk[0]) });
+  const ci = me.hand.map((c, i) => ({ c, i })).filter(x => x.c.cost <= me.mana)[0]; if(ci && sumTiles(0).length) out.push({ msg: `마나 ${me.mana}개가 남았어요. ${ci.c.nm} 카드를 낼 수 있어요`, el: `#hand .hc[data-i="${ci.i}"]` });
+  return out;
+}
+let endAsk = false;
+$('endb').onclick = e => { e.stopPropagation(); if(!G || G.turn !== 0 || BUSY || G.over) return;
+  const p = pending();
+  if(p.length && !endAsk){ endAsk = true; sfx('err', 1, .5); info(p[0].msg + ' · 그래도 끝내려면 한 번 더 눌러요'); $('endb').textContent = '그래도 턴 끝'; GD.coach(p[0].el, p[0].msg); return; }
+  endAsk = false; clearSel(); endTurn(); };
+function paintViewBtn(){ $('vbtn').style.boxShadow = VIEW === 'tilt' ? '' : '0 0 0 2px #ffd36b'; }
+$('vbtn').onclick = e => { e.stopPropagation(); const ks = Object.keys(VIEWS), nv = ks[(ks.indexOf(VIEW) + 1) % ks.length]; setView(nv); draw(); if(G) G.units.forEach(u => u.el && place(u)); paintLabels(); paintViewBtn(); info(VIEWS[nv].nm); setTimeout(guideTick, 50); };
+paintViewBtn();
 draw();
 window.DUEL = { get G(){ return G; }, start, tapTile, tapCard, endTurn, aiTurn, summon, attack, moveU, sumTiles, targets, moveTiles, P2 };
 </script>

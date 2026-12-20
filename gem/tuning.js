@@ -16,4 +16,13 @@ window.TUNE = {
   nobleReq:   { value: [[3, 3], [4, 2]], why: '전설 조건: [색마다 카드 수, 색 수] 중 하나를 무작위' },
   firstRandom:{ value: true, why: '2026-12-19: 먼저 하는 사람 무작위 (2인 선공 승률 61%였음)' }
 };
+window.TUNE.startTokens = { value: 0, min: 0, max: 3, unit: '개', why: '처음에 받는 주얼 (서로 다른 색 무작위)' };
+// 규칙 단계 — 고른 단계의 숫자가 위 값을 덮어써요 (pro = 원작 그대로)
+window.RULES = {
+  easy: { nm: '초보', sub: '10점 · 주얼 12개까지 · 같은 색 2개 쉽게 · 전설 조건 낮게 · 주얼 2개 들고 시작', set: { winPts: 10, maxTokens: 12, take2Min: 3, nobleReq: [[2, 3], [3, 2]], startTokens: 2 } },
+  mid:  { nm: '중수', sub: '13점 · 전설 조건 조금 낮게 · 주얼 1개 들고 시작', set: { winPts: 13, nobleReq: [[3, 2], [3, 3]], startTokens: 1 } },
+  pro:  { nm: '원작', sub: '15점 · 원작 규칙 그대로', set: {} }
+};
+window.RULE_BASE = {}; Object.keys(window.TUNE).forEach(k => window.RULE_BASE[k] = JSON.stringify(window.TUNE[k].value));
+window.applyRules = k => { Object.keys(window.RULE_BASE).forEach(x => window.TUNE[x].value = JSON.parse(window.RULE_BASE[x])); const r = window.RULES[k] || window.RULES.pro; Object.keys(r.set).forEach(x => window.TUNE[x].value = JSON.parse(JSON.stringify(r.set[x]))); };
 window.TV = k => window.TUNE[k].value;

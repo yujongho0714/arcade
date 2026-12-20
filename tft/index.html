@@ -89,11 +89,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
 .logo .s{font-size:16px;color:#cfe6ff;margin-top:6px}
 .mons{position:absolute;left:0;right:0;top:170px;height:120px;display:flex;justify-content:center;gap:4px}
 .mons>div{position:relative;width:70px;height:110px}
-.how{position:absolute;left:22px;right:22px;top:300px;background:rgba(0,0,0,.4);border:2px solid #2a4a80;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;color:#d8e8ff}
+.how{position:absolute;left:22px;right:22px;top:290px;background:rgba(0,0,0,.4);border:2px solid #2a4a80;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;color:#d8e8ff}
 .how b{font-family:'Black Han Sans';font-weight:400;color:#ffd36b}
 .how img{width:16px;height:15px;vertical-align:-2px}
 .big{position:absolute;left:24px;right:24px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:24px}
 #go{bottom:104px;background:linear-gradient(#ffcf4a,#f0a010);color:#3a2200;box-shadow:0 6px 0 #9a5a08}
+#prac{bottom:176px;height:56px;background:#2b6fd6;color:#fff;font-size:20px;box-shadow:0 5px 0 #163f80}
+.grow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.grow span{width:60px;font-family:'Black Han Sans';color:#ffd36b}
+.gopt{flex:1;height:38px;border-radius:10px;border:2px solid #2a4a80;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:16px;color:#9fb3dd}
+.gopt.on{background:#ffd36b;color:#3a2200;border-color:#fff3c4}
 #back{bottom:30px;height:54px;background:rgba(0,0,0,.5);border:2px solid #2a4a80;color:#cfe6ff;font-size:19px}
 .rt{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:'Black Han Sans';font-size:50px}
 .rteam{position:absolute;left:10px;right:10px;top:230px;height:140px;display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
@@ -108,6 +113,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
   <div id="topbar"><div id="rnd"></div><div id="plist"></div></div>
   <div id="traits"></div>
   <div class="ib" id="snd" style="right:8px;top:56px"></div>
+  <div class="ib" id="gbtn" style="right:84px;top:56px"></div>
+  <div class="ib" id="vbtn" style="right:122px;top:56px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 15l9-5 9 5-9 5z"/><path d="M3 9l9-5 9 5"/></svg></div>
   <div class="ib" id="quit" style="right:46px;top:56px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
   <div id="info"></div>
   <div id="bench"></div>
@@ -118,7 +125,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
   <div class="scr on" id="s-menu">
     <div class="logo"><div class="t">포켓몬 오토배틀</div><div class="s">포켓몬을 모아 배치하면 알아서 싸워요</div></div>
     <div class="mons" id="mmons"></div>
-    <div class="how"><b>준비 시간</b>에 할 일<br>· 아래 상점에서 포켓몬 카드를 사요 (골드)<br>· 대기석의 포켓몬을 눌러 판 위 칸을 누르면 배치<br>· 같은 포켓몬 3마리 → 별 하나 더! 더 세져요<br>· 같은 타입을 모으면 힘이 붙어요 <span id="hw"></span><br>· <b>전투!</b>를 누르면 알아서 싸워요 · 마지막까지 남으면 1등</div>
+    <div class="how"><b>준비 시간</b>에 할 일<br>· 아래 상점에서 포켓몬 카드를 사요 (골드)<br>· 대기석의 포켓몬을 눌러 판 위 칸을 누르면 배치<br>· 같은 포켓몬 3마리 → 별 하나 더! 더 세져요<br>· 같은 타입을 모으면 힘이 붙어요 <span id="hw"></span><br>· <b>전투!</b>를 누르면 알아서 싸워요 · 마지막까지 남으면 1등<div class="grow"><span>가이드</span><div class="gopt" data-g="1">켜기</div><div class="gopt" data-g="0">끄기</div></div></div>
+    <div class="big" id="prac">연습 판 (처음이면 여기)</div>
     <div class="big" id="go">시작</div>
     <div class="big" id="back">오락실로</div>
   </div>
@@ -128,6 +136,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
 </div>
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
+<script src="../pk/pkguide.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES;
@@ -159,7 +168,12 @@ function baseStat(u){
   return (STAT[u.k] = s);
 }
 /* 칸: 홀수 줄 반 칸 밀린 육각, 7칸 x 8줄 (위 4줄 상대, 아래 4줄 나) */
-const HC = 7, HR = 8, HW = 52, HH = 48, BW = HC * HW + HW / 2, BH = HR * HH, L0 = (420 - BW) / 2, YB = 506, D = 1100, TH = 31 * Math.PI / 180, SN = Math.sin(TH), CS = Math.cos(TH), OX = 210;
+const HC = 7, HR = 8, D = 1100, OX = 210;
+const VIEWS = { tilt: { nm: '기울여 보기', HW: 52, HH: 48, th: 31, YB: 506, us: 1 }, top: { nm: '위에서 보기', HW: 52, HH: 42, th: 6, YB: 500, us: 1.05 }, big: { nm: '크게 보기', HW: 57, HH: 54, th: 38, YB: 512, us: 1.5 } };
+let VIEW = 'tilt'; try{ VIEW = localStorage.getItem('pk_view_tft') || 'tilt'; }catch(e){} if(!VIEWS[VIEW]) VIEW = 'tilt';
+let HW, HH, BW, BH, L0, YB, TH, SN, CS, US;
+function setView(v){ VIEW = v; const p = VIEWS[v]; HW = p.HW; HH = p.HH; BW = HC * HW + HW / 2; BH = HR * HH; L0 = (420 - BW) / 2; YB = p.YB; TH = p.th * Math.PI / 180; SN = Math.sin(TH); CS = Math.cos(TH); US = p.us; try{ localStorage.setItem('pk_view_tft', v); }catch(e){} }
+setView(VIEW);
 function proj(px, py){ const dy = BH - py, k = D / (D + dy * SN); return { x: OX + (L0 + px - OX) * k, y: (YB - dy * CS) * k, k }; }
 const hexC = (c, r) => ({ px: c * HW + (r % 2 ? HW : HW / 2), py: r * HH + HH / 2 });
 const P2 = (c, r) => { const h = hexC(c, r); return proj(h.px, h.py); };
@@ -247,7 +261,7 @@ function paint(){
   // 타입
   const cnt = traitsOf(me.board);
   $('traits').innerHTML = TY.filter(t => cnt[t]).sort((a, b) => cnt[b] - cnt[a]).map(t => { const lv = traitLv(t, cnt[t]), nx = TRAIT[t].th.find(x => x > cnt[t]);
-    return `<div class="tr ${lv ? 'on' : 'off'}" style="border-color:${T[t].c}"><img src="${T[t].gem}"><b style="color:${T[t].c}">${T[t].nm}</b> ${cnt[t]}${nx ? '/' + nx : ''}${lv ? ' · ' + TRAIT[t].txt(TRAIT[t].v[lv - 1]) : ''}</div>`; }).join('');
+    return `<div class="tr ${lv ? 'on' : 'off'}" style="border-color:${T[t].c}"><img src="${T[t].ic}" style="border-radius:3px"><b style="color:${T[t].c}">${T[t].nm}</b> ${cnt[t]}${nx ? '/' + nx : ''}${lv ? ' · ' + TRAIT[t].txt(TRAIT[t].v[lv - 1]) : ''}</div>`; }).join('');
   // 대기석
   $('bench').innerHTML = me.bench.map((u, i) => `<div class="slot${SEL && SEL.u === u && u ? ' sel' : ''}${SEL && !FIGHT && !u ? ' tg' : ''}" data-b="${i}">${u ? `<div class="st">${'<i></i>'.repeat(u.star)}</div>` : ''}</div>`).join('');
   me.bench.forEach((u, i) => { if(!u) return; const d = document.createElement('div'); document.querySelector(`.slot[data-b="${i}"]`).appendChild(d); K.sprite(d, UNITS[u.ui].k, { sc: 1.15 + .15 * (u.star - 1), foot: .18 }); });
@@ -266,6 +280,7 @@ function paint(){
   if(SEL && !FIGHT){ const u = SEL.u; $('bsell').textContent = `팔기 ● ${UNITS[u.ui].cost * [0, 1, 3, 9][u.star] - (u.star > 1 ? 1 : 0)}`; }
   $('bfight').className = 'btn' + (FIGHT ? ' x' : ''); $('bfight').textContent = FIGHT ? '싸우는 중…' : '전투!';
   HLB = !!SEL; if(!FIGHT){ drawBoard(); paintBoardUnits(); }
+  setTimeout(guideTick, 30);
 }
 let UEL = {};
 function unitEl(key, k, star, enemy){
@@ -274,7 +289,7 @@ function unitEl(key, k, star, enemy){
   const sp = document.createElement('div'); el.querySelector('.bd').appendChild(sp); K.sprite(sp, k, { sc: 1.9 + .3 * (star - 1), foot: .2, dir: enemy ? 'f' : 'b' }); el._sp = sp;
   $('units').appendChild(el); return el;
 }
-function setPos(el, c, r){ const m = P2(c, r); el.style.left = m.x + 'px'; el.style.top = m.y + 'px'; el.style.zIndex = 10 + r; const s = `scale(${m.k})`; el.querySelector('.bd').style.transform = s; }
+function setPos(el, c, r){ const m = P2(c, r); el.style.left = m.x + 'px'; el.style.top = m.y + 'px'; el.style.zIndex = 10 + r; const s = `scale(${m.k * US})`; el.querySelector('.bd').style.transform = s; }
 function paintBoardUnits(){
   $('units').innerHTML = ''; const me = G.pls[0];
   me.board.forEach(u => { const el = unitEl(u.id, UNITS[u.ui].k, u.star, false); setPos(el, u.pos.c, u.pos.r); el.querySelector('.hpb').style.display = el.querySelector('.mpb').style.display = 'none'; if(SEL && SEL.u === u) el.classList.add('sel'); });
@@ -428,6 +443,65 @@ function finish(){
 $('go').onclick = () => { K.snd('tier'); start(); };
 $('again').onclick = () => { K.snd('tier'); start(); };
 $('tomenu').onclick = () => show('s-menu');
+
+/* ---------- 가이드 (연습 판 + 실전 코치) ---------- */
+const GD = PKGuide({ game: 'tft', stage: $('stage') });
+let PRACTICE = false;
+const ICON_Q = on => `<svg viewBox="0 0 24 24" fill="none" stroke="${on ? '#ffe28a' : '#fff'}" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.6v.1"/></svg>`;
+function paintGuideOpts(){ document.querySelectorAll('.gopt').forEach(o => o.classList.toggle('on', (o.dataset.g === '1') === GD.on)); $('gbtn').innerHTML = ICON_Q(GD.on); }
+document.querySelectorAll('.gopt').forEach(o => o.onclick = () => { GD.set(o.dataset.g === '1'); K.snd('x_tap'); paintGuideOpts(); });
+$('gbtn').onclick = e => { e.stopPropagation(); GD.set(!GD.on); paintGuideOpts(); tip(GD.on ? '가이드를 켰어요' : '가이드를 껐어요'); guideTick(); };
+paintGuideOpts();
+function hexRect(c, r){ const h = hexC(c, r), pts = []; for(let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i - 30); pts.push(proj(h.px + Math.cos(a) * HW / Math.sqrt(3), h.py + Math.sin(a) * HH * .66)); } const xs = pts.map(p => p.x), ys = pts.map(p => p.y); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+function guideTick(){
+  if(!G || PRACTICE || !GD.on || FIGHT || !$('s-res') || $('s-res').classList.contains('on') || $('s-menu').classList.contains('on')){ GD.clearCoach(); return; }
+  const me = G.pls[0]; if(!me.alive){ GD.clearCoach(); return; }
+  if(SEL){ if(!SEL.u.pos && me.board.length < me.lvl){ const sp = freeSpot(me, baseStat(UNITS[SEL.u.ui]).range > 1); if(sp) return GD.coach(hexRect(sp.c, sp.r), '파란 칸을 눌러 놓아요'); }
+    return GD.coach('#bench', SEL.u.pos ? '다른 칸이나 대기석을 눌러 옮겨요' : '판이 꽉 찼어요. 판 위 포켓몬을 눌러 바꿔요'); }
+  const bi = me.bench.findIndex(Boolean);
+  if(bi >= 0 && me.board.length < me.lvl) return GD.coach(`.slot[data-b="${bi}"]`, '대기석 포켓몬을 눌러서 판에 놓아요');
+  const own = new Set(owned(me).map(u => u.ui)), free = me.bench.some(x => !x);
+  const dup = me.shop.findIndex(ui => ui != null && own.has(ui) && UNITS[ui].cost <= me.gold);
+  if(dup >= 0 && free) return GD.coach(`#shop .sc[data-s="${dup}"]`, '갖고 있는 포켓몬이에요! 3마리면 별이 올라가요');
+  const cheap = me.shop.map((ui, i) => ({ ui, i })).filter(x => x.ui != null && UNITS[x.ui].cost <= me.gold).sort((a, b) => UNITS[b.ui].cost - UNITS[a.ui].cost)[0];
+  if(cheap && free && owned(me).length < me.lvl + 2) return GD.coach(`#shop .sc[data-s="${cheap.i}"]`, '이 포켓몬을 사요 (골드 ' + UNITS[cheap.ui].cost + ')');
+  if(me.gold >= TV('xpCost') + 10 && me.lvl < 9) return GD.coach('#bxp', '골드가 남아요. 레벨을 올리면 더 많이 놓아요');
+  GD.coach('#bfight', '준비 끝! 전투!를 눌러요');
+}
+const waitFor = (f, ms = 60000) => new Promise(res => { const t0 = Date.now(), go = () => (f() || Date.now() - t0 > ms) ? res() : setTimeout(go, 150); go(); });
+async function practice(){
+  PRACTICE = true; await start();
+  const me = G.pls[0], end = () => { PRACTICE = false; GD.clear(); paint(); };
+  const step = async (t, txt, o) => { const r = await GD.say(t, txt, o); if(r === 'skip'){ end(); throw 'skip'; } return r; };
+  try{
+    await new Promise(r => setTimeout(r, 1500));
+    await step(null, '포켓몬 오토배틀 연습! 포켓몬을 사서 판에 놓으면 전투는 알아서 해.', { wait: 'next' });
+    await step('#shop', '여기가 상점이야. 카드 아래 ● 숫자가 값이야. 지금 골드는 ' + me.gold + '야.', { wait: 'next' });
+    const i = me.shop.findIndex(ui => ui != null && UNITS[ui].cost <= me.gold);
+    if(i >= 0) await step(`#shop .sc[data-s="${i}"]`, '이 카드를 눌러 사 봐.');
+    await step('#bench', '산 포켓몬은 아래 대기석으로 와. 대기석에선 싸우지 않아.', { wait: 'next' });
+    for(let k = 0; k < Math.min(2, me.lvl); k++){
+      const b = me.bench.findIndex(Boolean); if(b < 0) break;
+      await step(`.slot[data-b="${b}"]`, k ? '하나 더! 이 포켓몬도 눌러.' : '대기석 포켓몬을 눌러 골라.');
+      const sp = freeSpot(me, baseStat(UNITS[me.bench[b].ui]).range > 1);
+      await step(hexRect(sp.c, sp.r), k ? '옆 칸에 놓아.' : '판 위 파란 칸을 누르면 거기 놓여.');
+    }
+    await step('#eco', '레벨만큼 판에 놓을 수 있어. 골드로 경험치를 사면 레벨이 올라.', { wait: 'next' });
+    await step('#traits', '같은 타입이 2마리, 4마리 모이면 힘이 세져. 여기서 볼 수 있어.', { wait: 'next' });
+    await step('#bfight', '준비가 끝나면 전투!를 눌러.');
+    await waitFor(() => !FIGHT && G.round >= 2); await new Promise(r => setTimeout(r, 1500));
+    await step('#plist', '지면 체력이 깎여. 다른 셋보다 오래 남으면 1등이야!', { wait: 'next' });
+    await step('#shop', '같은 포켓몬을 3마리 모으면 별이 올라가서 훨씬 세져. 반짝이는 카드는 이미 있는 포켓몬이야.', { wait: 'next' });
+    await step(null, '이제 혼자 해 봐! 할 일을 짚어 줄게. 오른쪽 위 물음표로 가이드를 끄고 켤 수 있어.', { wait: 'next', btn: '해 볼게', skip: false });
+    GD.cheer(); GD.markPracticed(); GD.set(true); paintGuideOpts(); end();
+  }catch(e){ if(e !== 'skip') throw e; }
+}
+$('prac').onclick = () => { K.snd('tier'); practice(); };
+function paintViewBtn(){ $('vbtn').style.boxShadow = VIEW === 'tilt' ? '' : '0 0 0 2px #ffd36b'; }
+$('vbtn').onclick = e => { e.stopPropagation(); const ks = Object.keys(VIEWS), nv = ks[(ks.indexOf(VIEW) + 1) % ks.length]; setView(nv); drawBoard();
+  if(FIGHT){ FIGHT.F.units.forEach(u => { const el = UEL[u.id]; if(el && u.hp > 0) setPos(el, u.c, u.r); }); } else if(G) paintBoardUnits();
+  paintViewBtn(); tip(VIEWS[nv].nm, 900); setTimeout(guideTick, 50); };
+paintViewBtn();
 drawBoard();
 window.TFT = { get G(){ return G; }, start, buy, startFights, autoFill, aiPlan, paint, get FIGHT(){ return FIGHT; } };
 </script>
