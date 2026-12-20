@@ -29,7 +29,7 @@ rep("""  MB.BLD_IMG = {};
     tree: 'park_tree_a01.webp', pine: 'park_pine_a01.webp', bush: 'park_bush_a01.webp', bench: 'park_bench_a01.webp', lamp: 'park_lamp_a01.webp', tulip: 'park_tulip_a01.webp',
     sp_start: 'sp_start_a01.webp', sp_jail: 'sp_jail_a01.webp', sp_olympic: 'sp_olympic_a01.webp', sp_train: 'sp_train_a01.webp', sp_key: 'sp_key_a01.webp', sp_hand: 'sp_hand_a01.webp', soil: 'soil_a01.webp',
     dice1: 'dice1_a01.webp', dice2: 'dice2_a01.webp', dice3: 'dice3_a01.webp', dice4: 'dice4_a01.webp', dice5: 'dice5_a01.webp', dice6: 'dice6_a01.webp',
-    arc: 'arc_a01.webp', btn_pink: 'btn_pink_a01.webp', btn_blue: 'btn_blue_a01.webp', btn_cream: 'btn_cream_a01.webp'
+    arc: 'arc_a01.webp', btn_pink: 'btn_pink_a01.webp', btn_blue: 'btn_blue_a01.webp', btn_cream: 'btn_cream_a01.webp' /* 다음: badge_y·badge_r·needle 그림이 생기면 여기에 넣기 (코드는 준비됨) */
   };
   MB.ART_A_NEED = ['sky', 'ground', 'tile'];
   (function () {
@@ -290,32 +290,38 @@ rep("""    draw(dt) {
       }""")
 # 도착 칸 미리 보기: 이모지 대신 둥근 숫자 표 (지금 바늘 칸은 크고 빨갛게)
 rep("""        const txt = `🎲${diceNum}`;
-        c.strokeText(txt, p.x, p.y); c.fillText(txt, p.x, p.y);""", """        const rad = this.U * (isCurAim ? .26 : .17);
+        c.strokeText(txt, p.x, p.y); c.fillText(txt, p.x, p.y);""", """        const _badge = () => { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+        const rad = isCurAim ? Math.max(12, this.U * .3) : Math.max(9, this.U * .21);
         c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = isCurAim ? 10 : 5;
-        c.fillStyle = isCurAim ? '#ff4d5e' : '#ffd54a'; c.strokeStyle = '#fff'; c.lineWidth = isCurAim ? 3.5 : 2.5;
-        c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.3); c.fill(); c.stroke(); c.shadowBlur = 0;
-        c.font = `900 ${Math.max(11, Math.round(rad * 1.15))}px ${FONT}`;
-        c.fillStyle = isCurAim ? '#fff' : '#3a2300';
-        c.fillText(String(diceNum), p.x, p.y + 1);
+        c.fillStyle = isCurAim ? '#ff4d5e' : '#ffc93a'; c.strokeStyle = isCurAim ? '#fff' : '#7a4a00'; c.lineWidth = isCurAim ? 3 : 1.8;
+        const _bA = this.art(), _bIm = _bA && (isCurAim ? _bA.badge_r : _bA.badge_y);
+        if (_bIm) { c.shadowBlur = 0; const bs = rad * 2.5; c.drawImage(_bIm, p.x - bs / 2, p.y - bs / 2, bs, bs); }
+        else { c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.3); c.fill(); c.stroke(); }
+        c.shadowBlur = 0;
+        c.font = `900 ${Math.round(rad * 1.05)}px ${FONT}`;
+        c.fillStyle = isCurAim ? '#fff' : '#4a2a00'; c.lineWidth = 3; c.strokeStyle = isCurAim ? 'rgba(120,0,20,.8)' : 'rgba(255,245,210,.9)'; c.lineJoin = 'round';
+        c.strokeText(String(diceNum), p.x, p.y + 1); c.fillText(String(diceNum), p.x, p.y + 1);
         if (isCurAim) {
-          c.font = `900 ${Math.max(10, Math.round(this.U * .15))}px ${FONT}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.75)'; c.fillStyle = '#fff';
-          const nm = t.n || ''; c.strokeText(nm, p.x, p.y - rad - this.U * .13); c.fillText(nm, p.x, p.y - rad - this.U * .13);
-        }""")
+          c.font = `900 ${Math.max(11, Math.round(this.U * .15))}px ${FONT}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.75)'; c.fillStyle = '#fff';
+          const nm = t.n || ''; c.strokeText(nm, p.x, p.y - rad - 9); c.fillText(nm, p.x, p.y - rad - 9);
+        }
+        c.restore(); };
+        if (this._lmq) this._lmq.push(_badge); else _badge();""")
 rep("""</style>
 </head>""", """/* 내 차례가 아니면 게이지·ROLL·홀짝 숨김 (자리 그대로) */
-body.artA:not(.myRoll) #gauge,body.artA:not(.myRoll) #rollBtn,body.artA:not(.myRoll) #oddBtn,body.artA:not(.myRoll) #evenBtn{visibility:hidden!important;pointer-events:none!important}
+body:not(.myRoll) #gauge,body:not(.myRoll) #rollBtn,body:not(.myRoll) #oddBtn,body:not(.myRoll) #evenBtn{visibility:hidden!important;pointer-events:none!important}
 /* 내 차례: 판 가운데에 작게. 바늘 중심(ROLL 가운데) = (--mx, --my), 아치 폭 = --gw */
-body.artA.myRoll{--rbw:max(60px, calc(var(--gw) * .36));--obw:max(48px, calc(var(--gw) * .25))}
-body.artA.myRoll #actions{transform:none!important;z-index:7!important}
-body.artA.myRoll #gauge{position:fixed!important;left:var(--mx)!important;top:calc(var(--my) - var(--gw) * .5)!important;bottom:auto!important;width:var(--gw)!important;transform:translateX(-50%)!important;z-index:3!important}
-body.artA.myRoll #rollBtn{position:fixed!important;left:var(--mx)!important;top:var(--my)!important;bottom:auto!important;margin:0!important;width:var(--rbw)!important;height:var(--rbw)!important;transform:translate(-50%,-50%)!important;font-size:calc(var(--rbw) * .24)!important;z-index:7!important}
-body.artA.myRoll #rollBtn:active:not(:disabled){transform:translate(-50%,-45%) scale(.96)!important}
-body.artA.myRoll #rollBtn small{font-size:calc(var(--rbw) * .09)!important}
-body.artA.myRoll #oddBtn,body.artA.myRoll #evenBtn{position:fixed!important;top:var(--my)!important;bottom:auto!important;width:var(--obw)!important;height:var(--obw)!important;font-size:calc(var(--obw) * .3)!important;transform:translate(-50%,-50%)!important;z-index:7!important}
-body.artA.myRoll #oddBtn,body.artA.myRoll #evenBtn{top:calc(var(--my) + var(--obw) * .72)!important}
-body.artA.myRoll #oddBtn{left:calc(var(--mx) - var(--gw) * .42)!important}
-body.artA.myRoll #evenBtn{left:calc(var(--mx) + var(--gw) * .42)!important}
-body.artA.myRoll #oddBtn small,body.artA.myRoll #evenBtn small{font-size:calc(var(--obw) * .17)!important}
+body.myRoll{--rbw:max(60px, calc(var(--gw) * .36));--obw:max(48px, calc(var(--gw) * .25))}
+body.myRoll #actions{transform:none!important;z-index:7!important}
+body.myRoll #gauge{position:fixed!important;left:var(--mx)!important;top:calc(var(--my) - var(--gw) * .5)!important;bottom:auto!important;width:var(--gw)!important;transform:translateX(-50%)!important;z-index:3!important}
+body.myRoll #rollBtn{position:fixed!important;left:var(--mx)!important;top:var(--my)!important;bottom:auto!important;margin:0!important;width:var(--rbw)!important;height:var(--rbw)!important;transform:translate(-50%,-50%)!important;font-size:calc(var(--rbw) * .24)!important;z-index:7!important}
+body.myRoll #rollBtn:active:not(:disabled){transform:translate(-50%,-45%) scale(.96)!important}
+body.myRoll #rollBtn small{display:none!important}
+body.myRoll #oddBtn,body.myRoll #evenBtn{position:fixed!important;top:var(--my)!important;bottom:auto!important;width:var(--obw)!important;height:var(--obw)!important;font-size:calc(var(--obw) * .3)!important;transform:translate(-50%,-50%)!important;z-index:7!important}
+body.myRoll #oddBtn,body.myRoll #evenBtn{top:calc(var(--my) + var(--obw) * .72)!important}
+body.myRoll #oddBtn{left:calc(var(--mx) - var(--gw) * .42)!important}
+body.myRoll #evenBtn{left:calc(var(--mx) + var(--gw) * .42)!important}
+body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(var(--obw) * .2))!important}
 </style>
 </head>""")
 
@@ -324,6 +330,55 @@ rep("""    const imgs = await imgsPromise;
     $('select').classList.add('gone'); $('hud').classList.remove('hidden');""",
     """    const imgs = await imgsPromise;
     $('select').classList.add('gone'); $('hud').classList.remove('hidden'); document.body.classList.remove('myRoll');""")
+
+# ---------- 10) GPT 결과검수(v411) 반영 ----------
+# 1 홀드식: 손 뗄 때 바늘 위치를 먼저 저장 (isHolding=false 뒤 curX()가 늘 2를 돌려주던 옛 버그)
+rep("""          if (MB.diceMode === 'hold' && isHolding) { isHolding = false; finishRoll(); }""",
+    """          if (MB.diceMode === 'hold' && isHolding) { const xr = curX(); isHolding = false; finishRoll(false, undefined, xr); }""")
+rep("""        const finishRoll = (useCard, exact) => {
+          if (settled) return;
+          settled = true;
+          if (pp) { pp.classList.add('hidden'); pp.innerHTML = ''; $('gRun').classList.remove('hidden'); [b, oddB, evenB].forEach(el => el.classList.remove('hidden')); }
+          const x = curX();""", """        const finishRoll = (useCard, exact, xFixed) => {
+          if (settled) return;
+          settled = true;
+          if (pp) { pp.classList.add('hidden'); pp.innerHTML = ''; $('gRun').classList.remove('hidden'); [b, oddB, evenB].forEach(el => el.classList.remove('hidden')); }
+          const x = xFixed != null ? xFixed : curX();""")
+# 2 미리보기는 판정을 바꾸지 않는 계산으로 (난수·닌자 헬멧 성장값을 건드리지 않음)
+rep("""    controlOutcomeAI(parity, target) {""", """    /* 미리보기 전용: 추첨·장비 성장 없이 겨눈 숫자와 확률만 */
+    controlPreview(p, parity, x) {
+      const vals = this.allowedValues(parity);
+      let target = vals[0];
+      for (const v of vals) if (Math.abs(v - x) < Math.abs(target - x)) target = v;
+      const half = CONTROL.half, ratio = Math.abs(x - target) / half, hitLim = this.hitRatioFor(p);
+      const pExact = this.builtin ? BUILTIN.diceHuman[ratio <= hitLim ? 'HIT' : (ratio <= CONTROL.goodRatio ? 'GOOD' : 'MISS')] : this.helmetSuccessProb(p);
+      return { parity, target, pExact };
+    }
+    controlOutcomeAI(parity, target) {""")
+rep("""          const out = this.g.controlOutcome(me, parity, x);""", """          const out = this.g.controlPreview(me, parity, x);""")
+rep("""          this.arcNeedle(x); const out = this.g.controlOutcome(this.g.players[0], parity, x);""", """          this.arcNeedle(x); const out = this.g.controlPreview(this.g.players[0], parity, x);""")
+# 5 겨누는 중에는 옛 2~12 표시(reach)를 안 그림 (홀짝·블록을 반영한 aimMap 하나만)
+rep("""    drawReach(c) {
+      const r = this.reach; if (!r) return;""", """    drawReach(c) {
+      const r = this.reach; if (!r) return;
+      if (this.aimMap && r.dest == null) return;""")
+# 10 판 크기 계산에서 게이지·버튼 제외 (숨겨져 있거나 판 가운데에 떠 있음)
+rep("""      ['gauge', 'actions', 'gLive'].forEach(id => {""", """      ['gLive'].forEach(id => { /* 게이지·버튼은 내 차례에만 판 가운데에 떠서 판 크기 계산에서 뺌 */""")
+
+# 11) 바늘: 금색 바늘 그림 (종호 님 15:56 "코드로 대충 그리지말라고")
+rep("""      h += `<line id="gArcN" x1="150" y1="150" x2="150" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="150" cy="150" r="12" fill="#e23cc0" stroke="#ffd24a" stroke-width="3.5"/>`;""", """      const NDL = MB.ART_A && MB.ART_A.needle;
+      if (ARC && NDL) {
+        const nh = R + 10, nw = nh * NDL.naturalWidth / NDL.naturalHeight, hub = MB.ART_A.needleHub || .93;
+        h += `<image id="gArcN" data-img="1" href="${NDL.src}" x="${(150 - nw / 2).toFixed(1)}" y="${(150 - nh * hub).toFixed(1)}" width="${nw.toFixed(1)}" height="${nh.toFixed(1)}" transform="rotate(0 150 150)"/>`;
+      } else {
+      h += `<line id="gArcN" x1="150" y1="150" x2="150" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="150" cy="150" r="12" fill="#e23cc0" stroke="#ffd24a" stroke-width="3.5"/>`;
+      }""")
+rep("""    arcNeedle(x) { const n = $('gArcN'); if (!n) return; const p = this.arcPt(x, (this._arcR || 115) + 3); n.setAttribute('x2', p[0]); n.setAttribute('y2', p[1]); }""",
+    """    arcNeedle(x) { const n = $('gArcN'); if (!n) return;
+      if (n.dataset && n.dataset.img) { const a = Math.PI * (1 - (x - 2) / 10); n.setAttribute('transform', `rotate(${(90 - a * 180 / Math.PI).toFixed(2)} 150 150)`); return; }
+      const p = this.arcPt(x, (this._arcR || 115) + 3); n.setAttribute('x2', p[0]); n.setAttribute('y2', p[1]); }""")
 
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')
