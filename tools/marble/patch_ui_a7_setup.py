@@ -22,9 +22,9 @@ def rep(a, b, count=1):
 HTML = '''
     <div id="smC">
       <div class="smc-wrap">
-        <div class="smc-head smc-pan">
+        <div class="smc-head">
           <img id="smcFace" src="" alt="">
-          <div class="smc-ht"><b id="smcName"></b><span>대전 준비</span></div>
+          <div class="smc-ht"><b>대전 준비</b><span id="smcName"></span></div>
         </div>
         <div class="smc-left">
           <div class="smc-pan smc-maps">
@@ -35,7 +35,7 @@ HTML = '''
             </div>
           </div>
           <div class="smc-pan smc-abil" id="smcAbil">
-            <div class="smc-lab" id="smcAbilLab">능력</div>
+            <div class="smc-lab smc-abtop"><span id="smcAbilLab">능력</span><em>자세히 보기</em></div>
             <div class="smc-abrow" id="smcAbRow"></div>
           </div>
         </div>
@@ -54,7 +54,7 @@ HTML = '''
             <div class="smc-lt"><i>컴퓨터 실력</i><b id="smcAi"></b></div>
             <button class="smc-chg" id="smcAiChg">바꾸기</button>
           </div>
-          <div class="smc-pan smc-line">
+          <div class="smc-pan smc-line" id="smcRuleLine">
             <img id="smcRuleImg" src="art/setup/ic_ability_a01.webp" alt="">
             <div class="smc-lt"><i>규칙</i><b id="smcRule"></b></div>
             <button class="smc-chg" id="smcRuleChg">바꾸기</button>
@@ -70,7 +70,7 @@ HTML = '''
           <div class="smc-aitop"><img src="art/setup/ic_robot_a01.webp" alt=""><b>컴퓨터 실력</b></div>
           <div class="smc-aigrid" id="smcAiGrid"></div>
           <div class="smc-aidesc" id="smcAiDesc"></div>
-          <button class="smc-go smc-aiok" id="smcAiOk">확인</button>
+          <button class="smc-back smc-aiok" id="smcAiOk">닫기</button>
         </div>
       </div>
     </div>
@@ -96,7 +96,8 @@ JS = r'''
       $('smcRule').textContent = bi ? '캐릭터 능력' : '아이템 장착';
       $('smcRuleImg').src = bi ? 'art/setup/ic_ability_a01.webp' : 'art/setup/ic_items_a01.webp';
       $('smcRuleChg').style.display = MB.ITEM_RULE_OPEN ? '' : 'none';
-      $('smcAbilLab').textContent = bi ? `${ch.name} 능력` : '장착 아이템';
+      $('smcRuleLine').style.display = MB.ITEM_RULE_OPEN ? '' : 'none';
+      $('smcAbilLab').textContent = bi ? `${ch.name}의 능력` : '장착 아이템';
       $('smcAbRow').innerHTML = bi && ch.icons
         ? (ch.skills4 || []).map((k, n) => `<div class="smc-ab" style="--c:${MB.BI_SLOTS[n][1]}"><img src="${ch.icons[n]}" alt=""><b>${k[0]}</b></div>`).join('')
         : pickedItems.slice(0, 4).map(id => MB.ITEMS[id] ? `<div class="smc-ab"><span class="smc-it">${MB.itemSvg(id, 34)}</span><b>${MB.ITEMS[id].name}</b></div>` : '').join('');
@@ -107,12 +108,16 @@ JS = r'''
       const al = MB.AI_LEVELS[selectedAiLv];
       $('smcAiDesc').textContent = `${al.id}단계 ${al.name} — ${selectedRule === 'builtin' ? KID[al.id] : al.desc}`;
       $('smcAiGrid').querySelectorAll('[data-smc-lv]').forEach(b => b.onclick = () => {
-        ensureAiBar(); const t = $('aiLvBar').children[+b.dataset.smcLv - 1]; if (t) t.click(); smc.render(); smc.renderAi();
+        const id = +b.dataset.smcLv; if (!MB.AI_LEVELS[id]) return;
+        selectedAiLv = id; MB.sfx('click');
+        try { localStorage.setItem('mb_ai_level', String(id)); } catch (e) {}
+        renderAiBar(); renderDeckPreview(); smc.render(); smc.renderAi();
       });
     };
     document.querySelectorAll('#smC [data-smc-map]').forEach(e => e.onclick = () => { const t = $('mapBar').querySelector(`[data-map="${e.dataset.smcMap}"]`); if (t) t.click(); smc.render(); });
     document.querySelectorAll('#smC [data-smc-mode]').forEach(e => e.onclick = () => { const t = $('modeBar').querySelector(`[data-mode="${e.dataset.smcMode}"]`); if (t) t.click(); smc.render(); });
-    document.querySelectorAll('#smC [data-smc-look]').forEach(b => b.onclick = ev => { ev.stopPropagation(); MB.sfx('click'); MB._smLook = { bi: MB._fromBi }; MB.openMapTheater(b.dataset.smcLook); });
+    document.querySelectorAll('#smC [data-smc-look]').forEach(b => b.onclick = ev => { ev.stopPropagation(); MB.sfx('click'); MB._smLook = { bi: MB._fromBi };
+      Promise.resolve(MB.openMapTheater(b.dataset.smcLook)).then(() => { if (MB._smLook && !document.getElementById('demo3dBar')) { const k = MB._smLook; MB._smLook = null; MB._fromBi = k.bi; openStartModal(); } }); });
     /* 판 미리보기를 닫으면 설정 창으로 돌아오기 (원래는 예전 첫 화면으로 갔음) */
     document.addEventListener('click', e => { if (MB._smLook && e.target.closest && e.target.closest('#d3Close')) { const k = MB._smLook; MB._smLook = null; setTimeout(() => { MB._fromBi = k.bi; openStartModal(); }, 0); } }, true);
     $('smcAiChg').onclick = () => { MB.sfx('click'); ensureAiBar(); $('smcAiWin').classList.remove('hidden'); smc.renderAi(); };
@@ -128,6 +133,14 @@ JS = r'''
     $('biSet').addEventListener('click', () => { MB._fromSm = false; });
     new MutationObserver(() => { if (!$('startModal').classList.contains('hidden')) smc.render(); else $('smcAiWin').classList.add('hidden'); })
       .observe($('startModal'), { attributes: true, attributeFilter: ['class'] });
+    /* 폰 뒤로 가기: 설정 창이 열려 있으면 작은 창 닫기 → 설정 창 닫기(돌아가기와 같음) */
+    new MutationObserver(() => { if (!$('startModal').classList.contains('hidden') && !(history.state && history.state.smc)) { try { history.pushState({ smc: 1 }, ''); } catch (e) {} } })
+      .observe($('startModal'), { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('popstate', () => {
+      if ($('startModal').classList.contains('hidden')) return;
+      if (!$('smcAiWin').classList.contains('hidden')) { $('smcAiWin').classList.add('hidden'); try { history.pushState({ smc: 1 }, ''); } catch (e) {} return; }
+      $('smcBack').click();
+    });
     MB.smcRender = smc.render;
   }
 '''
@@ -147,11 +160,11 @@ CSS = r'''
 #smC .smc-head{order:0}#smC .smc-maps{order:1}#smC .smc-modes{order:2}#smC .smc-line{order:3}#smC .smc-abil{order:4}#smC .smc-foot{order:5}
 #smC .smc-pan{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:6px 8px 11px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 8px 11px stretch}
 #smC .smc-lab{font-size:13px;font-weight:900;line-height:16px;color:#4a5875;margin:0 2px 3px}
-#smC .smc-head{flex:none;display:flex;align-items:center;gap:10px;height:62px;padding:0 4px}
-#smC .smc-head img{width:44px;height:44px;object-fit:cover;object-position:50% 12%;border-radius:8px;background:#dbe6f3}
-#smC .smc-ht b{display:block;font-size:19px;font-weight:900;line-height:22px}
-#smC .smc-ht span{font-size:13px;font-weight:800;color:#4a5875}
-#smC .smc-maps{flex:1 1 150px;min-height:128px;display:flex;flex-direction:column;padding:2px 2px 0}
+#smC .smc-head{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 4px}
+#smC .smc-head img{width:46px;height:46px;object-fit:cover;object-position:50% 12%;border-radius:10px;background:#dbe6f3;box-shadow:0 2px 0 #20304B}
+#smC .smc-ht b{display:block;font-size:20px;font-weight:900;line-height:24px;color:#fff;text-shadow:0 2px 0 #20304B}
+#smC .smc-ht span{display:block;font-size:15px;font-weight:900;line-height:19px;color:#fff;text-shadow:0 2px 0 #20304B}
+#smC .smc-maps{flex:1 1 174px;min-height:140px;display:flex;flex-direction:column;padding:2px 2px 0}
 #smC .smc-maprow{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #smC .smc-map{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;border-radius:10px;padding:0 0 4px;
   border-style:solid;border-color:transparent;border-width:4px 6px 8px;border-image:none}
@@ -160,8 +173,8 @@ CSS = r'''
 #smC .smc-map b{font-size:16px;font-weight:900;line-height:20px}
 #smC .smc-map.sel b{color:#fff;text-shadow:0 1px 0 #20304B}
 #smC .smc-look{position:absolute;top:-2px;right:-2px;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer}
-#smC .smc-look img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(32,48,75,.35))}
-#smC .smc-modes{flex:none;padding:2px 2px 0}
+#smC .smc-look img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(32,48,75,.35))}
+#smC .smc-modes{flex:none;height:104px;padding:2px 2px 0}
 #smC .smc-moderow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #smC .smc-mode{height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;
   border-style:solid;border-color:transparent;border-width:4px 6px 8px}
@@ -174,14 +187,16 @@ CSS = r'''
 #smC .smc-lt{flex:1;min-width:0}
 #smC .smc-lt i{display:block;font-style:normal;font-size:13px;font-weight:800;color:#4a5875;line-height:16px}
 #smC .smc-lt b{display:block;font-size:16px;font-weight:900;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#smC .smc-chg{flex:none;height:48px;min-width:76px;padding:0 6px;font-size:14px;font-weight:900;color:#fff;cursor:pointer;background:none;text-shadow:0 1px 0 #20304B;
-  border-style:solid;border-color:transparent;border-width:4px 6px 8px;border-image:url(art/ui/k_panel_blue_a01.png) 24 28 32 fill / 4px 6px 8px stretch}
-#smC .smc-abil{flex:none;height:76px;padding:0 2px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+#smC .smc-chg{flex:none;height:48px;min-width:76px;padding:0 6px;font-size:14px;font-weight:900;color:#20304B;cursor:pointer;background:none;
+  border-style:solid;border-color:transparent;border-width:4px 6px 8px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 4px 6px 8px stretch;filter:drop-shadow(0 1px 0 rgba(32,48,75,.25))}
+#smC .smc-abil{flex:none;height:112px;padding:2px 2px 0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
+#smC .smc-abtop{display:flex;justify-content:space-between;align-items:baseline}
+#smC .smc-abtop em{font-style:normal;font-size:13px;font-weight:900;color:#2a7fc9}
 #smC .smc-abil .smc-lab{margin-bottom:1px}
-#smC .smc-abrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#smC .smc-ab{display:flex;align-items:center;gap:4px;min-width:0;height:36px}
-#smC .smc-ab img,#smC .smc-ab .smc-it{width:34px;height:34px;flex:none;object-fit:contain;display:grid;place-items:center}
-#smC .smc-ab b{font-size:11.5px;font-weight:900;line-height:13px;word-break:keep-all;overflow:hidden;max-height:26px}
+#smC .smc-abrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:auto 0}
+#smC .smc-ab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#smC .smc-ab img,#smC .smc-ab .smc-it{width:36px;height:36px;flex:none;object-fit:contain;display:grid;place-items:center}
+#smC .smc-ab b{font-size:13px;font-weight:900;line-height:16px;text-align:center;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #smC .smc-foot{flex:none;display:flex;gap:8px;height:60px}
 #smC .smc-back,#smC .smc-go{height:60px;padding:0;font-size:17px;font-weight:900;color:#20304B;cursor:pointer;background:none;
   border-style:solid;border-color:transparent;border-width:5px 8px 11px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 5px 8px 11px stretch}
@@ -206,10 +221,10 @@ CSS = r'''
   #smC .smc-wrap{gap:5px;padding-top:4px}
   #smC .smc-head{height:52px}#smC .smc-head img{width:38px;height:38px}
   #smC .smc-mode{height:62px}#smC .smc-mode img{height:32px}
-  #smC .smc-line{height:60px}#smC .smc-abil{height:66px}
+  #smC .smc-line{height:60px}#smC .smc-abil{height:92px}#smC .smc-modes{height:94px}
   #smC .smc-foot,#smC .smc-back,#smC .smc-go{height:56px}
 }
-@media (max-width:340px){#smC .smc-mode b{font-size:13px}#smC .smc-chg{min-width:64px;font-size:13px}#smC .smc-ab b{display:none}#smC .smc-ab{justify-content:center}}
+@media (max-width:340px){#smC .smc-mode b{font-size:13px}#smC .smc-chg{min-width:64px;font-size:13px}#smC .smc-ab b{font-size:12px}}
 /* 가로: 왼쪽 45% 판·캐릭터, 오른쪽 55% 나머지 */
 @media (orientation:landscape) and (max-height:560px){
   #smC .smc-wrap{max-width:900px;display:grid;grid-template-columns:45fr 55fr;grid-template-rows:auto 1fr auto;gap:6px 10px;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
@@ -217,11 +232,16 @@ CSS = r'''
   #smC .smc-left,#smC .smc-right{display:flex;flex-direction:column;gap:6px;min-height:0}
   #smC .smc-maps{flex:1 1 auto;min-height:0}
   #smC .smc-mode{height:62px}#smC .smc-mode img{height:32px}
-  #smC .smc-line{height:60px}#smC .smc-abil{height:64px}
+  #smC .smc-line{height:60px}#smC .smc-abil{height:88px}#smC .smc-modes{height:96px}
   #smC .smc-foot{grid-column:1/-1;height:54px}#smC .smc-back,#smC .smc-go{height:54px}
   #smC .smc-foot .smc-back{flex:0 0 calc(45% - 5px)}
 }
 '''
+# 판 미리보기 단추 글자 이모지 빼기 (GPT 검수 2026-12-21, 9768행 근처)
+rep(">🐢 0.5x</button>\n        <button id=\"d3Replay\" style=\"flex:1.4;background:#d97706;color:#fff;border-radius:8px;padding:7px;font-weight:900;\">🔄 다시보기</button>\n        <button id=\"d3Close\" style=\"flex:1;background:#ef4444;color:#fff;border-radius:8px;padding:7px;font-weight:900;\">✕ 닫기</button>",
+    ">0.5배 빠르기</button>\n        <button id=\"d3Replay\" style=\"flex:1.4;background:#d97706;color:#fff;border-radius:8px;padding:7px;font-weight:900;\">다시 보기</button>\n        <button id=\"d3Close\" style=\"flex:1;background:#ef4444;color:#fff;border-radius:8px;padding:7px;font-weight:900;\">닫기</button>", 2)
+rep("e.target.textContent = view.speed <= 0.5 ? '🐢 0.5x' : '▶️ 1x';", "e.target.textContent = view.speed <= 0.5 ? '0.5배 빠르기' : '1배 빠르기';", 2)
+rep("setTxt('✅ 시연 완료!', '[🔄 다시보기]로 언제든 다시 볼 수 있어요.');", "setTxt('미리보기 끝', '다시 보기를 누르면 처음부터 볼 수 있어요.');")
 i = s.index('</style>')
 s = s[:i] + CSS + s[i:]
 open(path, 'w', encoding='utf-8').write(s)
