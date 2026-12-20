@@ -92,5 +92,5 @@
       return { seed: sd, pols, place, rounds: G.round, mainT: G.pls.map(p => { const c = traitsOf(p.board); return TY.slice().sort((a, b) => c[b] - c[a])[0]; }), lvl: G.pls.map(p => p.lvl) };
     }
   };
-  window.BAL = { GEM, DUEL: DUELH, TFT: TFTH, ERR, mulberry32 };
+  window.BAL = { GEM, DUEL: DUELH, TFT: TFTH, ERR, mulberry32, drain };
 })();
