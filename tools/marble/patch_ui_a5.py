@@ -154,5 +154,37 @@ rep("""</style>
 </head>""", CSS + """</style>
 </head>""")
 
+# ---------- GPT 결과검수(d8e35ed) 반영 ----------
+# 규칙을 바꿨다 돌아와도 고른 캐릭터를 규칙별로 기억
+rep("""  const fixPickedForRule = () => { if (!ruleChars().some(c => c.id === picked)) picked = ruleChars()[0].id; };""",
+    """  const fixPickedForRule = () => {
+    if (ruleChars().some(c => c.id === picked)) { try { localStorage.setItem('mb_pick_' + selectedRule, picked); } catch (e) {} return; }
+    let last = null; try { last = localStorage.getItem('mb_pick_' + selectedRule); } catch (e) {}
+    picked = (last && ruleChars().some(c => c.id === last)) ? last : ruleChars()[0].id;
+  };""")
+rep("""    $('biStrip').querySelectorAll('[data-bi]').forEach(b => b.onclick = () => { picked = b.dataset.bi; MB.sfx('skill'); renderBiWin(true); renderDeckPreview(); });""",
+    """    $('biStrip').querySelectorAll('[data-bi]').forEach(b => b.onclick = () => { picked = b.dataset.bi; try { localStorage.setItem('mb_pick_builtin', picked); } catch (e) {} MB.sfx('skill'); renderBiWin(true); renderDeckPreview(); });""")
+# 설정 창 닫기: 돌아갈 곳을 읽고 바로 지움, 글자 '돌아가기'
+rep("""  $('cancelStartModalBtn').onclick = () => { MB.sfx('click'); $('startModal').classList.add('hidden'); if (MB._fromBi && selectedRule === 'builtin') openBiWin(); };""",
+    """  $('cancelStartModalBtn').onclick = () => { MB.sfx('click'); $('startModal').classList.add('hidden'); const back = MB._fromBi; MB._fromBi = false; if (back && selectedRule === 'builtin') openBiWin(); };""")
+rep(""">취소</button>""", """>돌아가기</button>""")
+# 능력이 아래에 더 있으면 알려 주기
+rep("""    if (pop) $('biList').scrollTop = 0;""", """    if (pop) $('biList').scrollTop = 0;
+    { const L = $('biList'), upd = () => L.classList.toggle('more', L.scrollHeight - L.scrollTop - L.clientHeight > 6);
+      L.onscroll = upd; requestAnimationFrame(upd); }""")
+# 루핀 황금 열쇠 설명 (GPT 문구)
+rep("""['황금 열쇠', '같은 줄 친구 땅을 억지로 사요 (친구 땅은 늘 싸게 사요)', '가끔']""",
+    """['황금 열쇠', '같은 줄의 상대 땅을 살 수 있어요. 살 때는 늘 할인돼요', '가끔']""")
+rep("""</style>
+</head>""", """#biWin .bw-list{position:relative}
+#biWin .bw-list.more::after{content:'아래로 밀면 능력이 더 있어요';position:sticky;display:block;bottom:-2px;margin-top:-22px;height:22px;line-height:22px;text-align:center;font-size:12px;font-weight:900;color:#fff;background:rgba(34,48,79,.78)}
+#biWin .bw-go{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:19px!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important}
+#biWin .bw-go small{font-size:12px!important;line-height:16px!important}
+#biWin .bw-common{border-style:solid!important;border-color:transparent!important;border-width:6px 8px 10px!important;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 6px 8px 10px stretch!important;gap:0!important}
+#biWin .bw-cm{border:0!important;border-image:none!important;min-height:44px}
+#biWin .bw-cm + .bw-cm{border-left:1px solid rgba(34,48,79,.14)!important}
+</style>
+</head>""")
+
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')
