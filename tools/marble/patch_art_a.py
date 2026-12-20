@@ -35,7 +35,7 @@ rep("""  MB.BLD_IMG = {};
   (function () {
     const m = {};
     Object.entries(MB.ART_A_FILES).forEach(([k, f]) => { m[k] = 'art/a/' + f; });
-    MB.loadImages(m).then(r => Promise.all(Object.values(r).map(im => (im.naturalWidth && im.decode) ? im.decode().catch(() => {}) : null)).then(() => r))
+    MB.loadImages(m).then(r => Promise.all(Object.values(r).map(im => (im.naturalWidth && im.decode) ? Promise.race([im.decode().catch(() => {}), new Promise(z => setTimeout(z, 600))]) : null)).then(() => r)) /* decode()가 끝나지 않는 브라우저가 있음(2026-12-20 PC 앱 브라우저에서 확인) → 0.6초까지만 기다림 */
       .then(r => {
         const ok = k => r[k] && r[k].naturalWidth > 0;
         if (!MB.ART_A_NEED.every(ok)) return;
@@ -318,6 +318,12 @@ body.artA.myRoll #evenBtn{left:calc(var(--mx) + var(--gw) * .42)!important}
 body.artA.myRoll #oddBtn small,body.artA.myRoll #evenBtn small{font-size:calc(var(--obw) * .17)!important}
 </style>
 </head>""")
+
+# 새 게임을 시작할 때 이전 판의 '내 차례' 표시가 남지 않게
+rep("""    const imgs = await imgsPromise;
+    $('select').classList.add('gone'); $('hud').classList.remove('hidden');""",
+    """    const imgs = await imgsPromise;
+    $('select').classList.add('gone'); $('hud').classList.remove('hidden'); document.body.classList.remove('myRoll');""")
 
 open(path, 'w', encoding='utf-8').write(s)
 print('ok')

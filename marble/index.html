@@ -7266,7 +7266,7 @@ body.artA.myRoll #oddBtn small,body.artA.myRoll #evenBtn small{font-size:calc(va
   (function () {
     const m = {};
     Object.entries(MB.ART_A_FILES).forEach(([k, f]) => { m[k] = 'art/a/' + f; });
-    MB.loadImages(m).then(r => Promise.all(Object.values(r).map(im => (im.naturalWidth && im.decode) ? im.decode().catch(() => {}) : null)).then(() => r))
+    MB.loadImages(m).then(r => Promise.all(Object.values(r).map(im => (im.naturalWidth && im.decode) ? Promise.race([im.decode().catch(() => {}), new Promise(z => setTimeout(z, 600))]) : null)).then(() => r)) /* decode()가 끝나지 않는 브라우저가 있음(2026-12-20 PC 앱 브라우저에서 확인) → 0.6초까지만 기다림 */
       .then(r => {
         const ok = k => r[k] && r[k].naturalWidth > 0;
         if (!MB.ART_A_NEED.every(ok)) return;
@@ -9611,7 +9611,7 @@ body.artA.myRoll #oddBtn small,body.artA.myRoll #evenBtn small{font-size:calc(va
 
   async function start(mine, mode, items, mapMode, subOpts, buyAngel) {
     const imgs = await imgsPromise;
-    $('select').classList.add('gone'); $('hud').classList.remove('hidden');
+    $('select').classList.add('gone'); $('hud').classList.remove('hidden'); document.body.classList.remove('myRoll');
     const isBuiltin = Boolean(MB.CHARS[mine] && MB.CHARS[mine].builtin);
     const allIds = Object.keys(MB.CHARS).filter(id => Boolean(MB.CHARS[id].builtin) === isBuiltin);
     const others = allIds.filter(id => id !== mine);
