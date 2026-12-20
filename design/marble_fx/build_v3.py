@@ -22,6 +22,6 @@ B={
 VIC={'A':[['moru','L',2],['lupin','R',0],['tongtong','R',1]],
      'B':[['moru','L',3],['lupin','R',0],['tongtong','R',1]],
      'C':[['moru','L',3],['lupin','R',0],['tongtong','R',2]]}
-tpl=open('tpl_v3.html').read()
+tpl=open('tpl_v4.html').read()
 html=tpl.replace('__I__',json.dumps(IMG)).replace('__B__',json.dumps(B)).replace('__V__',json.dumps(VIC))
-open('marble_magnet_board_v3.html','w').write(html); print(len(html))
+open('marble_magnet_board_v4.html','w').write(html); print(len(html))
