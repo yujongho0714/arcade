@@ -32804,8 +32804,8 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 /* [v422] 발라트로식 계산 띠 — 단어 대박(wordatro)의 파란 점수 x 빨간 배수 상자를 그대로 옮김 (내 공격만) */
 #online-ov .rdx-bal{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;z-index:66;pointer-events:none;font-family:var(--jd-pfont,'Jua'),sans-serif;animation:rdxBalIn .14s ease-out}
 #online-ov .rdx-bal.bye{animation:rdxBalOut .3s ease-in forwards}
-#online-ov .rdx-bal .bx{position:relative;width:104px;padding:2px 3px 3px;border:3px solid #2a1838;box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),0 4px 0 #2a1838;text-align:center}
-#online-ov .rdx-bal .bx.m{width:96px}
+#online-ov .rdx-bal .bx{position:relative;min-width:104px;box-sizing:border-box;padding:2px 3px 3px;border:3px solid #2a1838;box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),0 4px 0 #2a1838;text-align:center}
+#online-ov .rdx-bal .bx.m{min-width:96px}
 #online-ov .rdx-bal .bx.p{background:#5c97c9}#online-ov .rdx-bal .bx.m{background:#d96a85}
 #online-ov .rdx-bal .bx i{display:block;font-style:normal;font-size:11px;line-height:13px;color:#fff}
 #online-ov .rdx-bal .bx b{display:block;font-weight:400;background:#fff;border:3px solid #2a1838;font-size:26px;line-height:30px;white-space:nowrap}
@@ -32817,6 +32817,9 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 @keyframes rdxMl{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 @keyframes rdxBalIn{0%{opacity:0;transform:translate(-50%,-8px) scale(.9)}100%{opacity:1;transform:translate(-50%,0)}}
 @keyframes rdxBalOut{to{opacity:0;transform:translate(-50%,-10px)}}
+#online-ov .rdx-bal .bx.p.tot{background:#e0a12a}#online-ov .rdx-bal .bx.p.tot b{color:#7a4a00}
+#online-ov .rdx-bal .bx.m.dim{opacity:.55;transition:opacity .2s}
+#online-ov .rdx-bal .bx b{font-variant-numeric:tabular-nums}
 #online-ov .wgrd-boss .rdx-emb.glow .rdx-l{filter:brightness(1.35) drop-shadow(0 0 3px #ffe26a)}
 </style>
 <script id="rdx-v419-js">
@@ -32854,16 +32857,27 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         partNum: 40, maxLetters: 16,
         /* [v422] 발라트로식 (종호 님 17:01 "데미지도 글자 한개당 데미지가 박혀야지 그리고 그 내가 말한 발라트로 스타일", GPT 검수 반영)
            글자마다 실제 데미지의 65%를 나눠 박고, 배수가 하나씩 오른 뒤 마지막 강타에 나머지 35% */
-        letterShare: 0.65, multStep: 130, multPad: 90, balHold: 520
+        letterShare: 0.65, multStep: 130, multPad: 90, balHold: 520,
+        /* [v423] 점수 롤링 (종호 님 17:19 "뭔가 점수 롤링해서 오르게 해줘야지"): 숫자가 굴러 올라가는 시간 */
+        rollChip: 150, rollMult: 120, rollTotal: 520
     };
     /* 서버 calcDmg와 같은 콤보 단계 (콤보 3·5·7) — 화면 배수 표시에만 씀 */
     const STIER = c => c >= 7 ? 3 : c >= 5 ? 2 : c >= 3 ? 1 : 0, TK = [1, 1.3, 1.6, 2.1];
     const fmtM = v => 'x' + (Math.round(v * 100) / 100);
     /* 계산 띠: 파란 점수(기본 칩) x 빨간 배수 — 하나만, 새 공격이 오면 새로 씀 */
-    const BAL = { el: null, tok: 0, t: 0,
-        start(st){ clearTimeout(this.t); if(this.el) this.el.remove(); const e = document.createElement('div'); e.className = 'rdx-bal';
+    const BAL = { el: null, tok: 0, t: 0, v: { p: 0, m: 1 }, raf: { p: 0, m: 0 },
+        start(st){ clearTimeout(this.t); if(this.el) this.el.remove(); this.v = { p: 0, m: 1 }; cancelAnimationFrame(this.raf.p); cancelAnimationFrame(this.raf.m); const e = document.createElement('div'); e.className = 'rdx-bal';
             e.innerHTML = '<div class="bx p"><i>점수</i><b>0</b></div><span class="xx">x</span><div class="bx m"><i>배수</i><b>x1</b></div>'; st.appendChild(e); this.el = e; return ++this.tok; },
         set(tok, k, v){ if(tok !== this.tok || !this.el) return; const b = this.el.querySelector(k === 'p' ? '.bx.p b' : '.bx.m b'); b.textContent = v; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); },
+        /* 숫자 굴리기: 지금 보이는 값에서 목표까지 ms 동안 촤라락 (처음 빠르고 끝에 천천히) */
+        roll(tok, k, to, ms, done){ if(tok !== this.tok || !this.el) return; const b = this.el.querySelector(k === 'p' ? '.bx.p b' : '.bx.m b'), from = this.v[k], t0 = performance.now();
+            const show = v => { b.textContent = k === 'p' ? Math.round(v).toLocaleString() : fmtM(v); };
+            this.v[k] = to; cancelAnimationFrame(this.raf[k]); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+            const step = now => { if(tok !== this.tok || !b.isConnected) return; const q = Math.max(0, Math.min(1, (now - t0) / ms))   /* 화면 시각이 시작보다 살짝 이르면 숫자가 거꾸로 내려갔음 */, e = 1 - Math.pow(1 - q, 3);
+                show(from + (to - from) * e); if(q < 1) this.raf[k] = requestAnimationFrame(step); else if(done) done(); };
+            this.raf[k] = requestAnimationFrame(step); },
+        total(tok, d){ if(tok !== this.tok || !this.el) return; const p = this.el.querySelector('.bx.p'); p.classList.add('tot'); p.querySelector('i').textContent = '합계';
+            this.el.querySelector('.bx.m').classList.add('dim'); this.roll(tok, 'p', d, RX.rollTotal, () => this.end(tok)); },
         label(tok, t){ if(tok !== this.tok || !this.el) return; const m = this.el.querySelector('.bx.m'); m.querySelectorAll('.ml').forEach(x => x.remove()); const l = document.createElement('div'); l.className = 'ml'; l.textContent = t; m.appendChild(l); setTimeout(() => l.remove(), 620); },
         end(tok){ if(tok !== this.tok || !this.el) return; const e = this.el; this.t = setTimeout(() => { if(e !== this.el) return; e.classList.add('bye'); setTimeout(() => { e.remove(); if(this.el === e) this.el = null; }, 320); }, RX.balHold); }
     };
@@ -33008,7 +33022,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                     Lt.remove(); Lt.style.cssText = `width:${lp}px;height:${lp}px;background-image:url(${A + S0.f});font-size:${Math.round(fsz)}px`; Lt.classList.add('rdx-in'); E.appendChild(Lt); layer.appendChild(E); embeds.push(E);
                     play(layer, SH.emb, ex, ey, lp * 0.9);
                     cum += parts[i];
-                    if(mine && btok){ chipSum += chips[i]; BAL.set(btok, 'p', chipSum.toLocaleString()); }
+                    if(mine && btok){ chipSum += chips[i]; BAL.roll(btok, 'p', chipSum, RX.rollChip); }
                     if(!last || mine){
                         play(ov, SH.small, b.x, b.y, lp * 1.5);
                         try{ WG.sfx(['r_hit1', 'r_hit2', 'r_hit3'][i % 3]); }catch(e){}
@@ -33016,7 +33030,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                             freezeBoss(RX.letterStop); bossEl.classList.remove('rdx-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rdx-flinch'); setTimeout(() => bossEl.classList.remove('rdx-flinch'), RX.letterStop + 30); }
                         if(!last) return;
                         /* [v422] 마지막 글자까지 박힌 뒤: 배수가 하나씩 오르고(박힌 글자가 같이 밝아짐) → 강타 */
-                        let mm = 1; steps.forEach((s, k) => setTimeout(() => { if(!bossEl.isConnected) return; mm *= s[1]; BAL.set(btok, 'm', fmtM(mm)); BAL.label(btok, s[0] + ' ' + fmtM(s[1]));
+                        let mm = 1; steps.forEach((s, k) => setTimeout(() => { if(!bossEl.isConnected) return; mm *= s[1]; BAL.roll(btok, 'm', mm, RX.rollMult); BAL.label(btok, s[0] + ' ' + fmtM(s[1]));
                             embeds.forEach(E2 => E2.classList.toggle('glow', k % 2 === 0)); try{ WG.sfx('point'); }catch(e){} }, RX.multStep * (k + 0.5)));
                         setTimeout(() => { embeds.forEach(E2 => E2.classList.add('glow')); slam(); }, slamDelay);
                         return;
@@ -33039,7 +33053,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
                     putHp(HP.target); HP.shown = HP.target; HP.until = 0; HP.disp = null;
                     if(!mine){ try{ WG.raidAnim('hurt'); }catch(e){} setTimeout(() => embeds.forEach(E2 => E2.remove()), 200); }
                     afterHit(f, { cx: p.x, cy: p.y });
-                    if(mine && btok){ try{ WG.sfx('r_slam'); }catch(e){} BAL.end(btok); }
+                    if(mine && btok){ try{ WG.sfx('r_slam'); }catch(e){} BAL.total(btok, D); }   /* [v423] 마지막엔 점수 상자가 합계까지 굴러 올라감 */
                     }
                 }, fl);
             }, fireAt);
