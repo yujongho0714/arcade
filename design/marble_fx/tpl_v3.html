@@ -63,19 +63,19 @@ function beamTo(bm,ox,oy,tx,ty){const dx=tx-ox,dy=ty-oy,len=Math.hypot(dx,dy),an
 async function play(){
   const my=++run; reset(); document.body.classList.add('playing');
   const b=BD[T], [lx,ly]=b.L[0], lw=b.lw, piece=lw*.62;
-  const vs=VIC[T].map(([c,side,k])=>{const p=b[side][k]; const e=el(I[c],p[0],p[1]+4,piece); e.style.zIndex=5; return {c,side,k,x:p[0],y:p[1],e,path:pathOf(b,side,k)};});
+  const vs=VIC[T].map(([c,side,k])=>{const p=b[side][k]; const e=el(I[c],p[0],p[1]+4,piece); e.style.zIndex=Math.round(p[1]+4); return {c,side,k,x:p[0],y:p[1],e,path:pathOf(b,side,k)};});
   const names=vs.map(v=>NM[v.c]).join('·'), lc=names.charCodeAt(names.length-1), jo=(lc>=0xAC00&&lc<=0xD7A3&&(lc-0xAC00)%28)?'을':'를';
   document.getElementById('ds').innerHTML=`뇌온이 랜드마크를 지었어요! 앞뒤 4칸 안에 있는 <b>${names}</b>${jo} 끌어와요`;
   const gx=(lx*2+vs.reduce((q,v)=>q+v.x,0))/(2+vs.length), gy=(ly*2+vs.reduce((q,v)=>q+v.y,0))/(2+vs.length)-30;
   world.style.transformOrigin=(gx/W*100)+'% '+(gy/H*100)+'%';
   const start=b.L[1];
-  const neon=el(I.neon,start[0],start[1]+4,piece*1.1); neon.style.zIndex=6;
+  const neon=el(I.neon,start[0],start[1]+4,piece*1.1); neon.style.zIndex=Math.round(ly+lw*.18);
   zoom(1,1.75,700);
   await wait(350); if(my!==run)return;
   /* 1) 뇌온이 한 칸 통 뛰어 들어옴 */
   await anim(neon,[{left:(start[0]/W*100)+'%',top:((start[1]+4)/H*100)+'%'},{left:(((start[0]+lx)/2)/W*100)+'%',top:(((start[1]+ly)/2-26)/H*100)+'%',offset:.5},{left:((lx-lw*.36)/W*100)+'%',top:((ly+lw*.18)/H*100)+'%'}],380,{easing:'ease-out'});
   /* 2) 흙먼지 펑 + 랜드마크가 칸에서 솟아오름 (칸 밖으로 안 나감) */
-  const lm=el(I['lm'+T],lx,ly,lw,-82); lm.style.zIndex=3; lm.style.transformOrigin='50% 82%'; lm.style.clipPath='inset(100% 0 0 0)';
+  const lm=el(I['lm'+T],lx,ly,lw,-82); lm.style.zIndex=Math.round(ly); lm.style.transformOrigin='50% 82%'; lm.style.clipPath='inset(100% 0 0 0)';
   const dust=fx(I.dust,lx,ly-8,lw*1.5);
   anim(dust,[{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(-50%,-50%) scale(1.25)',opacity:.95,offset:.35},{transform:'translate(-50%,-62%) scale(1.5)',opacity:0}],900);
   shake(4,300); await wait(120);
@@ -92,12 +92,12 @@ async function play(){
   const ox=lx, oy=ly-lw*.75;
   vs.forEach((v,k)=>{
     const bm=document.createElement('img'); bm.src=I.beam; bm.className='sp add';
-    Object.assign(bm.style,{height:(22/H*100)+'%',transformOrigin:'0 50%',objectFit:'fill',zIndex:4,
+    Object.assign(bm.style,{height:(22/H*100)+'%',transformOrigin:'0 50%',objectFit:'fill',zIndex:2000,
       webkitMaskImage:'linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)',maskImage:'linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)'});
     const ang=beamTo(bm,ox,oy,v.x,v.y-piece*.5); bm.style.transform=`translate(0,-50%) rotate(${ang}deg) scaleX(0)`; world.appendChild(bm); v.bm=bm;
     setTimeout(()=>{ bm.animate([{transform:`translate(0,-50%) rotate(${ang}deg) scaleX(0)`},{transform:`translate(0,-50%) rotate(${ang}deg) scaleX(1)`}],{duration:260*SLOW,easing:'ease-out'}).finished.then(()=>{bm.style.transform=`translate(0,-50%) rotate(${bm.dataset.ang}deg)`;});
       bm.animate([{opacity:1},{opacity:.55},{opacity:1},{opacity:.7},{opacity:1}],{duration:260*SLOW,iterations:40});
-      const r=fx(I.ring,v.x,v.y-piece*.5,piece*1.35); r.style.zIndex=6; v.ring=r;
+      const r=fx(I.ring,v.x,v.y-piece*.5,piece*1.35); r.style.zIndex=2001; v.ring=r;
       r.animate([{transform:'translate(-50%,-50%) scale(.85) rotate(0)'},{transform:'translate(-50%,-50%) scale(1.05) rotate(180deg)'},{transform:'translate(-50%,-50%) scale(.85) rotate(360deg)'}],{duration:600*SLOW,iterations:20});
       v.e.animate([{marginLeft:'0px'},{marginLeft:'-2px'},{marginLeft:'2px'},{marginLeft:'0px'}],{duration:90*SLOW,iterations:8});
     },k*110*SLOW);
@@ -115,19 +115,19 @@ async function play(){
       const t0=performance.now(), D=HOP*SLOW, sx=cx, sy=cy;
       await new Promise(done=>{(function step(now){ if(my!==run) return done();
         const t=Math.min(1,(now-t0)/D), x=sx+(nx-sx)*t, y=sy+(ny-sy)*t-Math.sin(t*Math.PI)*22;
-        Object.assign(v.e.style,pct(x,y+4)); v.e.style.transform=`translate(-50%,-100%) scale(${1-Math.sin(t*Math.PI)*.06},${1+Math.sin(t*Math.PI)*.08})`;
+        Object.assign(v.e.style,pct(x,y+4)); v.e.style.zIndex=Math.round(Math.max(sy,ny)+4); v.e.style.transform=`translate(-50%,-100%) scale(${1-Math.sin(t*Math.PI)*.06},${1+Math.sin(t*Math.PI)*.08})`;
         if(v.ring) Object.assign(v.ring.style,pct(x,y-piece*.5));
         if(v.bm){ const a=beamTo(v.bm,ox,oy,x,y-piece*.5); v.bm.style.transform=`translate(0,-50%) rotate(${a}deg)`; }
         if(t<1) requestAnimationFrame(step); else done(); })(t0); });
       cx=nx; cy=ny;
       v.e.animate([{transform:'translate(-50%,-100%) scale(1.1,.82)'},{transform:'translate(-50%,-100%) scale(1)'}],{duration:140*SLOW});
-      const d=fx(I.dust,nx,ny-4,piece*.9); d.style.zIndex=4;
+      const d=fx(I.dust,nx,ny-4,piece*.9); d.style.zIndex=Math.round(ny+5);
       anim(d,[{transform:'translate(-50%,-50%) scale(.3)',opacity:.85},{transform:'translate(-50%,-60%) scale(1)',opacity:0}],420).then(()=>d.remove());
       await wait(40);
     }
     if(v.bm) anim(v.bm,[{opacity:1},{opacity:0}],200);
     if(v.ring) anim(v.ring,[{opacity:1},{opacity:0}],200);
-    const im=fx(I.impact,cx,cy-piece*.4,piece*1.8); im.style.zIndex=7; shake(4,240);
+    const im=fx(I.impact,cx,cy-piece*.4,piece*1.8); im.style.zIndex=2002; shake(4,240);
     anim(im,[{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(-50%,-50%) scale(1.4)',opacity:0}],480);
     res();
   },k*140*SLOW))));
