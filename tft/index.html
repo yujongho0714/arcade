@@ -127,6 +127,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
     <div class="big" id="tomenu" style="bottom:36px;height:54px;background:rgba(0,0,0,.5);border:2px solid #2a4a80;color:#cfe6ff;font-size:19px">처음으로</div></div>
 </div>
 <script src="../pk/pklib.js"></script>
+<script src="tuning.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES;
@@ -142,11 +143,11 @@ $('hw').innerHTML = TY.map(t => `<img src="${T[t].gem}">`).join('');
 ['CHARMANDER', 'SQUIRTLE', 'PIKACHU', 'BULBASAUR', 'GENGAR'].forEach(k => { const w = document.createElement('div'); $('mmons').appendChild(w); const d = document.createElement('div'); w.appendChild(d); K.sprite(d, k, { sc: 2 }); });
 /* ---------- 타입 효과 ---------- */
 const TRAIT = {
-  f: { th: [2, 4, 6], v: [.15, .32, .55], txt: v => `공격 +${Math.round(v * 100)}%` },
-  w: { th: [2, 4, 6], v: [.25, .55, .9], txt: v => `체력 +${Math.round(v * 100)}%` },
-  g: { th: [2, 4, 6], v: [.04, .07, .11], txt: v => `매초 ${Math.round(v * 100)}% 회복` },
-  e: { th: [2, 4, 6], v: [.15, .35, .6], txt: v => `공격 속도 +${Math.round(v * 100)}%` },
-  p: { th: [2, 4, 6], v: [.6, 1.2, 2], txt: v => `기술 +${Math.round(v * 100)}%` }
+  f: { th: window.TUNE.trait.th, v: TV('trait').f, txt: v => `공격 +${Math.round(v * 100)}%` },
+  w: { th: window.TUNE.trait.th, v: TV('trait').w, txt: v => `체력 +${Math.round(v * 100)}%` },
+  g: { th: window.TUNE.trait.th, v: TV('trait').g, txt: v => `매초 ${Math.round(v * 100)}% 회복` },
+  e: { th: window.TUNE.trait.th, v: TV('trait').e, txt: v => `공격 속도 +${Math.round(v * 100)}%` },
+  p: { th: window.TUNE.trait.th, v: TV('trait').p, txt: v => `기술 +${Math.round(v * 100)}%` }
 };
 /* ---------- 포켓몬 ---------- */
 const UNITS = K.POOL.map((p, i) => ({ ...p, i, cost: p.t === 'L' ? 5 : p.tier }));
@@ -154,7 +155,7 @@ let STAT = {};
 function baseStat(u){
   if(STAT[u.k]) return STAT[u.k]; const e = K.entry(u.k), st = (e && e.st) || [60, 60, 60, 60, 60, 60], c = u.cost;
   const at = Math.max(st[1], st[3]);
-  const s = { hp: Math.round((420 + 160 * c) * Math.sqrt((st[0] + st[2]) / 140)), atk: Math.round((38 + 14 * c) * Math.sqrt(at / 85)), as: +(0.55 + st[5] / 260).toFixed(2), range: (u.t === 'p' || st[3] > st[1] * 1.2) ? 3 : 1 };
+  const hf = TV('hpForm'), af = TV('atkForm'); const s = { hp: Math.round((hf[0] + hf[1] * c) * Math.sqrt((st[0] + st[2]) / 140)), atk: Math.round((af[0] + af[1] * c) * Math.sqrt(at / 85)), as: +(0.55 + st[5] / 260).toFixed(2), range: (u.t === 'p' || st[3] > st[1] * 1.2) ? 3 : 1 };
   return (STAT[u.k] = s);
 }
 /* 칸: 홀수 줄 반 칸 밀린 육각, 7칸 x 8줄 (위 4줄 상대, 아래 4줄 나) */
@@ -179,15 +180,15 @@ function drawBoard(){
   }
 }
 /* ---------- 상태 ---------- */
-const XPN = [0, 2, 2, 6, 10, 20, 36, 56, 80];
-const ODDS = { 1: [100, 0, 0, 0, 0], 2: [100, 0, 0, 0, 0], 3: [75, 25, 0, 0, 0], 4: [55, 30, 15, 0, 0], 5: [45, 33, 20, 2, 0], 6: [30, 40, 25, 5, 0], 7: [19, 30, 35, 15, 1], 8: [16, 20, 35, 25, 4], 9: [9, 15, 30, 30, 16] };
+const XPN = TV('xpNeed');
+const ODDS = TV('odds');
 const PLY = [['나', 'PIKACHU'], ['다람이', 'GENGAR'], ['냥냥이', 'CHARIZARD'], ['펭펭이', 'SQUIRTLE']];
 let G = null, SEL = null, FIGHT = null, UID = 0;
-function newPlayer(i){ return { i, nm: PLY[i][0], k: PLY[i][1], hp: 100, gold: 0, lvl: 2, xp: 0, bench: Array(9).fill(null), board: [], shop: [], alive: true, ai: i > 0, streak: 0, place: 0 }; }
+function newPlayer(i){ return { i, nm: PLY[i][0], k: PLY[i][1], hp: TV('startHp'), gold: 0, lvl: 2, xp: 0, bench: Array(9).fill(null), board: [], shop: [], alive: true, ai: i > 0, streak: 0, place: 0 }; }
 async function start(){
   await K.loadDex(); STAT = {};
   G = { round: 0, pls: [0, 1, 2, 3].map(newPlayer), pool: {}, deadOrder: [] };
-  UNITS.forEach(u => G.pool[u.i] = [0, 22, 18, 13, 10, 8][u.cost]);
+  UNITS.forEach(u => G.pool[u.i] = TV('poolSize')[u.cost]);
   show('s-play'); nextRound();
 }
 const rollShop = pl => { pl.shop = Array.from({ length: 5 }, () => drawUnit(pl.lvl)); };
@@ -199,8 +200,8 @@ function stageStr(){ const r = G.round; return r <= 3 ? `1-${r}` : `${Math.floor
 function nextRound(){
   G.round++;
   for(const pl of G.pls.filter(p => p.alive)){
-    const interest = Math.min(5, Math.floor(pl.gold / 10)); pl.gold += (G.round === 1 ? 4 : 5) + interest + (pl.streak >= 3 ? 2 : pl.streak >= 2 ? 1 : 0);
-    if(G.round > 1) addXP(pl, 2);
+    const interest = Math.min(TV('interestCap'), Math.floor(pl.gold / 10)), sk = TV('streak').find(([n]) => pl.streak >= n); pl.gold += TV('income') - (G.round === 1 ? 1 : 0) + interest + (sk ? sk[1] : 0);
+    if(G.round > 1) addXP(pl, TV('roundXp'));
     if(!pl.locked) rollShop(pl);
     if(pl.ai) aiPlan(pl);
   }
@@ -255,10 +256,10 @@ function paint(){
   $('eco').innerHTML = `<span class="lv">레벨 ${me.lvl}</span><div class="xp"><i style="width:${me.lvl >= 9 ? 100 : me.xp / XPN[me.lvl] * 100}%"></i></div><span class="cap">판 위 ${cap}/${me.lvl}</span><span class="gold"><i></i>${me.gold}</span>`;
   // 상점
   const ownedUi = new Set(owned(me).map(u => u.ui));
-  $('shop').innerHTML = `<div class="sb"><div class="sbtn${me.gold >= 4 && me.lvl < 9 ? '' : ' x'}" id="bxp">경험치<span>● 4</span></div><div class="sbtn${me.gold >= 2 ? '' : ' x'}" id="broll">새로<br>고침<span>● 2</span></div></div>` + me.shop.map((ui, i) => { if(ui == null) return `<div class="sc empty"><div class="cd"></div></div>`; const u = UNITS[ui];
+  $('shop').innerHTML = `<div class="sb"><div class="sbtn${me.gold >= TV('xpCost') && me.lvl < 9 ? '' : ' x'}" id="bxp">경험치<span>● ${TV('xpCost')}</span></div><div class="sbtn${me.gold >= TV('rollCost') ? '' : ' x'}" id="broll">새로<br>고침<span>● ${TV('rollCost')}</span></div></div>` + me.shop.map((ui, i) => { if(ui == null) return `<div class="sc empty"><div class="cd"></div></div>`; const u = UNITS[ui];
     return `<div class="sc" data-s="${i}"><div class="cd${me.gold < u.cost ? ' x' : ''}${ownedUi.has(ui) ? ' dup' : ''}" style="${K.cardBg(u.ai)};border-color:${['', '#9aa4b8', '#3fae4a', '#2f7ee8', '#a05ad8', '#e8b400'][u.cost]}"></div><div class="meta"><span>${u.t === 'L' ? '전설' : T[u.t].nm}</span><b>● ${u.cost}</b></div></div>`; }).join('');
-  $('bxp').onclick = () => { if(FIGHT || me.gold < 4 || me.lvl >= 9) return K.snd('wrong'); me.gold -= 4; addXP(me, 4); K.snd('item'); paint(); };
-  $('broll').onclick = () => { if(FIGHT || me.gold < 2) return K.snd('wrong'); me.gold -= 2; me.shop.forEach(ui => { if(ui != null) G.pool[ui]++; }); rollShop(me); K.snd('card'); paint(); };
+  $('bxp').onclick = () => { if(FIGHT || me.gold < TV('xpCost') || me.lvl >= 9) return K.snd('wrong'); me.gold -= TV('xpCost'); addXP(me, 4); K.snd('item'); paint(); };
+  $('broll').onclick = () => { if(FIGHT || me.gold < TV('rollCost')) return K.snd('wrong'); me.gold -= TV('rollCost'); me.shop.forEach(ui => { if(ui != null) G.pool[ui]++; }); rollShop(me); K.snd('card'); paint(); };
   document.querySelectorAll('#shop .sc[data-s]').forEach(el => el.onclick = () => { if(FIGHT) return; const i = +el.dataset.s, u = UNITS[me.shop[i]]; if(!buy(me, i)){ K.snd('wrong'); tip(me.gold < u.cost ? '골드가 모자라요' : '대기석이 꽉 찼어요'); return; } K.snd('coin'); paint(); });
   document.querySelectorAll('#bench .slot').forEach(el => el.onclick = e => { e.stopPropagation(); if(FIGHT) return; tapBench(+el.dataset.b); });
   $('bsell').style.display = SEL && !FIGHT ? 'flex' : 'none';
@@ -319,16 +320,16 @@ function autoFill(pl){ while(pl.board.length < pl.lvl){ const cand = pl.bench.fi
 function freeSpot(pl, back){ const rows = back ? [7, 6, 5, 4] : [4, 5, 6, 7], cols = [3, 2, 4, 1, 5, 0, 6]; for(const r of rows) for(const c of cols) if(!pl.board.some(u => u.pos.c === c && u.pos.r === r)) return { c, r }; return null; }
 /* ---------- 컴퓨터 ---------- */
 function aiPlan(pl){
-  const want = pl.round_t || null; const cnt = traitsOf(owned(pl)); const main = TY.slice().sort((a, b) => cnt[b] - cnt[a])[0];
+  const cnt = traitsOf(owned(pl)); const main = pl.forceType || TY.slice().sort((a, b) => cnt[b] - cnt[a])[0];   // 시뮬레이션용: forceType(한 타입만), style('econ' 레벨 위주, 'reroll' 새로고침 위주)
   // 레벨 올리기
-  const target = Math.min(9, 2 + Math.floor(G.round / 2.2));
+  const target = Math.min(9, 2 + Math.floor(G.round / 2.2) + (pl.style === 'econ' ? 1 : pl.style === 'reroll' ? -1 : 0));
   while(pl.lvl < target && pl.gold >= 4 + (G.round > 6 ? 10 : 0)){ pl.gold -= 4; addXP(pl, 4); }
   for(let pass = 0; pass < 3; pass++){
     const own = new Set(owned(pl).map(u => u.ui));
     pl.shop.forEach((ui, i) => { if(ui == null) return; const u = UNITS[ui]; if(pl.gold < u.cost) return;
-      const good = own.has(ui) || u.t === main || owned(pl).length < pl.lvl + 2 || u.cost >= 4;
+      const good = pl.forceType ? (u.t === pl.forceType || own.has(ui) || owned(pl).length < pl.lvl) : (own.has(ui) || u.t === main || owned(pl).length < pl.lvl + 2 || u.cost >= 4);
       if(good && (pl.gold - u.cost >= Math.min(20, G.round * 3) || owned(pl).length < pl.lvl || own.has(ui))) buy(pl, i); });
-    if(pl.gold >= 22 + 2 && G.round > 4){ pl.gold -= 2; rollShop(pl); } else break;
+    if(pl.gold >= (pl.style === 'reroll' ? 12 : 24) && G.round > (pl.style === 'reroll' ? 2 : 4)){ pl.gold -= TV('rollCost'); pl.shop.forEach(ui => { if(ui != null) G.pool[ui]++; }); rollShop(pl); } else break;
   }
   // 배치: 가장 센 포켓몬부터
   const all = owned(pl).sort((a, b) => UNITS[b.ui].cost * b.star * b.star - UNITS[a.ui].cost * a.star * a.star);
@@ -339,7 +340,7 @@ function aiPlan(pl){
 function fighters(pl, enemy){
   const cnt = traitsOf(pl.board), lv = {}; TY.forEach(t => lv[t] = traitLv(t, cnt[t]));
   const bonus = t => lv[t] ? TRAIT[t].v[lv[t] - 1] : 0;
-  return pl.board.map(u => { const p = UNITS[u.ui], b = baseStat(p), m = [0, 1, 1.8, 3.2][u.star];
+  return pl.board.map(u => { const p = UNITS[u.ui], b = baseStat(p), m = TV('starMult')[u.star];
     const hp = Math.round(b.hp * m * (1 + bonus('w')));
     return { id: 'f' + u.id + (enemy ? 'e' : ''), ui: u.ui, k: p.k, t: p.t, star: u.star, side: enemy ? 1 : 0, c: enemy ? HC - 1 - u.pos.c : u.pos.c, r: enemy ? HR - 1 - u.pos.r : u.pos.r,
       hp, max: hp, atk: Math.round(b.atk * m * (1 + bonus('f'))), as: b.as * (1 + bonus('e')), range: b.range, mana: 0, regen: bonus('g'), skill: 1 + bonus('p'), cd: Math.random() * .4, mv: 0, tg: null };
@@ -354,8 +355,8 @@ function simStep(F, dt, vis){
     const t = u.tg; if(!t) continue;
     const d = hdist(u, t); u.cd -= dt; u.mv -= dt;
     if(d <= u.range){
-      if(u.cd <= 0){ u.cd = 1 / u.as; hit(F, u, t, u.atk, vis, false); u.mana += 12;
-        if(u.mana >= 100){ u.mana = 0; const dmg = Math.round(u.atk * 2.6 * u.skill); hit(F, u, t, dmg, vis, true);
+      if(u.cd <= 0){ u.cd = 1 / u.as; hit(F, u, t, u.atk, vis, false); u.mana += TV('manaPerHit');
+        if(u.mana >= 100){ u.mana = 0; const dmg = Math.round(u.atk * TV('skillMult') * u.skill); hit(F, u, t, dmg, vis, true);
           if(u.t === 'L' || u.star >= 3) alive.filter(o => o.side !== u.side && o !== t && hdist(o, t) <= 1).forEach(o => hit(F, u, o, Math.round(dmg * .5), vis, false)); } }
     } else if(u.mv <= 0){
       let best = null, bd = d; for(const n of NB(u.c, u.r)){ if(F.units.some(o => o.hp > 0 && o.c === n.c && o.r === n.r) || F.claim[n.c + ',' + n.r]) continue; const nd = hdist(n, t); if(nd < bd){ bd = nd; best = n; } }
@@ -371,7 +372,7 @@ function result(F){ const a = F.units.filter(u => u.side === 0 && u.hp > 0), b =
 function makeFight(pa, pb){ const F = { units: fighters(pa, false).concat(fighters(pb, true)), t: 0, claim: {} }; F.units.forEach(u => F.claim[u.c + ',' + u.r] = u); return F; }
 function settle(pa, pb, res){
   const loser = res.win === 0 ? pb : pa, winner = res.win === 0 ? pa : pb;
-  const dmg = 3 + Math.floor(G.round / 2.5) + res.left.reduce((s, u) => s + u.star, 0) * 2;
+  const ld = TV('lossDmg'), dmg = ld[0] + Math.floor(G.round / ld[1]) + res.left.reduce((s, u) => s + u.star, 0) * ld[2];
   if(!loser.ghost) loser.hp -= dmg; if(!winner.ghost) winner.streak = Math.max(1, winner.streak + 1); if(!loser.ghost) loser.streak = 0;
   return dmg;
 }
@@ -381,8 +382,8 @@ function startFights(){
   const alive = G.pls.filter(p => p.alive); const me = G.pls[0];
   const others = K.shuffle(alive.filter(p => p !== me)); const vs = others[0];
   // 다른 판은 바로 결과
-  const rest = others.slice(1); for(let i = 0; i + 1 < rest.length; i += 2){ const F = makeFight(rest[i], rest[i + 1]); while(F.t < 30 && F.units.some(u => u.side === 0 && u.hp > 0) && F.units.some(u => u.side === 1 && u.hp > 0)) simStep(F, .1, null); settle(rest[i], rest[i + 1], result(F)); }
-  if(rest.length % 2){ const lone = rest[rest.length - 1], ghost = { ...K.pick(alive.filter(p => p !== lone)), ghost: true }; const F = makeFight(lone, ghost); while(F.t < 30 && F.units.some(u => u.side === 0 && u.hp > 0) && F.units.some(u => u.side === 1 && u.hp > 0)) simStep(F, .1, null); settle(lone, ghost, result(F)); }
+  const rest = others.slice(1); for(let i = 0; i + 1 < rest.length; i += 2){ const F = makeFight(rest[i], rest[i + 1]); while(F.t < TV('fightTime') && F.units.some(u => u.side === 0 && u.hp > 0) && F.units.some(u => u.side === 1 && u.hp > 0)) simStep(F, .1, null); settle(rest[i], rest[i + 1], result(F)); }
+  if(rest.length % 2){ const lone = rest[rest.length - 1], ghost = { ...K.pick(alive.filter(p => p !== lone)), ghost: true }; const F = makeFight(lone, ghost); while(F.t < TV('fightTime') && F.units.some(u => u.side === 0 && u.hp > 0) && F.units.some(u => u.side === 1 && u.hp > 0)) simStep(F, .1, null); settle(lone, ghost, result(F)); }
   // 내 판은 보여 줘요
   const F = makeFight(me, vs); FIGHT = { F, vs }; paint(); drawBoard(); $('units').innerHTML = ''; UEL = {};
   F.units.forEach(u => { const el = unitEl(u.id, u.k, u.star, u.side === 1); setPos(el, u.c, u.r); UEL[u.id] = el; });
@@ -401,7 +402,7 @@ function startFights(){
     if(wait-- > 0) return;
     for(let i = 0; i < 1; i++) simStep(F, .1, VIS);
     const a = F.units.some(u => u.side === 0 && u.hp > 0), b = F.units.some(u => u.side === 1 && u.hp > 0);
-    if(!a || !b || F.t >= 30){ stopFight(); setTimeout(() => endFight(F, vs), 900); }
+    if(!a || !b || F.t >= TV('fightTime')){ stopFight(); setTimeout(() => endFight(F, vs), 900); }
   }, 100);
 }
 function num(m, dmg, big){ const d = document.createElement('div'); d.className = 'dmg' + (big ? ' big' : ''); d.textContent = dmg; d.style.left = m.x + 'px'; d.style.top = (m.y - 60 * m.k) + 'px'; $('stage').appendChild(d); setTimeout(() => d.remove(), 820); }

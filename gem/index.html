@@ -159,6 +159,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
   <div id="modal"></div>
 </div>
 <script src="../pk/pklib.js"></script>
+<script src="tuning.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES, ALL = TY.concat('m');
@@ -166,7 +167,7 @@ K.fit($('stage'), 420, 860);
 K.preload(['x_tap', 'coin', 'card', 'x_win2', 'x_lose', 'tier', 'r_loot', 'turn', 'wrong', 'pop', 'item']);
 const gemImg = (t, s, n, fs) => `<span class="gm" style="width:${s}px;height:${s * .9}px"><img src="${T[t].gem}">${n != null ? `<b style="font-size:${fs || Math.round(s * .55)}px">${n}</b>` : ''}</span>`;
 $('gemrow').innerHTML = TY.map(t => `<img src="${T[t].gem}">`).join('');
-$('how').innerHTML = `<b>내 차례에 하나만 해요</b><br>· 다른 색 주얼 3개 가져오기 (같은 색 2개도 돼요)<br>· 주얼로 포켓몬 카드 사기 — 산 카드는 그 색 주얼 1개로 계속 쳐 줘요<br>· 카드 찜하기 — 마스터볼(아무 색) 1개를 받아요<br>· 카드가 모이면 전설 포켓몬이 찾아와요 · <b>15점</b> 먼저!`;
+$('how').innerHTML = `<b>내 차례에 하나만 해요</b><br>· 다른 색 주얼 3개 가져오기 (같은 색 2개도 돼요)<br>· 주얼로 포켓몬 카드 사기 — 산 카드는 그 색 주얼 1개로 계속 쳐 줘요<br>· 카드 찜하기 — 마스터볼(아무 색) 1개를 받아요<br>· 카드가 모이면 전설 포켓몬이 찾아와요 · <b>${TV('winPts')}점</b> 먼저!`;
 let CFG = { n: 2, lv: 1 }; try{ Object.assign(CFG, JSON.parse(localStorage.getItem('gem_cfg') || '{}')); }catch(e){}
 function paintOpts(){ document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', String(CFG[o.dataset.k]) === o.dataset.v)); }
 document.querySelectorAll('.opt').forEach(o => o.onclick = () => { CFG[o.dataset.k] = +o.dataset.v; try{ localStorage.setItem('gem_cfg', JSON.stringify(CFG)); }catch(e){} K.snd('x_tap'); paintOpts(); });
@@ -183,11 +184,7 @@ function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.to
 /* ---------- 카드 만들기 ---------- */
 // 다른 색 순서: 자기 다음 색부터
 const others = t => { const i = TY.indexOf(t); return [1, 2, 3, 4].map(k => TY[(i + k) % 5]); };
-const PAT = {
-  1: [[0, { o1: 1, o2: 1, o3: 1, o4: 1 }], [0, { o1: 1, o2: 2, o3: 1, o4: 1 }], [0, { o1: 2, o2: 2, o4: 1 }], [0, { s: 1, o1: 3, o3: 1 }], [0, { o2: 2, o3: 1 }], [0, { o1: 2, o4: 2 }], [0, { o3: 3 }], [1, { o2: 4 }]],
-  2: [[1, { o1: 3, o2: 2, o3: 1 }], [2, { s: 2, o1: 3, o3: 2 }], [2, { o2: 4, o3: 2, o4: 1 }], [2, { o1: 5, o2: 2 }], [2, { o3: 5 }], [3, { s: 6 }]],
-  3: [[4, { o1: 3, o2: 3, o3: 4, o4: 3 }], [4, { o1: 7 }], [4, { s: 3, o1: 5, o2: 3 }], [5, { s: 3, o1: 7 }]]
-};
+const PAT = TV('pat');
 function makeCards(){
   const out = { 1: [], 2: [], 3: [] }; let id = 0;
   for(const t of TY) for(const tier of [1, 2, 3]){
@@ -201,19 +198,19 @@ function makeCards(){
 function makeNobles(n){
   const leg = K.shuffle(K.POOL.filter(p => p.t === 'L')).slice(0, n);
   return leg.map(m => { const req = {}; const cols = K.shuffle(TY.slice());
-    if(Math.random() < .5) cols.slice(0, 3).forEach(c => req[c] = 3); else cols.slice(0, 2).forEach(c => req[c] = 4);
-    return { nm: m.nm, k: m.k, req, pt: 3, who: -1 }; });
+    const [need, ncol] = K.pick(TV('nobleReq')); cols.slice(0, ncol).forEach(c => req[c] = need);
+    return { nm: m.nm, k: m.k, req, pt: TV('noblePts'), who: -1 }; });
 }
 /* ---------- 상태 ---------- */
 const NAMES = [['나', 'PIKACHU'], ['다람이', 'GENGAR'], ['냥냥이', 'CHARIZARD'], ['펭펭이', 'SQUIRTLE']];
 let G = null, SEL = [], BUSY = false;
 function start(){
   const n = CFG.n + 1, cards = makeCards();
-  const bankN = n === 2 ? 4 : n === 3 ? 5 : 7, bank = {}; TY.forEach(t => bank[t] = bankN); bank.m = 5;
+  const bankN = TV('bank')[n], bank = {}; TY.forEach(t => bank[t] = bankN); bank.m = TV('master');
   G = { n, bank, decks: { 1: K.shuffle(cards[1]), 2: K.shuffle(cards[2]), 3: K.shuffle(cards[3]) }, board: { 1: [], 2: [], 3: [] }, nobles: makeNobles(n + 1), turn: 0, last: false, over: false, round: 1,
     seats: NAMES.slice(0, n).map((a, i) => ({ nm: a[0], k: a[1], ai: i > 0, tok: { f: 0, w: 0, g: 0, e: 0, p: 0, m: 0 }, cards: [], res: [], nob: [], pts: 0 })) };
   for(const t of [1, 2, 3]) for(let i = 0; i < 4; i++) G.board[t].push(G.decks[t].pop() || null);
-  G.first = G.turn = Math.floor(Math.random() * n);   // 먼저 하는 사람은 무작위
+  G.first = G.turn = TV('firstRandom') ? Math.floor(Math.random() * n) : 0;   // 먼저 하는 사람은 무작위
   SEL = []; BUSY = false; show('s-game'); render(); toast(G.first ? G.seats[G.first].nm + '부터 시작해요' : '내가 먼저 해요'); if(G.seats[G.turn].ai) setTimeout(() => aiTurn(G.turn), 1400); else K.snd('turn');
 }
 const bonus = s => { const b = {}; TY.forEach(t => b[t] = 0); s.cards.forEach(c => b[c.t]++); return b; };
@@ -245,9 +242,9 @@ function render(){
   // 나
   const b = bonus(me);
   $('me').className = myTurn ? 'turn' : '';
-  $('me').innerHTML = `<div class="mh"><div class="bh">${myTurn ? '내 차례' : (G.over ? '게임 끝' : G.seats[G.turn].nm + ' 차례')} · <em>${me.pts}점</em> / 15점</div><div id="hint"></div></div>
+  $('me').innerHTML = `<div class="mh"><div class="bh">${myTurn ? '내 차례' : (G.over ? '게임 끝' : G.seats[G.turn].nm + ' 차례')} · <em>${me.pts}점</em> / ${TV('winPts')}점</div><div id="hint"></div></div>
     <div class="bon">${TY.map(t => `<div style="background:${T[t].c};box-shadow:0 3px 0 ${T[t].d}"><img src="${T[t].gem}"><span class="bc">${b[t]}</span><span class="tk">카드</span></div>`).join('')}</div>
-    <div class="toks"><span class="lb">내 주얼<br>${tokN(me)}/10</span>${ALL.map(t => gemImg(t, 30, me.tok[t], 15)).join('')}<div class="res">${me.res.map(c => cardHTML(c, { can: myTurn && canBuy(me, c) })).join('') || '<span style="font-size:12px;color:#9a8468">찜 없음</span>'}</div></div>
+    <div class="toks"><span class="lb">내 주얼<br>${tokN(me)}/${TV('maxTokens')}</span>${ALL.map(t => gemImg(t, 30, me.tok[t], 15)).join('')}<div class="res">${me.res.map(c => cardHTML(c, { can: myTurn && canBuy(me, c) })).join('') || '<span style="font-size:12px;color:#9a8468">찜 없음</span>'}</div></div>
     <div class="act" id="act"></div>`;
   paintAct(); paintHint();
   bindBoard();
@@ -266,7 +263,7 @@ function paintAct(){
 function validSel(){
   if(!SEL.length) return false;
   const dif = new Set(SEL).size;
-  if(SEL.length === 2 && dif === 1) return G.bank[SEL[0]] >= 4;
+  if(SEL.length === 2 && dif === 1) return G.bank[SEL[0]] >= TV('take2Min');
   if(dif === SEL.length){ // 서로 다른 색: 3개, 또는 남은 색이 모자라면 그 이하
     const avail = TY.filter(t => G.bank[t] > 0).length; return SEL.length === 3 || SEL.length === avail;
   }
@@ -286,7 +283,7 @@ function suggestTake(s){
     const score = tot - c.pt * .7 - (c.tier - 1) * .2; if(!best || score < best.score) best = { c, miss, score, tot }; }
   if(!best) return null;
   let take = TY.filter(t => best.miss[t] > 0 && G.bank[t] > 0).sort((a, b) => best.miss[b] - best.miss[a]).slice(0, 3);
-  if(take.length === 1 && best.miss[take[0]] >= 2 && G.bank[take[0]] >= 4) take = [take[0], take[0]];
+  if(take.length === 1 && best.miss[take[0]] >= 2 && G.bank[take[0]] >= TV('take2Min')) take = [take[0], take[0]];
   return take.length ? { take, c: best.c } : null;
 }
 function bindBoard(){
@@ -296,7 +293,7 @@ function bindBoard(){
     if(!G.bank[t]){ K.snd('wrong'); return; }
     const has = SEL.filter(x => x === t).length;
     if(has){ // 같은 색 두 번째 → 2개 가져오기 시도, 한 번 더 누르면 빼기
-      if(SEL.length === 1 && has === 1 && G.bank[t] >= 4){ SEL.push(t); }
+      if(SEL.length === 1 && has === 1 && G.bank[t] >= TV('take2Min')){ SEL.push(t); }
       else { SEL.splice(SEL.lastIndexOf(t), 1); }
     } else {
       if(SEL.length === 2 && SEL[0] === SEL[1]) SEL = [];
@@ -313,20 +310,20 @@ function openCard(id){
   const mine = f.where === 'res' && f.si === 0, b = bonus(me), nd = needOf(me, c), ok = nd.short === 0;
   const lines = TY.filter(t => c.cost[t]).map(t => { const have = b[t] + me.tok[t]; const lack = Math.max(0, c.cost[t] - have);
     return `<div class="ln"><img src="${T[t].gem}">${T[t].nm} ${c.cost[t]}개 <span style="font-size:12px;color:#c9b089">카드 ${b[t]} + 주얼 ${me.tok[t]}</span><span class="st" style="color:${lack ? '#ff9a8a' : '#9fe3b8'}">${lack ? lack + '개 부족' : '됨'}</span></div>`; }).join('');
-  const canRes = myTurn && f.where === 'board' && me.res.length < 3;
+  const canRes = myTurn && f.where === 'board' && me.res.length < TV('maxReserve');
   $('modal').innerHTML = `<div class="mcard"><div class="row"><div class="bigc" style="${K.cardBg(c.ai)}"></div><div class="need"><div class="ttl">${c.nm}</div><div class="sub">${c.pt ? c.pt + '점 · ' : ''}${T[c.t].nm} 주얼 1개로 계속 쳐 줘요</div>${lines}${nd.gold && !nd.short ? `<div class="ln"><img src="${T.m.gem}">마스터볼 ${nd.gold}개 써요</div>` : ''}${nd.short ? `<div class="ln" style="color:#ff9a8a">마스터볼까지 써도 ${nd.short}개 부족</div>` : ''}</div></div>
     <div class="act">${(f.where === 'board' || mine) ? `<div class="btn o${myTurn && ok ? '' : ' x'}" id="mbuy">사기</div>` : ''}${f.where === 'board' ? `<div class="btn g${canRes ? '' : ' x'}" id="mres">찜하기${G.bank.m ? ' +' + gemImg('m', 22) : ''}</div>` : ''}<div class="btn d" id="mclose">닫기</div></div></div>`;
   $('modal').classList.add('on'); K.snd('x_tap');
   $('mclose').onclick = closeModal; $('modal').onclick = e => { if(e.target.id === 'modal') closeModal(); };
   if($('mbuy')) $('mbuy').onclick = () => { if(!(myTurn && ok)){ K.snd('wrong'); toast(myTurn ? '주얼이 모자라요' : '내 차례가 아니에요'); return; } closeModal(); doBuy(0, id); };
-  if($('mres')) $('mres').onclick = () => { if(!canRes){ K.snd('wrong'); toast(me.res.length >= 3 ? '찜은 3장까지예요' : '내 차례가 아니에요'); return; } closeModal(); doReserve(0, id); };
+  if($('mres')) $('mres').onclick = () => { if(!canRes){ K.snd('wrong'); toast(me.res.length >= TV('maxReserve') ? `찜은 ${TV('maxReserve')}장까지예요` : '내 차례가 아니에요'); return; } closeModal(); doReserve(0, id); };
 }
 function openDeck(t){
   const me = G.seats[0];
-  $('modal').innerHTML = `<div class="mcard"><div class="need"><div class="ttl">${['', '기본', '1진화', '2진화'][t]} 더미</div><div class="sub">맨 위 카드를 안 보고 찜할 수 있어요 (남은 ${G.decks[t].length}장)</div></div><div class="act"><div class="btn g${me.res.length < 3 && G.decks[t].length ? '' : ' x'}" id="mres">뒤집힌 카드 찜하기</div><div class="btn d" id="mclose">닫기</div></div></div>`;
+  $('modal').innerHTML = `<div class="mcard"><div class="need"><div class="ttl">${['', '기본', '1진화', '2진화'][t]} 더미</div><div class="sub">맨 위 카드를 안 보고 찜할 수 있어요 (남은 ${G.decks[t].length}장)</div></div><div class="act"><div class="btn g${me.res.length < TV('maxReserve') && G.decks[t].length ? '' : ' x'}" id="mres">뒤집힌 카드 찜하기</div><div class="btn d" id="mclose">닫기</div></div></div>`;
   $('modal').classList.add('on');
   $('mclose').onclick = closeModal;
-  $('mres').onclick = () => { if(me.res.length >= 3 || !G.decks[t].length){ K.snd('wrong'); return; } closeModal(); doReserve(0, null, t); };
+  $('mres').onclick = () => { if(me.res.length >= TV('maxReserve') || !G.decks[t].length){ K.snd('wrong'); return; } closeModal(); doReserve(0, null, t); };
 }
 function closeModal(){ $('modal').classList.remove('on'); }
 let toastT = 0;
@@ -389,23 +386,23 @@ function doReserve(si, id, deckT){
 function after(si){
   const s = G.seats[si];
   // 주얼 10개 넘으면 버리기
-  if(tokN(s) > 10){ if(s.ai){ aiDiscard(s); } else { BUSY = false; render(); openDiscard(); return; } }
+  if(tokN(s) > TV('maxTokens')){ if(s.ai){ aiDiscard(s); } else { BUSY = false; render(); openDiscard(); return; } }
   // 전설 포켓몬 찾아오기
   const b = bonus(s); const nb = G.nobles.find(n => n.who < 0 && Object.keys(n.req).every(t => b[t] >= n.req[t]));
-  if(nb){ nb.who = si; s.nob.push(nb); s.pts += 3; render(); const el = $('nob' + G.nobles.indexOf(nb)); if(el){ const q = rectIn(el); K.fx($('stage'), 'p_holy_pillar', q.x + q.w / 2, q.y + q.h, 160); }
-    K.snd('r_loot'); toast(`${nb.nm} → ${s.nm} +3점`, 1600); setTimeout(() => next(si), 1300); return; }
+  if(nb){ nb.who = si; s.nob.push(nb); s.pts += nb.pt; render(); const el = $('nob' + G.nobles.indexOf(nb)); if(el){ const q = rectIn(el); K.fx($('stage'), 'p_holy_pillar', q.x + q.w / 2, q.y + q.h, 160); }
+    K.snd('r_loot'); toast(`${nb.nm} → ${s.nm} +${nb.pt}점`, 1600); setTimeout(() => next(si), 1300); return; }
   next(si);
 }
 function openDiscard(){
   const s = G.seats[0];
-  const paint = () => { const over = tokN(s) - 10;
-    $('modal').innerHTML = `<div class="mcard"><div class="need"><div class="ttl">주얼은 10개까지</div><div class="sub">${over}개 내려놓을 주얼을 눌러요</div></div><div style="display:flex;gap:8px;justify-content:center;margin-top:12px">${ALL.filter(t => s.tok[t]).map(t => `<div data-t="${t}" class="dg">${gemImg(t, 48, s.tok[t], 20)}</div>`).join('')}</div></div>`;
+  const paint = () => { const over = tokN(s) - TV('maxTokens');
+    $('modal').innerHTML = `<div class="mcard"><div class="need"><div class="ttl">주얼은 ${TV('maxTokens')}개까지</div><div class="sub">${over}개 내려놓을 주얼을 눌러요</div></div><div style="display:flex;gap:8px;justify-content:center;margin-top:12px">${ALL.filter(t => s.tok[t]).map(t => `<div data-t="${t}" class="dg">${gemImg(t, 48, s.tok[t], 20)}</div>`).join('')}</div></div>`;
     $('modal').classList.add('on');
-    document.querySelectorAll('.dg').forEach(e => e.onclick = () => { const t = e.dataset.t; s.tok[t]--; G.bank[t]++; K.snd('pop', .8); if(tokN(s) <= 10){ closeModal(); BUSY = true; after(0); } else paint(); }); };
+    document.querySelectorAll('.dg').forEach(e => e.onclick = () => { const t = e.dataset.t; s.tok[t]--; G.bank[t]++; K.snd('pop', .8); if(tokN(s) <= TV('maxTokens')){ closeModal(); BUSY = true; after(0); } else paint(); }); };
   paint();
 }
 function next(si){
-  if(G.seats[si].pts >= 15) G.last = true;
+  if(G.seats[si].pts >= TV('winPts')) G.last = true;
   let nt = (si + 1) % G.n;
   if(G.last && nt === G.first){ return end(); }
   if(nt === G.first) G.round++;
@@ -413,7 +410,7 @@ function next(si){
   if(G.seats[nt].ai) setTimeout(() => aiTurn(nt), 900 + Math.random() * 400); else K.snd('turn');
 }
 /* ---------- 컴퓨터 ---------- */
-function aiDiscard(s){ const want = aiWant(s); while(tokN(s) > 10){ const t = ALL.filter(x => s.tok[x] && x !== 'm').sort((a, b) => (want[a] || 0) - (want[b] || 0))[0] || 'm'; s.tok[t]--; G.bank[t]++; } }
+function aiDiscard(s){ const want = aiWant(s); while(tokN(s) > TV('maxTokens')){ const t = ALL.filter(x => s.tok[x] && x !== 'm').sort((a, b) => (want[a] || 0) - (want[b] || 0))[0] || 'm'; s.tok[t]--; G.bank[t]++; } }
 function cardValue(s, c){ const b = bonus(s); let nobleHelp = 0; G.nobles.forEach(n => { if(n.who < 0 && n.req[c.t] && b[c.t] < n.req[c.t]) nobleHelp += 1.2; });
   const late = G.seats.some(x => x.pts >= 10) ? 1.6 : 1; return c.pt * 3 * late + nobleHelp + 1.2 - (c.tier === 1 && s.cards.length > 10 ? 1 : 0); }
 function aiWant(s){ // 노리는 카드들에 모자란 색 점수
@@ -432,12 +429,12 @@ function aiTurn(si){
   const want = aiWant(s); if(lv === 0) TY.forEach(t => want[t] += Math.random() * 3);
   const avail = TY.filter(t => G.bank[t] > 0).sort((a, b) => want[b] - want[a]);
   // 상대 견제: 어려움은 상대가 곧 살 고득점 카드를 찜
-  if(lv === 2 && s.res.length < 3){ for(const o of G.seats){ if(o === s) continue; const hot = [2, 3].flatMap(t => G.board[t]).filter(c => c && c.pt >= 3 && needOf(o, c).short <= 1); if(hot.length && Math.random() < .5) return doReserve(si, hot[0].id); } }
+  if(lv === 2 && s.res.length < TV('maxReserve')){ for(const o of G.seats){ if(o === s) continue; const hot = [2, 3].flatMap(t => G.board[t]).filter(c => c && c.pt >= 3 && needOf(o, c).short <= 1); if(hot.length && Math.random() < .5) return doReserve(si, hot[0].id); } }
   const top = avail[0];
-  if(top && want[top] > 0 && G.bank[top] >= 4 && (avail.length < 3 || want[top] > (want[avail[1]] || 0) * 2.2)) return doTake(si, [top, top]);
+  if(top && want[top] > 0 && G.bank[top] >= TV('take2Min') && (avail.length < 3 || want[top] > (want[avail[1]] || 0) * 2.2)) return doTake(si, [top, top]);
   if(avail.length >= 3 && tokN(s) <= 7) return doTake(si, avail.slice(0, 3));
   if(avail.length && tokN(s) <= 9) return doTake(si, avail.slice(0, Math.min(3, avail.length)));
-  if(s.res.length < 3){ const tgt = [3, 2, 1].flatMap(t => G.board[t]).filter(Boolean).sort((a, b) => cardValue(s, b) - cardValue(s, a))[0]; if(tgt) return doReserve(si, tgt.id); }
+  if(s.res.length < TV('maxReserve')){ const tgt = [3, 2, 1].flatMap(t => G.board[t]).filter(Boolean).sort((a, b) => cardValue(s, b) - cardValue(s, a))[0]; if(tgt) return doReserve(si, tgt.id); }
   if(avail.length) return doTake(si, avail.slice(0, Math.min(3, avail.length)));
   next(si);
 }
