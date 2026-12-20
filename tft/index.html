@@ -137,10 +137,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
 <script src="../pk/pklib.js"></script>
 <script src="tuning.js"></script>
 <script src="../pk/pkguide.js"></script>
+<script src="../pk/pkmoves.js"></script>
+<script src="../../attack/poke/pkfx.js"></script>
+<script src="../pk/pkskill.js"></script>
 <script>
 const P = window.parent !== window ? window.parent : null;
 const $ = id => document.getElementById(id), K = PKL, T = K.T, TY = K.TYPES;
-K.fit($('stage'), 420, 860);
+K.fit($('stage'), 420, 860); PKSkill.init($('stage'));
 K.preload(['x_tap', 'coin', 'card', 'x_win2', 'x_lose', 'tier', 'pop', 'item', 'd_unit_deploy_1', 'd_unit_physical_1', 'd_unit_physical_2', 'd_ui_yourturn', 'd_ui_explosion', 'd_summonlegendary', 'r_crit', 'wrong', 'd_victory_match']);
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -407,9 +410,11 @@ function startFights(){
     move(u){ const el = UEL[u.id]; if(el) setPos(el, u.c, u.r); },
     hit(a, b, dmg, skill){ const ea = UEL[a.id], eb = UEL[b.id]; if(!eb) return; eb.querySelector('.hpb i').style.width = Math.max(0, b.hp / b.max * 100) + '%';
       if(ea){ ea.querySelector('.mpb i').style.width = a.mana + '%'; if(Math.random() < .5 || skill) K.play(ea._sp, 'attack'); const dx = b.c - a.c, dy = b.r - a.r; K.setDir(ea._sp, Math.abs(dx) > Math.abs(dy) * 1.5 ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? (dx > 0 ? 'fr' : dx < 0 ? 'fl' : 'f') : (dx > 0 ? 'br' : dx < 0 ? 'bl' : 'b'))); }
-      const m = P2(b.c, b.r);
-      if(skill){ K.fx($('stage'), K.TYPE_FX[a.t] || 'p_crit_hit', m.x, m.y - 20 * m.k, 120 * m.k); K.snd('r_crit', 1, .5); num(m, dmg, true); }
-      else if(Math.random() < .35){ K.fx($('stage'), a.range > 1 ? 'p_small_explosion' : 'p_crit_hit', m.x, m.y - 22 * m.k, 60 * m.k); K.snd(Math.random() < .5 ? 'd_unit_physical_1' : 'd_unit_physical_2', 1.1, .25); num(m, dmg, false); } },
+      const m = P2(b.c, b.r), ma = P2(a.c, a.r), pa = { x: ma.x, y: ma.y - 22 * ma.k }, pb = { x: m.x, y: m.y - 22 * m.k };
+      // 2026-12-20: 마나가 차면 그 포켓몬의 필살기(이름 + 기술 연출), 평소엔 가끔 기본기 연출
+      if(skill){ K.snd('r_crit', 1, .5); PKSkill.cast(a.k, pa, pb, { sig: true, k: ma.k, tagUp: 58 * ma.k, onhit: () => { num(m, dmg, true); K.fx($('stage'), 'p_crit_hit', m.x, m.y - 20 * m.k, 70 * m.k); } }); }
+      else if(Math.random() < (a.range > 1 ? .45 : .3)){ PKSkill.cast(a.k, pa, pb, { sig: false, light: true, tag: false, k: ma.k * .8, onhit: () => { K.snd(Math.random() < .5 ? 'd_unit_physical_1' : 'd_unit_physical_2', 1.1, .25); num(m, dmg, false); } }); }
+      else if(Math.random() < .3){ K.fx($('stage'), 'p_crit_hit', m.x, m.y - 22 * m.k, 50 * m.k); num(m, dmg, false); } },
     die(u){ const el = UEL[u.id]; if(!el) return; const m = P2(u.c, u.r); K.fx($('stage'), 'p_poof', m.x, m.y - 10, 70); K.snd('d_ui_explosion', 1.3, .35); el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 420); }
   };
   stopFight(); let wait = 10;
@@ -453,19 +458,36 @@ document.querySelectorAll('.gopt').forEach(o => o.onclick = () => { GD.set(o.dat
 $('gbtn').onclick = e => { e.stopPropagation(); GD.set(!GD.on); paintGuideOpts(); tip(GD.on ? '가이드를 켰어요' : '가이드를 껐어요'); guideTick(); };
 paintGuideOpts();
 function hexRect(c, r){ const h = hexC(c, r), pts = []; for(let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i - 30); pts.push(proj(h.px + Math.cos(a) * HW / Math.sqrt(3), h.py + Math.sin(a) * HH * .66)); } const xs = pts.map(p => p.x), ys = pts.map(p => p.y); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+/* 가이드 = 컴퓨터(aiPlan)와 같은 기준으로 다음 한 가지만 알려 줘요 (2026-12-20: 예전 가이드는 레벨을 늦게 올리고 아무 타입이나 사게 해서 졌어요) */
+const TYN = { f: '불꽃', w: '물', g: '풀', e: '전기', p: '에스퍼' };
+function uVal(u){ return UNITS[u.ui].cost * u.star * u.star; }
+function tftAdvice(pl){
+  const cnt = traitsOf(owned(pl)), main = TY.slice().sort((a, b) => cnt[b] - cnt[a])[0];
+  const target = Math.min(9, 2 + Math.floor(G.round / 2.2));
+  if(pl.lvl < target && pl.gold >= TV('xpCost') && pl.gold >= 4 + (G.round > 6 ? 10 : 0)) return { k: 'xp' };
+  const own = new Set(owned(pl).map(u => u.ui)), free = pl.bench.some(x => !x);
+  for(let i = 0; i < pl.shop.length; i++){ const ui = pl.shop[i]; if(ui == null) continue; const u = UNITS[ui]; if(pl.gold < u.cost) continue;
+    const room = free || owned(pl).filter(x => x.ui === ui && x.star === 1).length >= 2; if(!room) continue;
+    const good = own.has(ui) || u.t === main || owned(pl).length < pl.lvl + 2 || u.cost >= 4;
+    if(good && (pl.gold - u.cost >= Math.min(20, G.round * 3) || owned(pl).length < pl.lvl || own.has(ui))) return { k: 'buy', i, ui, why: own.has(ui) ? 'dup' : u.t === main ? 'main' : 'fill' }; }
+  if(pl.gold >= 24 && G.round > 4) return { k: 'roll' };
+  const bench = pl.bench.filter(Boolean).sort((a, b) => uVal(b) - uVal(a));
+  if(bench.length && pl.board.length < pl.lvl) return { k: 'place', u: bench[0] };
+  const weak = pl.board.slice().sort((a, b) => uVal(a) - uVal(b))[0];
+  if(bench.length && weak && uVal(bench[0]) > uVal(weak)) return { k: 'swap', u: bench[0], w: weak };
+  return { k: 'fight' };
+}
 function guideTick(){
   if(!G || PRACTICE || !GD.on || FIGHT || !$('s-res') || $('s-res').classList.contains('on') || $('s-menu').classList.contains('on')){ GD.clearCoach(); return; }
   const me = G.pls[0]; if(!me.alive){ GD.clearCoach(); return; }
-  if(SEL){ if(!SEL.u.pos && me.board.length < me.lvl){ const sp = freeSpot(me, baseStat(UNITS[SEL.u.ui]).range > 1); if(sp) return GD.coach(hexRect(sp.c, sp.r), '파란 칸을 눌러 놓아요'); }
-    return GD.coach('#bench', SEL.u.pos ? '다른 칸이나 대기석을 눌러 옮겨요' : '판이 꽉 찼어요. 판 위 포켓몬을 눌러 바꿔요'); }
-  const bi = me.bench.findIndex(Boolean);
-  if(bi >= 0 && me.board.length < me.lvl) return GD.coach(`.slot[data-b="${bi}"]`, '대기석 포켓몬을 눌러서 판에 놓아요');
-  const own = new Set(owned(me).map(u => u.ui)), free = me.bench.some(x => !x);
-  const dup = me.shop.findIndex(ui => ui != null && own.has(ui) && UNITS[ui].cost <= me.gold);
-  if(dup >= 0 && free) return GD.coach(`#shop .sc[data-s="${dup}"]`, '갖고 있는 포켓몬이에요! 3마리면 별이 올라가요');
-  const cheap = me.shop.map((ui, i) => ({ ui, i })).filter(x => x.ui != null && UNITS[x.ui].cost <= me.gold).sort((a, b) => UNITS[b.ui].cost - UNITS[a.ui].cost)[0];
-  if(cheap && free && owned(me).length < me.lvl + 2) return GD.coach(`#shop .sc[data-s="${cheap.i}"]`, '이 포켓몬을 사요 (골드 ' + UNITS[cheap.ui].cost + ')');
-  if(me.gold >= TV('xpCost') + 10 && me.lvl < 9) return GD.coach('#bxp', '골드가 남아요. 레벨을 올리면 더 많이 놓아요');
+  GD.turn(G.round);
+  const ad = tftAdvice(me), bslot = u => `.slot[data-b="${me.bench.indexOf(u)}"]`;
+  if(SEL && !((ad.k === 'place' || ad.k === 'swap') && SEL.u === ad.u)) return GD.coach('#bench', '고른 포켓몬을 다시 누르면 내려놔요');
+  if(ad.k === 'xp') return GD.coach('#bxp', `경험치를 사서 레벨을 올려요. 판에 ${me.lvl + 1}마리까지 놓아요`);
+  if(ad.k === 'buy') return GD.coach(`#shop .sc[data-s="${ad.i}"]`, ad.why === 'dup' ? '갖고 있는 포켓몬이에요! 3마리면 별이 올라가요' : ad.why === 'main' ? `${TYN[UNITS[ad.ui].t] || ''} 타입을 모으면 더 세져요. 사요` : `이 포켓몬을 사요 (골드 ${UNITS[ad.ui].cost})`);
+  if(ad.k === 'roll') return GD.coach('#broll', '골드가 많아요. 새로고침으로 좋은 포켓몬을 찾아요');
+  if(ad.k === 'place'){ if(!SEL) return GD.coach(bslot(ad.u), '대기석 포켓몬을 눌러서 판에 놓아요'); const sp = freeSpot(me, baseStat(UNITS[ad.u.ui]).range > 1); if(sp) return GD.coach(hexRect(sp.c, sp.r), '이 칸을 눌러 놓아요'); }
+  if(ad.k === 'swap'){ if(!SEL) return GD.coach(bslot(ad.u), '더 센 포켓몬이 대기석에 있어요. 눌러요'); return GD.coach(hexRect(ad.w.pos.c, ad.w.pos.r), '약한 포켓몬 자리를 눌러 바꿔요'); }
   GD.coach('#bfight', '준비 끝! 전투!를 눌러요');
 }
 const waitFor = (f, ms = 60000) => new Promise(res => { const t0 = Date.now(), go = () => (f() || Date.now() - t0 > ms) ? res() : setTimeout(go, 150); go(); });

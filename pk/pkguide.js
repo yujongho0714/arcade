@@ -2,7 +2,7 @@
    그림: Duelyst 튜토리얼 (CC0) assets/pk/guide/ · 안내 포켓몬: 피카츄 도트
    사용: const GD = PKGuide({ game: 'gem', stage: document.getElementById('stage') });
          await GD.say(target, '글', { wait: 'click' | 'next', btn: '다음' })   — 연습 판 한 단계 (나머지 화면은 막아요)
-         GD.coach(target, '글')  — 실전 코치 (막지 않음) · GD.clearCoach()
+         GD.coach(target, '글')  — 실전 코치 (막지 않음) · GD.clearCoach() · GD.turn(차례 번호) — 다른 곳을 누르면 그 차례 동안 코치가 풀려요
          target: 선택자 · 요소 · { x, y, w, h } (stage 좌표) · 그걸 돌려주는 함수 · null(가운데 말풍선만) */
 (function(){
   const AS = '../assets/pk/guide/';
@@ -67,7 +67,7 @@
       return new Promise(res => {
         const W = stage.offsetWidth, H = stage.offsetHeight, PAD = o.pad != null ? o.pad : 6;
         const blk = [0, 1, 2, 3].map(() => { const b = document.createElement('div'); b.className = 'pkg-blk'; layer.appendChild(b);
-          b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const h = layer.querySelector('.pkg-hole'); if(h){ h.classList.remove('pkg-shake'); h.offsetWidth; h.classList.add('pkg-shake'); } }, true);
+          b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if(o.skip === false){ const h = layer.querySelector('.pkg-hole'); if(h){ h.classList.remove('pkg-shake'); h.offsetWidth; h.classList.add('pkg-shake'); } return; } done('skip'); }, true);   // 다른 곳을 누르면 연습이 풀려요 (2026-12-20 종호 님)
           ['pointerdown', 'pointerup', 'touchstart', 'mousedown'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
           return b; });
         const hole = document.createElement('div'); hole.className = 'pkg-hole'; layer.appendChild(hole);
@@ -106,12 +106,22 @@
       });
     }
     /* 실전 코치 */
-    let coachKey = '';
+    let coachKey = '', snoozed = false, turnId = null, coachR = null;
+    // 다른 곳을 누르면 이번 차례 동안 코치 말풍선이 풀려요 (2026-12-20 종호 님) · 다음 차례(turn 값이 바뀜)에 다시 나와요
+    document.addEventListener('pointerdown', e => {
+      if(!coachL.firstChild || !coachR) return;
+      const s = stage.getBoundingClientRect(), k = scale(), X = (e.clientX - s.left) / k, Y = (e.clientY - s.top) / k, P = 10;
+      if(X >= coachR.x - P && X <= coachR.x + coachR.w + P && Y >= coachR.y - P && Y <= coachR.y + coachR.h + P) return;
+      if(e.target && e.target.closest && e.target.closest('#gbtn')) return;
+      snoozed = true; clearCoach();
+    }, true);
+    function turn(id){ if(id !== turnId){ turnId = id; snoozed = false; } }
     function coach(target, text){
-      if(!on){ clearCoach(); return; }
+      if(!on || snoozed){ clearCoach(); return; }
       const r = rectOf(target); const k2 = text + '|' + (r ? [r.x, r.y].map(Math.round).join(',') : '');
       if(k2 === coachKey) return; coachKey = k2; coachL.innerHTML = ''; if(!text) return;
       const H = stage.offsetHeight, W = stage.offsetWidth;
+      coachR = r;
       if(r){
         const ring = document.createElement('div'); ring.className = 'pkg-hole'; ring.style.cssText = `left:${r.x - 4}px;top:${r.y - 4}px;width:${r.w + 8}px;height:${r.h + 8}px`; coachL.appendChild(ring);
         const up = r.y < 220, tip = document.createElement('div'); tip.className = 'pkg-tip ' + (up ? 'up' : 'down');
@@ -119,12 +129,13 @@
         tip.innerHTML = `<div class="tx">${text}</div>`; coachL.appendChild(tip);
       }
     }
-    function clearCoach(){ coachKey = ''; coachL.innerHTML = ''; }
+    function clearCoach(){ coachKey = ''; coachR = null; coachL.innerHTML = ''; }
     function cheer(){ const d = document.createElement('div'); d.className = 'pkg-done'; layer.appendChild(d); setTimeout(() => d.remove(), 1700); }
     return {
-      say, coach, clearCoach, clear, cheer, rectOf,
+      say, coach, clearCoach, clear, cheer, rectOf, turn,
+      wake(){ snoozed = false; },
       get on(){ return on; },
-      set(v){ on = !!v; try{ localStorage.setItem(key, on ? '1' : '0'); }catch(e){} if(!on) clearCoach(); },
+      set(v){ on = !!v; snoozed = false; try{ localStorage.setItem(key, on ? '1' : '0'); }catch(e){} if(!on) clearCoach(); },
       get practiced(){ try{ return localStorage.getItem(key + '_done') === '1'; }catch(e){ return false; } },
       markPracticed(){ try{ localStorage.setItem(key + '_done', '1'); }catch(e){} }
     };

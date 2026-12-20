@@ -2461,6 +2461,7 @@ window.__PKLOAD=function(f,h,attrs){var x=new XMLHttpRequest(),t=null;
     #online-ov.kb-open .on-items-row .it, .kb-open .on-items-row .it { width: 46px !important; height: 48px !important; }
     .kb-open .on-items-row .it-ico { font-size: 1.15rem; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Do+Hyeon&family=Gugi&family=Yeon+Sung&display=swap" rel="stylesheet">
 <style id="jd-theme">
 /* ===== 정도 끝말잇기: 도장 매트 테마 (손맛 있는 두꺼운 버튼 · 또렷한 선택) ===== */
@@ -18561,6 +18562,10 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgk-over.on{display:flex}
 #online-ov .wgk-cd.on{display:flex;font-size:64px;color:#ffd23f;background:rgba(0,0,0,.35)}
 #online-ov .wgk-side{flex:none;width:76px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+#online-ov .wgk-keys{position:absolute;left:8px;bottom:8px;z-index:5;background:rgba(8,6,20,.9);padding:8px 10px;font-size:13px;line-height:1.25;color:#e8ecff;pointer-events:none}
+#online-ov .wgk-keys b{display:block;font-size:13px;color:#ffe28a;margin-bottom:4px}
+#online-ov .wgk-keys div{display:flex;gap:8px;align-items:center;margin:3px 0}
+#online-ov .wgk-keys kbd{min-width:64px;padding:2px 6px;background:#2a2f4a;border:1px solid #5a6390;border-bottom-width:3px;border-radius:4px;font:700 12px/1.2 system-ui,sans-serif;color:#fff;text-align:center}
 #online-ov .wgk-nx{background:rgba(8,6,20,.88);padding:4px;text-align:center;font-size:11px}
 #online-ov .wgk-nx canvas{width:60px;height:60px}
 #online-ov .wgk-foes{display:flex;flex-direction:column;gap:6px}
@@ -24029,11 +24034,24 @@ window.OX_Q = [
         else if(a === 'i') WG.bkItem();
         E.dirty = true;
     };
+    /* [v410] PC 키보드: 누르는 순간 바로 움직이고, 꾹 누르면 0.12초 뒤부터 빠르게 반복 (컴퓨터 자체 키 반복을 기다리지 않음) — 2026-12-20 종호 님 "한참있다 움직이기 시작 반응느림" */
+    const BK_KEY = { DAS: 120, ARR: 33, SOFT: 33 };
+    const bkKeys = {}, bkMap = { ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 'd', ArrowUp: 'u', x: 'u', X: 'u', ' ': 'h', c: 'c', C: 'c', Shift: 'c', z: 'i', Z: 'i' };
+    const bkStop = k => { const o = bkKeys[k]; if(o){ clearTimeout(o.t); clearInterval(o.i); delete bkKeys[k]; } };
+    const bkStopAll = () => Object.keys(bkKeys).forEach(bkStop);
     document.addEventListener('keydown', e => {
         if(!E.run || !document.querySelector('.wgk')) return;
-        const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 'd', ArrowUp: 'u', ' ': 'h', c: 'c', C: 'c', Shift: 'c', z: 'i', Z: 'i' }[e.key]; if(!m) return;
-        e.preventDefault(); WG.bkAct(m);
+        const m = bkMap[e.key]; if(!m) return;
+        e.preventDefault(); if(e.repeat || bkKeys[e.key]) return;
+        WG.bkAct(m);
+        if(m === 'l' || m === 'r' || m === 'd'){
+            if(m !== 'd') ['ArrowLeft', 'ArrowRight'].forEach(k => { if(k !== e.key) bkStop(k); });   // 반대쪽은 멈춤 (나중에 누른 쪽 우선)
+            const o = bkKeys[e.key] = { t: 0, i: 0 }, go = () => { if(!E.run || !document.querySelector('.wgk')) return bkStopAll(); WG.bkAct(m); };
+            o.t = setTimeout(() => { o.i = setInterval(go, m === 'd' ? BK_KEY.SOFT : BK_KEY.ARR); }, m === 'd' ? BK_KEY.SOFT : BK_KEY.DAS);
+        } else bkKeys[e.key] = { t: 0, i: 0 };   // 회전·떨어뜨리기·홀드는 한 번 누를 때 한 번
     });
+    document.addEventListener('keyup', e => bkStop(e.key));
+    window.addEventListener('blur', bkStopAll);
 
     /* ---------- 그리기 (블록 그림 한 장을 잘라서 씀) ---------- */
     const TILE = new Image(); TILE.src = A + 'blk_tiles.png';
@@ -24113,6 +24131,8 @@ window.OX_Q = [
                 </div>
                 ${amP ? `<div class="wgk-ctl"><div class="wgk-lever" id="wgk-lever" aria-label="레버: 좌우로 움직이기, 아래로 당기면 내리기"><span class="wgk-lv-ar l">&lt;</span><span class="wgk-lv-ar r">&gt;</span><span class="wgk-lv-ar d">v</span><i class="wgk-knob" id="wgk-knob"></i></div><div class="wgk-btns" id="wgk-btns"><button type="button" data-a="c" data-k="hold" class="hl">홀드</button><button type="button" data-a="u" data-k="rot" class="rt">회전</button><button type="button" data-a="h" data-k="drop" class="hd">빠른<br>드롭</button>${d.bm === 'item' ? '<button type="button" data-a="i" data-k="item" class="it" id="wgk-item" disabled>아이템<small>6줄마다</small></button>' : ''}</div><button type="button" class="wgk-edit" id="wgk-edit">버튼 옮기기</button></div>` : '<div class="wgo-spec">관전 중이에요</div>'}
             </div>`;
+            /* [v410] PC면 키 안내 */
+            try{ if(amP && matchMedia('(hover: hover) and (pointer: fine)').matches){ const kb = document.createElement('div'); kb.className = 'wgk-keys pxbox'; kb.innerHTML = '<b>키보드</b>' + [['&larr; &rarr;', '옮기기'], ['&darr;', '빨리 내리기'], ['&uarr; / X', '돌리기'], ['스페이스', '바로 떨어뜨리기'], ['C / Shift', '홀드'], ['Z', '아이템']].map(([k, t]) => `<div><kbd>${k}</kbd><span>${t}</span></div>`).join(''); document.querySelector('.wgk-scr').appendChild(kb); } }catch(_){}
             WG.fit();
             const sizeWell = () => { const mid = document.querySelector('.wgk-mid'), well = document.querySelector('.wgk-well'); if(!mid || !well) return; const r = mid.getBoundingClientRect(), z = parseFloat(getComputedStyle($('online-ov')).zoom) || 1; const h = r.height / z - 8, w = r.width / z - 96; const ww = Math.max(120, Math.min(w, h / 2)); well.style.width = ww + 'px'; well.style.height = ww * 2 + 'px'; };
             sizeWell(); setTimeout(sizeWell, 100); window.removeEventListener('resize', WG._bkRs || (() => {})); WG._bkRs = sizeWell; window.addEventListener('resize', sizeWell);
@@ -32649,4 +32669,16 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
 <script src="https://yujongho0714.github.io/attack/cards/cardx.js?v=20261219p"></script>
 <script>(function(){var n=0;function go(){if(!(window.LOOT&&LOOT.goldOk&&window.JDCX)){if(n++<60)setTimeout(go,1500);return}
 JDCX.init({game:'word',name:'오락실 골드',button:false,get:function(){return LOOT.gold||0},add:function(v){LOOT.addGold(v)},spend:function(v){return LOOT.spendGold(v)}});}go()})();</script>
+<style id="jd-prompt-v410">
+/* [v410] 제시어 잘 보이게 (2026-12-20 종호 님: "글씨가 너무 두꺼워서 무슨 글자인지 모르겠고 제시어가 잘 안보여 · 대소문자 알아보기 쉬워야")
+   두꺼운 Black Han Sans + 3px 외곽선 대신: 영어는 Atkinson Hyperlegible(I·l·1, O·0 모양이 다름), 한글은 Jua · 얇은 그림자 · 더 크게 */
+:root{--jd-pfont:"Atkinson Hyperlegible","Jua","Pretendard","Apple SD Gothic Neo",sans-serif}
+html body #app-root #game #target,html body #app-root #game .target-word{font-family:var(--jd-pfont) !important;font-weight:700 !important;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35) !important;letter-spacing:.5px !important;font-size:clamp(2.3rem,11vw,3.4rem) !important;line-height:1.1 !important}
+html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #target{font-size:clamp(1.9rem,8.5vw,calc(2.7rem * var(--kb-scale,1))) !important}
+#target-mini-word{font-family:var(--jd-pfont) !important;font-weight:700 !important;font-size:1.35rem !important}
+.ts-word{font-family:var(--jd-pfont) !important;font-weight:700 !important}
+#online-ov .wgrd-ch b{min-width:76px !important;height:76px !important;font-family:var(--jd-pfont) !important;font-weight:700 !important;font-size:48px !important;color:#3a1d00 !important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#online-ov .wgrd-ch b i{font-size:26px !important}
+#online-ov .wgrd-ch small{font-size:14px !important}
+</style>
 </body></html>

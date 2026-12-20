@@ -16,6 +16,9 @@ def jobs(game, scen, runs):
         if scen == 'mirror':      # 보통 컴퓨터끼리, 2·3·4인
             for n in (2, 3, 4):
                 for s in range(1, runs + 1): out.append((n * 100000 + s, [n, ['normal'] * n]))
+        elif scen == 'coach':     # 가이드 따라 하기 (예전·지금) vs 보통 컴퓨터, 2인
+            for a in ('coach_old', 'coach'):
+                for s in range(1, runs + 1): out.append((700000 + s, [2, [a, 'normal']]))
         elif scen == 'policy':    # 2인 전략 대결 (자리 바꿔 가며)
             P = ['random', 'easy', 'normal', 'hard']
             for i, a in enumerate(P):
@@ -24,6 +27,9 @@ def jobs(game, scen, runs):
     elif game == 'duel':
         if scen == 'mirror':
             for s in range(1, runs + 1): out.append((s, [['normal', 'normal'], None]))
+        elif scen == 'coach':     # 가이드 따라 하기 (예전·지금, 자리 0) vs 보통 컴퓨터
+            for a in ('coach_old', 'coach'):
+                for s in range(1, runs + 1): out.append((710000 + s, [[a, 'normal'], None]))
         elif scen == 'policy':
             P = ['random', 'rush', 'normal']
             for i, a in enumerate(P):
@@ -37,7 +43,10 @@ def jobs(game, scen, runs):
     elif game == 'tft':
         P = ['normal', 'mono_f', 'mono_w', 'mono_g', 'mono_e', 'mono_p', 'econ', 'reroll']
         for s in range(1, runs + 1):
-            import random; r = random.Random(s); out.append((s, [r.sample(P, 4) if scen == 'mixed' else ['normal'] * 4]))
+            import random; r = random.Random(s)
+            if scen == 'coach':
+                for a in ('coach_old', 'coach'): out.append((s, [[a, 'normal', 'normal', 'normal']]))
+            else: out.append((s, [r.sample(P, 4) if scen == 'mixed' else ['normal'] * 4]))
     return out
 
 async def worker(pg, game, q, f):
@@ -54,7 +63,7 @@ async def main():
     tag = os.environ.get('BAL_TAG', ''); path = os.path.join(HERE, 'out', f'{game}-{scen}-{COMMIT}{tag}.jsonl')
     q = jobs(game, scen, runs)[::-1]; total = len(q); t0 = time.time()
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pages = []
+        b = await p.chromium.launch(executable_path=os.environ.get('BAL_CHROME') or None); pages = []
         for _ in range(W):
             pg = await b.new_page(); errs = []; pg.on('pageerror', lambda e: print('PAGE ERROR', e))
             await pg.goto(BASE + PAGES[game]); await pg.wait_for_timeout(600)
