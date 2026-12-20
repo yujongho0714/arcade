@@ -33063,4 +33063,88 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 })();
 </script>
 
+<style id="rdx-hp01">
+/* [v424 시안] 보스 체력바 1-B 격투게임식 — 그림: 제미나이(assets/raid/hp01), GPT 사양. 코드는 배치·움직임만 */
+#online-ov .wgrd-hp.hx > i#wgrd-hpf{display:none}
+#online-ov .wgrd-hp.hx .hx-bar{position:absolute;z-index:1;overflow:hidden}
+#online-ov .wgrd-hp.hx .hx-bar b{position:absolute;left:0;top:0;bottom:0;display:block;background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated}
+#online-ov .wgrd-hp.hx .hx-tr{width:100%;background-image:url(assets/raid/hp01/hp_track.png)}
+#online-ov .wgrd-hp.hx .hx-gh{background-image:url(assets/raid/hp01/hp_damage_red.png);transition:width .3s ease-out .18s}
+#online-ov .wgrd-hp.hx .hx-fi{background-image:url(assets/raid/hp01/hp_fill_normal.png);transition:width .065s linear}
+#online-ov .wgrd-hp.hx.danger .hx-fi{background-image:url(assets/raid/hp01/hp_fill_danger.png)}
+#online-ov .wgrd-hp.hx .hx-gh.snap,#online-ov .wgrd-hp.hx .hx-fi.snap{transition:none}
+#online-ov .wgrd-hp.hx .hx-dv{position:absolute;top:-8%;bottom:-8%;width:auto;aspect-ratio:12/46;background:url(assets/raid/hp01/hp_divider.png) center/100% 100% no-repeat;transform:translateX(-50%);z-index:2;opacity:.85}
+#online-ov .wgrd-hp.hx .hx-brk{position:absolute;z-index:4;width:64px;height:64px;pointer-events:none;background:url(assets/raid/hp01/hp_break.png) 0 0/500% 100% no-repeat;image-rendering:pixelated;transform:translate(-50%,-50%);animation:hxBrk .21s steps(4) forwards,hxBrkF .32s linear forwards}
+@keyframes hxBrk{to{background-position:100% 0}}
+@keyframes hxBrkF{0%,70%{opacity:1}100%{opacity:0}}
+#online-ov .wgrd-hp.hx span{z-index:3}
+/* 남은 줄 보석 */
+#online-ov .hx-stock{display:flex;align-items:center;justify-content:center;gap:2px;height:20px;flex:none;margin-top:-2px}
+#online-ov .hx-stock i{width:20px;height:20px;background:url(assets/raid/hp01/hp_stock.png) 0 0/300% 100% no-repeat}
+#online-ov .hx-stock i.cur{background-position:50% 0;animation:hxCur 1s ease-in-out infinite}
+#online-ov .hx-stock i.used{background-position:100% 0}
+#online-ov .hx-stock em{font-style:normal;font-family:'Black Han Sans',sans-serif;font-size:14px;color:#ffe58b;text-shadow:0 1px 0 #17172C,1px 0 0 #17172C,-1px 0 0 #17172C,0 -1px 0 #17172C;margin-left:4px}
+@keyframes hxCur{50%{filter:brightness(1.25)}}
+/* 시안 A: 예전 금색 틀 그대로, 안쪽 줄만 그림으로 */
+#online-ov .wgrd-hp.hx.vA .hx-bar{left:9.2%;top:29.8%;height:40.4%;width:84.8%}
+/* 시안 B·C: 새 격투게임 틀 (왼쪽 끝·가운데 반복·오른쪽 끝) */
+#online-ov .wgrd-hp.hx.vB,#online-ov .wgrd-hp.hx.vC{aspect-ratio:auto;height:46px}
+#online-ov .wgrd-hp.hx.vB > img,#online-ov .wgrd-hp.hx.vC > img{display:none}
+#online-ov .wgrd-hp.hx .hx-fr{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;image-rendering:auto}
+#online-ov .wgrd-hp.hx .hx-fr .l,#online-ov .wgrd-hp.hx .hx-fr .r{height:100%;aspect-ratio:89/101;flex:none;background:url(assets/raid/hp01/hp_cap_left.png) 0 0/100% 100% no-repeat}
+#online-ov .wgrd-hp.hx .hx-fr .r{background-image:url(assets/raid/hp01/hp_cap_right.png)}
+#online-ov .wgrd-hp.hx .hx-fr .m{flex:1;height:100%;background:url(assets/raid/hp01/hp_frame_mid.png) 0 0/auto 100% repeat-x}
+#online-ov .wgrd-hp.hx.vB .hx-bar,#online-ov .wgrd-hp.hx.vC .hx-bar{top:26.7%;height:46.5%;left:calc(46px * 89 / 101 * .56);right:calc(46px * 89 / 101 * .56)}
+#online-ov .wgrd-hp.hx.vB span,#online-ov .wgrd-hp.hx.vC span{font-size:14px}
+/* 시안 C: 아래에 전체 진행 얇은 줄 */
+#online-ov .hx-all{position:relative;flex:1;height:6px;max-width:150px;background:url(assets/raid/hp01/hp_track.png) 0 0/auto 100% repeat-x;image-rendering:pixelated;box-shadow:0 0 0 2px #17172C;margin-left:8px}
+#online-ov .hx-all b{position:absolute;left:0;top:0;bottom:0;background:url(assets/raid/hp01/hp_fill_normal.png) 0 0/auto 100% repeat-x;image-rendering:pixelated;transition:width .3s}
+</style>
+<script id="rdx-hp01-js">
+/* [v424 시안] 보스 체력바 1-B (종호 님 17:24 "체력바는 저렇게 하래?" → 17:28 "해야지")
+   GPT 사양: 체력 5줄, 지금 줄을 크게, 맞으면 앞 줄이 바로 줄고 빨간 잔상이 0.18초 뒤 0.3초 동안 따라옴, 한 줄 다 깎이면 깨짐 효과.
+   체력 숫자 글자(#wgrd-hpt)가 바뀔 때마다 읽어서 그림. 서버 값·계산은 그대로. 시안: window.RDX_HPV = 'A' | 'B' | 'C' */
+(function(){
+    const HX = { lines: 5, dangerAt: 0.2 };   /* 숫자 한곳 */
+    const st = { k: null, f: null, mhp: 0 };
+    const num = s => Number(String(s || '').replace(/[^0-9]/g, '')) || 0;
+    function build(hp){
+        if(hp.classList.contains('hx')) return; const v = (window.RDX_HPV || 'C'); hp.classList.add('hx', 'v' + v);
+        const bar = document.createElement('div'); bar.className = 'hx-bar'; bar.innerHTML = '<b class="hx-tr"></b><b class="hx-gh"></b><b class="hx-fi"></b>'; hp.appendChild(bar);
+        if(v !== 'A'){ const fr = document.createElement('div'); fr.className = 'hx-fr'; fr.innerHTML = '<div class="l"></div><div class="m"></div><div class="r"></div>';   /* <i>는 예전 .wgrd-hp i 규칙에 걸려서 div */ hp.appendChild(fr); }
+        const sk = document.createElement('div'); sk.className = 'hx-stock'; sk.id = 'hx-stock'; hp.after(sk);
+        st.k = null; st.f = null;
+    }
+    function render(){
+        const hp = document.querySelector('#online-ov .wgrd-hp'), t = document.getElementById('wgrd-hpt'); if(!hp || !t) return;
+        const m = String(t.textContent).split('/'); if(m.length !== 2){ hp.classList.remove('hx'); return; }   /* 쓰러진 보스 화면은 예전 그대로 */
+        build(hp);
+        const cur = num(m[0]), mhp = num(m[1]) || 1, seg = mhp / HX.lines;
+        const k = cur <= 0 ? 0 : Math.min(HX.lines, Math.ceil(cur / seg)), f = k ? Math.max(0, Math.min(1, (cur - (k - 1) * seg) / seg)) : 0;
+        const fi = hp.querySelector('.hx-fi'), gh = hp.querySelector('.hx-gh');
+        hp.classList.toggle('danger', cur / mhp <= HX.dangerAt);
+        if(st.k === null){ fi.classList.add('snap'); gh.classList.add('snap'); fi.style.width = gh.style.width = (f * 100) + '%'; void fi.offsetWidth; fi.classList.remove('snap'); gh.classList.remove('snap'); }
+        else if(k < st.k){   /* 한 줄 깨짐: 새 줄은 꽉 찬 데서 시작, 빨간 잔상이 지금 값까지 따라옴 */
+            const bar = hp.querySelector('.hx-bar'), br = document.createElement('div'); br.className = 'hx-brk';
+            const hb = hp.getBoundingClientRect(), bb = bar.getBoundingClientRect(); br.style.left = (bb.left - hb.left + 6) + 'px'; br.style.top = (bb.top - hb.top + bb.height / 2) + 'px'; hp.appendChild(br); setTimeout(() => br.remove(), 400);
+            try{ WG.sfx('r_crit'); }catch(e){}
+            fi.classList.add('snap'); gh.classList.add('snap'); gh.style.width = '100%'; fi.style.width = '100%'; void fi.offsetWidth; fi.classList.remove('snap'); gh.classList.remove('snap');
+            fi.style.width = (f * 100) + '%'; requestAnimationFrame(() => { gh.style.width = (f * 100) + '%'; });
+        }
+        else if(k > st.k || f > st.f){ fi.classList.add('snap'); gh.classList.add('snap'); fi.style.width = gh.style.width = (f * 100) + '%'; void fi.offsetWidth; fi.classList.remove('snap'); gh.classList.remove('snap'); }   /* 회복: 잔상 없이 */
+        else { fi.style.width = (f * 100) + '%'; gh.style.width = (f * 100) + '%'; }   /* 맞음: 앞 줄 바로, 잔상은 CSS 지연(0.18초) 뒤 따라옴 */
+        st.k = k; st.f = f; st.mhp = mhp;
+        const sk = document.getElementById('hx-stock'); if(sk){
+            let h = ''; for(let i = HX.lines; i >= 1; i--) h += `<i class="${i > k ? 'used' : i === k ? 'cur' : ''}"></i>`;
+            h += `<em>x${k}</em>`;
+            if(hp.classList.contains('vC')) h += `<div class="hx-all"><b style="width:${(cur / mhp * 100).toFixed(2)}%"></b></div>`;
+            if(sk.innerHTML !== h) sk.innerHTML = h; }
+    }
+    /* 체력 글자가 바뀌는 걸 지켜봄 (원래 update · 레이드 글자 연출 putHp 둘 다) */
+    const mo = new MutationObserver(() => { const t = document.getElementById('wgrd-hpt'); if(t && !t._hx){ t._hx = 1; st.k = null; new MutationObserver(render).observe(t, { childList: true, characterData: true, subtree: true }); render(); } });
+    const go = () => { const c = document.getElementById('online-content') || document.body; mo.observe(c, { childList: true, subtree: true }); };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+
 </body></html>
