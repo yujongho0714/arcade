@@ -119,7 +119,7 @@ print('ok ui2')
 s = open(path, encoding='utf-8').read()
 rep("""      $('cwSkillBox').innerHTML = `<div><b>★ 고유 스킬 1:</b> ${ch.skill}</div>` +""",
     """      if (ch.builtin && ch.skills4) {
-        $('cwSkillBox').innerHTML = ch.skills4.map((k, n) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;"><span style="flex:none;min-width:58px;text-align:center;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:900;color:#fff;background:${MB.BI_SLOTS[n][1]};">${MB.BI_SLOTS[n][0]}</span><span><b>${k[0]}</b> ${k[1]}</span></div>`).join('')
+        $('cwSkillBox').innerHTML = ch.skills4.map((k, n) => `<div style="display:flex;gap:8px;align-items:center;margin:5px 0;"><span style="flex:none;min-width:52px;text-align:center;padding:3px 6px;border-radius:6px;font-size:12px;font-weight:900;color:#fff;background:${MB.BI_SLOTS[n][1]};">${MB.BI_SLOTS[n][0]}</span><span style="flex:1;font-size:14px;line-height:1.35;"><b>${k[0]}</b><br>${k[1]}</span>${k[2] ? `<span style="flex:none;font-size:12px;font-weight:900;color:#fde047;border:1px solid rgba(253,224,71,.5);border-radius:999px;padding:2px 8px;">${k[2]}</span>` : ''}</div>`).join('')
           + `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,226,122,.35);color:#fde047;"><b>${ch.tier}</b> · 아이템 없이 이 능력 4개로 싸워요</div>`;
       } else
       $('cwSkillBox').innerHTML = `<div><b>★ 고유 스킬 1:</b> ${ch.skill}</div>` +""")
