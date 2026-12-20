@@ -32783,7 +32783,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 
 </style>
 <style id="rdx-v419">
-/* [v419] 보스 레이드 1-A: GPT 그림(assets/raid/r01)으로 글자 발사·명중 (코드는 움직이기만) */
+/* [v419b] 보스 레이드 1-A: GPT 그림(assets/raid/r01)으로 글자 발사·명중 (코드는 움직이기만) */
 #online-ov .rdx{position:absolute;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;z-index:62}
 #online-ov .rdx-l{position:absolute;pointer-events:none;z-index:64;display:grid;place-items:center;image-rendering:pixelated;background-size:100% 100%;font-family:var(--jd-pfont,'Jua'),sans-serif;font-weight:700;color:#fff;text-shadow:0 2px 0 #17172C,2px 0 0 #17172C,-2px 0 0 #17172C,0 -2px 0 #17172C;line-height:1;will-change:transform}
 #online-ov .rdx-l.other{opacity:.8;z-index:63}
@@ -32793,11 +32793,17 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-boss .rdx-layer{position:absolute;inset:0;pointer-events:none;z-index:6}
 #online-ov .wgrd-boss .rdx-emb .rdx-l{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #online-ov .rdx-out{animation:rdxOut .22s ease-in forwards}
-@keyframes rdxOut{to{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+#online-ov .rdx-in{animation:rdxIn .16s ease-out forwards}
+@keyframes rdxIn{0%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(.85);filter:brightness(.8)}}
+#online-ov .wgrd-num.rdx-pn{animation:rdxPn .7s ease-out forwards;pointer-events:none}
+@keyframes rdxPn{0%{transform:translate(-50%,0) scale(1.3);opacity:1}60%{transform:translate(-50%,-14px) scale(1);opacity:1}100%{transform:translate(-50%,-22px);opacity:0}}
+/* 보스 그림: 무대 높이의 약 60% (GPT: 50~60%부터 시험) — 넘치던 도트 확대를 줄임 */
+#online-ov .wgrd-boss .wgrd-cv{width:auto!important;height:62%!important;max-width:100%;align-self:flex-end;margin-bottom:6%}
+@keyframes rdxOut{0%{transform:translate(-50%,-50%) scale(.85)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(18deg)}}
 #online-ov .wgrd-boss.rdx-flinch canvas,#online-ov .wgrd-boss.rdx-flinch img{translate:3px 0}
 </style>
 <script id="rdx-v419-js">
-/* [v419] 보스 레이드 1-A (2026-12-20)
+/* [v419b] 보스 레이드 1-A (2026-12-20)
    종호 님: "끝말잇기처럼 글자가 파바박 박히면서 데미지도 박히게하고 좀 히트스톱이랑 이런 것도 없고 내가 단어 쳤는지도 모르겠음"
    진 님: "캔디바 글자처럼 … 보스한테 한글자씩 꽂히는데" / "코드로 엉성하게 만들지 말라고 뭐든"
    GPT 설계(채팅 '보스 레이드 타격감 설계'): 글자별 연속 발사 → 박힘 → 마지막 강타, 체력은 마지막 강타 때 반영, 히트스톱은 보스 그림도 멈춤.
@@ -32818,12 +32824,17 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         debris: { f: 'impact_debris.png', w: 96, h: 96, c: 6, n: 6, ms: 38 }
     };
     /* 시간·세기 숫자 한곳 (GPT 시간표: 4글자 기준 45/100/155/210ms 발사, 비행 190ms, 400ms 마지막 강타) */
+    /* 시간·세기 숫자 한곳 — [v419b] GPT 재설계(종호 님 "한글자씩 타격감 있게 날라가야하는데 그냥 단어 전체가 날라가서 사라져버리잖아"):
+       한 글자가 꽂힌 다음에 다음 글자가 출발. 글자 수별 [발사 간격, 비행] */
     const RX = {
-        first: 45, fly: 190, gap2: 75, gap: 55, maxSpan: 300,
-        stop: { n: 65, crit: 95, one: 125 },           /* 마지막 히트스톱 ms */
-        hold: { n: 260, crit: 320, one: 380 },         /* 박힌 글자가 마지막 강타 뒤 남는 시간 */
-        meScale: 1.25, otherScale: 0.7, fontMe: 32, fontOther: 18,
-        maxLetters: 16
+        first: 60, byLen: [[2, 200, 160], [4, 165, 145], [6, 135, 120], [9, 110, 95], [99, 90, 80]],
+        lastFlyCut: 15,                                 /* 마지막 글자는 조금 더 빠르게 */
+        letterStop: 32,                                 /* 글자마다 피격 정지(내 공격만) */
+        stop: { n: 85, crit: 110, one: 135 },           /* 마지막 히트스톱 */
+        meCore: 64, meLast: 76, fontMe: 42,             /* 내 글자 받침 크기(px)·글씨 */
+        otherCore: 34, otherLast: 40, fontOther: 22, otherGap: 90, otherFly: 120,
+        spots: [[0.32, 0.35], [0.68, 0.38], [0.38, 0.62], [0.64, 0.6], [0.45, 0.3], [0.58, 0.7], [0.3, 0.5], [0.7, 0.5]], lastSpot: [0.53, 0.48],
+        partNum: 22, maxLetters: 16
     };
     const pre = {}; Object.values(SH).forEach(s => { const im = new Image(); im.src = A + s.f; pre[s.f] = im; });
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32867,6 +32878,12 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
             return out;
         };
     }
+    /* [v419b] 시작하자마자 내 글자 미리 넣기 (예전엔 방 데이터가 한 번 바뀐 뒤에야 들어갔음) — 준비 시간이 끝나는 순간 한 번 더 그려 줌 */
+    if(G && G.build && !G._rdxB){ const _bd = G.build; G._rdxB = 1;
+        G.build = function(d){ const out = _bd.apply(this, arguments);
+            try{ const r = (d && d.rd) || {}; const wait = Math.max(0, (r.at || 0) - (typeof srvNow === 'function' ? srvNow() : Date.now()));
+                clearTimeout(WG._rdxPre); [wait + 80, wait + 600].forEach(t => setTimeout(() => { const d2 = Online.lastData; if(d2 && d2.game === 'raid' && d2.status === 'playing' && document.getElementById('wgrd-inp')) G.update(d2); }, t)); }catch(e){}
+            return out; }; }
     const TIER = c => c >= 10 ? 3 : c >= 6 ? 2 : c >= 3 ? 1 : 0;
     /* 원래 명중 효과 중 '날아가는 기술·캐릭터 돌진'을 뺀 나머지 (데미지 숫자·소리·속성 글씨·힐·보스 아파하는 모습·카드 반짝) */
     function afterHit(f, at){
@@ -32885,6 +32902,16 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         const R = fx.getBoundingClientRect(); if(!R.width) return; e.style.left = Math.max(12, Math.min(88, (at.cx - R.left) / R.width * 100)) + '%'; e.style.top = Math.max(8, Math.min(70, (at.cy - R.top) / R.height * 100 - 12)) + '%'; };
 
     const seenK = new Set();
+    const num = s => Number(String(s || '').split('/')[0].replace(/[^0-9]/g, '')) || 0;
+    /* 체력 표시를 shown → target 사이 비율로 (글자마다 조금씩 깎임) */
+    function hpFrac(from, to, k){ if(!from || !to) return; const a = num(from.t), b = num(to.t), w0 = parseFloat(from.w) || 0, w1 = parseFloat(to.w) || 0;
+        if(!a || a < b){ putHp(k >= 1 ? to : from); return; } const v = Math.round(a - (a - b) * k), rest = String(to.t).split('/')[1];
+        putHp({ w: (w0 - (w0 - w1) * k) + '%', t: v.toLocaleString() + (rest != null ? ' /' + rest : '') }); }
+    function partNum(v, at, fx){ if(!fx || !at) return; const e = document.createElement('div'); e.className = 'wgrd-num rdx-pn'; let h = '';
+        try{ h = WG.kNum(v, (WG.dsOf && WG.dsOf(Online.myId)) || undefined, RX.partNum); }catch(er){}
+        e.innerHTML = h || `<b>${Number(v).toLocaleString()}</b>`; const R = fx.getBoundingClientRect();
+        e.style.left = Math.max(8, Math.min(92, (at.x - R.left) / R.width * 100)) + '%'; e.style.top = Math.max(6, Math.min(80, (at.y - R.top) / R.height * 100 - 8)) + '%';
+        fx.appendChild(e); setTimeout(() => e.remove(), 700); }
     WG.raidHitFx = function(f, d){
         const ov = $('online-ov'), st = document.querySelector('#online-ov .wgrd-stage'), bossEl = $('wgrd-boss'), w = String(f.w || '');
         if(!ov || !st || !bossEl || !w || !pre[SH.core.f].complete){ return; }
@@ -32892,76 +32919,75 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
         const mine = f.by === Online.myId, big = f.one ? 'one' : f.cr ? 'crit' : 'n';
         const z = parseFloat(getComputedStyle(ov).zoom) || 1, O = ov.getBoundingClientRect();
         const src = (mine ? $('wgrd-inp') : document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by || '')}"]`)) || $('wgrd-inp') || st;
-        const tgt = bossEl.querySelector('canvas,img') || bossEl, TB = tgt.getBoundingClientRect(), BB = bossEl.getBoundingClientRect();
         const toOv = (x, y) => ({ x: (x - O.left) / z, y: (y - O.top) / z });
-        const SR = src.getBoundingClientRect(); const a0 = toOv(SR.left + SR.width / 2, SR.top + (mine ? -10 : SR.height * 0.3));
-        /* 글자 수에 따라 간격 (2글자 75ms, 3~6글자 55ms, 7글자 이상은 300ms 안에) */
-        let chs = [...w]; if(chs.length > 10) chs = chs.slice(0, 10);
-        const n = chs.length, gap = n <= 2 ? RX.gap2 : n <= 6 ? RX.gap : Math.floor(RX.maxSpan / (n - 1));
-        if(live > RX.maxLetters && !mine) { afterHit(f, { cx: TB.left + TB.width / 2, cy: TB.top + TB.height * 0.4 }); return; }
-        const sc = mine ? RX.meScale : RX.otherScale, fsz = mine ? RX.fontMe : RX.fontOther;
-        /* 몸통 안쪽에 맞을 자리 (그림 투명 여백 빼고 가운데 쪽) */
-        const spots = chs.map((_, i) => { const last = i === n - 1; const ox = last ? 0 : (Math.random() * 2 - 1) * 0.22, oy = last ? 0 : (Math.random() * 2 - 1) * 0.18;
-            return { x: TB.left + TB.width * (0.5 + ox), y: TB.top + TB.height * (0.55 + oy) }; });
-        let lastHitAt = 0;
-        const layer = bossEl.querySelector('.rdx-layer') || (() => { const l = document.createElement('div'); l.className = 'rdx-layer'; bossEl.appendChild(l); return l; })();
-        const embeds = [];
+        const SR = src.getBoundingClientRect(); const a0 = toOv(SR.left + SR.width / 2, SR.top + (mine ? -14 : SR.height * 0.3));
+        let chs = [...w]; if(chs.length > 12) chs = chs.slice(0, 12);
+        const n = chs.length, L0 = RX.byLen.find(x => n <= x[0]);
+        const gap = mine ? L0[1] : RX.otherGap, fly = mine ? L0[2] : RX.otherFly;
+        if(live > RX.maxLetters && !mine){ const TB = (bossEl.querySelector('canvas,img') || bossEl).getBoundingClientRect(); putHp(HP.target); HP.shown = HP.target; HP.until = 0; afterHit(f, { cx: TB.left + TB.width / 2, cy: TB.top + TB.height * 0.4 }); return; }
+        /* 화면용 데미지 나누기: 앞 글자 floor(d/(n+1)), 마지막은 나머지(2배쯤) — 서버 값 f.d는 그대로 */
+        const D = f.d || 0, part = n > 1 ? Math.floor(D / (n + 1)) : 0, parts = chs.map((_, i) => i < n - 1 ? part : D - part * (n - 1));
+        const from = HP.shown, layer = bossEl.querySelector('.rdx-layer') || (() => { const l = document.createElement('div'); l.className = 'rdx-layer'; bossEl.appendChild(l); return l; })();
+        const embeds = []; let cum = 0, lastHitAt = 0;
         try{ WG.sfx('send'); }catch(e){}
         chs.forEach((ch, i) => {
-            const last = i === n - 1, S0 = last ? SH.last : SH.core, lp = S0.w * sc, fireAt = RX.first + i * gap, hitAt = fireAt + RX.fly;
+            const last = i === n - 1, S0 = last ? SH.last : SH.core, lp = mine ? (last ? RX.meLast : RX.meCore) : (last ? RX.otherLast : RX.otherCore);
+            const fsz = mine ? RX.fontMe * (last ? 1.1 : 1) : RX.fontOther, fireAt = RX.first + i * gap, fl = last ? Math.max(80, fly - RX.lastFlyCut) : fly, hitAt = fireAt + fl;
             if(last) lastHitAt = hitAt;
             setTimeout(() => {
                 if(!bossEl.isConnected) return; live++;
-                const p = spots[i], b = toOv(p.x, p.y), s = { x: a0.x + (i - (n - 1) / 2) * lp * 0.55, y: a0.y };
-                const ang = Math.atan2(b.y - s.y, b.x - s.x);
-                const L = document.createElement('div'); L.className = 'rdx-l' + (mine ? '' : ' other');
-                L.style.cssText = `left:${s.x - lp / 2}px;top:${s.y - lp / 2}px;width:${lp}px;height:${lp}px;background-image:url(${A + S0.f});font-size:${Math.round(fsz * (last ? 1.2 : 1))}px`;
-                L.innerHTML = `<span>${esc(ch)}</span>`;
-                const TS = last ? SH.trailH : SH.trail, tk = sc * (last ? 1 : 0.9), tw = TS.w * tk, th = TS.h * tk;
+                const TB = (bossEl.querySelector('canvas,img') || bossEl).getBoundingClientRect();
+                const sp = last ? RX.lastSpot : RX.spots[i % RX.spots.length], p = { x: TB.left + TB.width * sp[0], y: TB.top + TB.height * sp[1] };
+                const b = toOv(p.x, p.y), s = { x: a0.x, y: a0.y }, ang = Math.atan2(b.y - s.y, b.x - s.x);
+                const Lt = document.createElement('div'); Lt.className = 'rdx-l' + (mine ? '' : ' other');
+                Lt.style.cssText = `left:${s.x - lp / 2}px;top:${s.y - lp / 2}px;width:${lp}px;height:${lp}px;background-image:url(${A + S0.f});font-size:${Math.round(fsz)}px`;
+                Lt.innerHTML = `<span>${esc(ch)}</span>`;
+                const TS = last ? SH.trailH : SH.trail, tk = lp / S0.w * (last ? 1 : 0.9), tw = TS.w * tk, th = TS.h * tk;
                 const T = document.createElement('div'); T.className = 'rdx-t';
                 T.style.cssText = `left:${s.x - TS.ax * tk}px;top:${s.y - TS.ay * tk}px;width:${tw}px;height:${th}px;background-image:url(${A + TS.f});background-size:${TS.w * TS.c * tk}px ${th}px;--ox:${TS.ax * tk}px;--oy:${TS.ay * tk}px;transform:rotate(${ang}rad)`;
                 if(!mine) T.style.opacity = '.7';
-                ov.appendChild(T); ov.appendChild(L);
+                ov.appendChild(T); ov.appendChild(Lt);
                 let tf = 0; const ti = setInterval(() => { tf = (tf + 1) % TS.n; T.style.backgroundPosition = `${-tf * TS.w * tk}px 0`; }, TS.ms);
-                const dx = b.x - s.x, dy = b.y - s.y;
-                const ease = 'cubic-bezier(.5,0,.9,.55)';
-                [L, T].forEach(el => { el.style.transition = `left ${RX.fly}ms ${ease},top ${RX.fly}ms ${ease}`; });
-                void L.offsetWidth;
-                L.style.left = (b.x - lp / 2) + 'px'; L.style.top = (b.y - lp / 2) + 'px';
+                const ease = 'cubic-bezier(.45,0,.85,.6)';
+                [Lt, T].forEach(el => { el.style.transition = `left ${fl}ms ${ease},top ${fl}ms ${ease}`; });
+                void Lt.offsetWidth;
+                Lt.style.left = (b.x - lp / 2) + 'px'; Lt.style.top = (b.y - lp / 2) + 'px';
                 T.style.left = (b.x - TS.ax * tk) + 'px'; T.style.top = (b.y - TS.ay * tk) + 'px';
                 setTimeout(() => {
                     clearInterval(ti); T.remove(); live--;
-                    if(!bossEl.isConnected){ L.remove(); return; }
-                    /* 박힘: 글자를 보스 그림 위(같이 밀려나는 층)로 옮김 */
-                    const BR = bossEl.getBoundingClientRect(), bz = z;
-                    const ex = (p.x - BR.left) / bz, ey = (p.y - BR.top) / bz;
+                    if(!bossEl.isConnected){ Lt.remove(); return; }
+                    /* 박힘: 115%로 튀었다가 85%로 정착, 보스와 같이 밀려남 */
+                    const BR = bossEl.getBoundingClientRect(); const ex = (p.x - BR.left) / z, ey = (p.y - BR.top) / z;
                     const E = document.createElement('div'); E.className = 'rdx-emb'; E.style.left = ex + 'px'; E.style.top = ey + 'px';
-                    L.remove(); L.style.cssText = `width:${lp}px;height:${lp}px;background-image:url(${A + S0.f});font-size:${Math.round(fsz * (last ? 1.2 : 1))}px`; E.appendChild(L); layer.appendChild(E); embeds.push(E);
-                    play(layer, SH.emb, ex, ey, SH.emb.w * sc);
+                    Lt.remove(); Lt.style.cssText = `width:${lp}px;height:${lp}px;background-image:url(${A + S0.f});font-size:${Math.round(fsz)}px`; Lt.classList.add('rdx-in'); E.appendChild(Lt); layer.appendChild(E); embeds.push(E);
+                    play(layer, SH.emb, ex, ey, lp * 0.9);
+                    cum += parts[i];
                     if(!last){
-                        play(ov, SH.small, b.x, b.y, SH.small.w * sc * (mine ? 1.25 : 1));
+                        play(ov, SH.small, b.x, b.y, lp * 1.5);
                         try{ WG.sfx(['r_hit1', 'r_hit2', 'r_hit3'][i % 3]); }catch(e){}
-                        if(mine){ bossEl.classList.remove('rdx-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rdx-flinch'); setTimeout(() => bossEl.classList.remove('rdx-flinch'), 60); }
+                        if(mine){ partNum(parts[i], p, $('wgrd-fx')); if(D) hpFrac(from, HP.target, cum / D);
+                            freezeBoss(RX.letterStop); bossEl.classList.remove('rdx-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rdx-flinch'); setTimeout(() => bossEl.classList.remove('rdx-flinch'), RX.letterStop + 30); }
                         return;
                     }
-                    /* 마지막 강타: 큰 충돌(3번째 칸에서 멈춤) + 파편 + 체력·숫자 + 넉백 */
-                    const HS = big === 'n' ? SH.heavy : SH.crit, hpx = Math.max(110, Math.min(260, TB.width * (big === 'n' ? 0.62 : 0.8))) * (mine ? 1 : 0.7);
+                    /* 마지막 강타 */
+                    const HS = big === 'n' ? SH.heavy : SH.crit, hpx = Math.max(120, Math.min(260, TB.width * (big === 'n' ? 0.7 : 0.9))) * (mine ? 1 : 0.6);
                     const stop = mine ? RX.stop[big] : 0;
                     if(stop){ st.classList.add('rd-hs'); try{ WG.raidAnim('hurt'); }catch(e){} }
                     play(ov, HS, b.x, b.y, hpx, { holdAt: 2, holdMs: stop, onFrame: (k) => {
-                        if(k === 2 && stop){ freezeBoss(stop); }
+                        if(k === 2 && stop) freezeBoss(stop);
                         if(k === 3){ st.classList.remove('rd-hs');
                             const now = performance.now(); if(!WG._rdxKb || now - WG._rdxKb > 100){ WG._rdxKb = now; bossEl.classList.remove('rd-kb'); void bossEl.offsetWidth; bossEl.classList.add('rd-kb');
-                                if(mine){ st.classList.remove('rd-shk', 'rd-shk2'); void st.offsetWidth; st.classList.add(big === 'n' ? 'rd-shk' : 'rd-shk2'); } } } } });
-                    play(ov, SH.debris, b.x, b.y, SH.debris.w * sc * (mine ? 1.4 : 1));
+                                if(mine){ st.classList.remove('rd-shk', 'rd-shk2'); void st.offsetWidth; st.classList.add(big === 'n' ? 'rd-shk' : 'rd-shk2'); } }
+                            /* 박힌 글자 모두 같이 튀어나가며 깨짐 */
+                            embeds.forEach(E2 => { const l = E2.querySelector('.rdx-l'); if(l){ l.classList.remove('rdx-in'); l.classList.add('rdx-out'); } setTimeout(() => E2.remove(), 240); }); } } });
+                    play(ov, SH.debris, b.x, b.y, (mine ? 1.4 : 0.8) * SH.debris.w);
                     putHp(HP.target); HP.shown = HP.target; HP.until = 0;
-                    if(!mine){ try{ WG.raidAnim('hurt'); }catch(e){} }
+                    if(!mine){ try{ WG.raidAnim('hurt'); }catch(e){} setTimeout(() => embeds.forEach(E2 => E2.remove()), 200); }
                     afterHit(f, { cx: p.x, cy: p.y });
-                    setTimeout(() => embeds.forEach(E => { const l = E.querySelector('.rdx-l'); if(l) l.classList.add('rdx-out'); setTimeout(() => E.remove(), 240); }), RX.hold[big]);
-                }, RX.fly);
+                }, fl);
             }, fireAt);
         });
-        holdHp(lastHitAt + 30);
+        holdHp(lastHitAt + 60);
     };
 })();
 </script>
