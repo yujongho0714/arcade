@@ -173,3 +173,4 @@
 - v432: 게임 시작·나가기를 되풀이해도 뒤로 가기 기록이 쌓이지 않게 함(patch_ui_a7b_hist, GPT 결과검수)
 - 확인 못 함: 실제 폰(헤드리스·iframe 흉내만 함)
 - 다시 제안 금지: 글자만 가득한 설정 화면(B2안)
+- 아이템 장착 규칙 다시 열기 (종호 님 12-21 "우리 캐릭터 8명으로 바꿔 다시 열기") — 진행 중, 아직 닫힘(ITEM_RULE_OPEN=false). GPT 추천 (나): 캐릭터 8명 옷 갈아입히기(옛 id 유지, 짝: 모루 katrina·뇌온 dennis·루핀 rolland·통통 helen·몽글 psyche·노바 mirage·뚝딱 white_leonardo·하람 watson, nirvana·bari·ian 은퇴) + 아이템 25개 새 이름(효과 그대로) + 새 그림(marble/art/items, 받아 둠) + 아이템·캐릭터 창 새 디자인까지 끝낸 뒤 열기. 아이템 이름 25개가 진짜 모두의마블 것과 같음 → 열기 전 꼭 바꿀 것
