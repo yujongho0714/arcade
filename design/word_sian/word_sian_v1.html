@@ -151,6 +151,13 @@ html,body{width:412px;height:100%;background:var(--ink);color:var(--tx);font:500
 .C .now .big::before{left:40px;top:-22px}
 
 @media (max-height:600px){.A .glyph{width:150px;height:154px;font-size:84px;padding-bottom:16px}.B .board{min-height:128px;padding:30px 36px 24px}}
+.A2 .inbar .in{border-image:none;border:2px solid var(--mint);background:#0A1222;padding:0 14px}
+.A2 .inbar .go{border-image:none;background:var(--y);box-shadow:0 3px 0 #9C7A12}
+.A2 .tbar{background:var(--panel2);padding:0;height:12px;border-radius:6px}
+.A2 .tbar i{background:var(--y);filter:none;border-radius:6px}
+.A2 .ib{background:var(--panel);border:1px solid var(--line)}
+.A2 .glyph{width:184px;height:188px;font-size:112px}
+.A2 .bonus span{background:transparent;border:1px solid var(--line)}
 .tag{position:absolute;left:8px;bottom:8px;font:700 11px var(--body);color:#fff8;z-index:9}
 </style></head>
 <body>
@@ -165,9 +172,9 @@ const hud=`<header class="hud"><div class="rd">3 / 5<small>라운드</small></di
  <div class="ib"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#F5F7FF" stroke-width="3" stroke-linecap="round"/></svg></div></header>`;
 const inbar=`<div class="inbar"><div class="in"><i>연필</i><u></u></div><div class="go">제출</div></div>`;
 let h='';
-if(V==='A'){ document.getElementById('app').className='app A';
+if(V==='A'||V==='A2'){ document.getElementById('app').className='app A'+(V==='A2'?' A2':'');
  h=hud+`<div class="main"><div class="turn"><div class="who"><b>내 차례</b>하늘</div><div class="sec">7<small>초</small></div></div><div class="tbar"><i></i></div>
- <div class="stagebox"><div class="prev">앞 단어 <em>인<b>연</b></em> · 바다</div><div class="glyph">연</div><div class="alt">이렇게도 시작할 수 있어요 <b>년</b></div>
+ <div class="stagebox"><div class="prev">바다 → <em>인<b>연</b></em></div><div class="glyph">연</div><div class="alt"><b>연</b> 또는 <b>년</b></div>
  <div class="bonus"><span>아<b>x2</b></span><span>ㄱ<b>x2</b></span><span>ㅍ<b>x2</b></span><span>다<b>x2</b></span></div></div>
  <div class="pl4">${players.map((p,i)=>`<div class="pl ${i===0?'on':''} ${p.out?'out':''}"><div class="av"><img src="${p.img}" alt=""></div><div class="nm">${p.n}</div><div class="sc">${p.s}</div></div>`).join('')}</div></div>`+inbar;
 }

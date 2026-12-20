@@ -33268,23 +33268,36 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 html.jd-inroom #jd-inst-bar{display:none!important}
 html.jd-inroom.jd-inst-on #app-root{padding-top:0!important}
 html.jd-inroom.jd-inst-on #lt-bag{top:0!important}
-#online-ov button{white-space:nowrap}
-#online-ov .wgt-go{flex:none;min-width:76px;width:auto;padding:0 12px}
+#online-ov .wgt-go{flex:none;min-width:76px;width:auto;padding:0 12px;white-space:nowrap}
 #online-ov input.wg-in,#online-ov input.wgt-in,#online-ov input.wgcw-in,#online-ov input.target-inp,#online-ov #wgrd-inp{font-family:'Do Hyeon','Jua',sans-serif;font-weight:400}
 #online-ov input::placeholder{font-family:'Do Hyeon','Jua',sans-serif;font-weight:400}
 #online-ov .wgrd-ch small{background:rgba(10,8,26,.78);border:1px solid rgba(255,230,128,.45);border-radius:8px;padding:3px 8px;color:#ffe680;text-shadow:0 1px 0 #000}
-#online-ov .wgk-top{padding-top:44px}
+#online-ov .wgk-top{padding-top:44px;padding-right:14px}
 </style>
 <script id="jd-fix-v431-js">
 /* [v431] 방 안(대기·게임)에 있으면 html.jd-inroom — 설치 띠 숨김. 로비로 나오면 다시 보임 */
 (function(){
     const on = () => { try{ return !!(typeof Online !== 'undefined' && Online.code && Online.roomRef); }catch(e){ return false; } };
-    setInterval(() => { const v = on(), h = document.documentElement; if(h.classList.contains('jd-inroom') !== v){ h.classList.toggle('jd-inroom', v); try{ WG.fit && WG.fit(); }catch(e){} } }, 400);
+    /* 띠 숨김과 오락실 위치(wg-inst-on)를 같은 순간에 맞춤 — 들어가고 나올 때 빈칸·화면 튐 없게 */
+    setInterval(() => { const v = on(), h = document.documentElement; if(h.classList.contains('jd-inroom') === v) return;
+        h.classList.toggle('jd-inroom', v);
+        const bar = document.getElementById('jd-inst-bar'), shown = !!(bar && bar.classList.contains('on') && bar.offsetHeight);
+        h.classList.toggle('wg-inst-on', shown); if(shown) h.style.setProperty('--wg-inst', bar.offsetHeight + 'px');
+        try{ WG.fit && WG.fit(); }catch(e){} }, 200);
+    /* 좁은 폰(오락실 화면이 zoom으로 줄어듦)에서 띠가 없으면 화면이 아래까지 안 차고 로비가 비쳐 보이던 것(예전부터 있던 문제, 앱 설치한 아이들에게도 생김):
+       줄어든 만큼 높이를 늘려 맨 아래까지 채움 */
+    const hookFit = () => { if(!window.WG || !WG.fit || WG.fit._f431) return !!(window.WG && WG.fit && WG.fit._f431);
+        const _f = WG.fit; WG.fit = function(){ try{ const o = document.getElementById('online-ov'); if(o){ o.style.removeProperty('height'); o.style.removeProperty('bottom');
+            const z = parseFloat(getComputedStyle(o).zoom) || 1; if(z < 0.999){ const top = Math.max(0, o.getBoundingClientRect().top), vh = (window.visualViewport && visualViewport.height) || innerHeight;
+                o.style.setProperty('height', Math.ceil((vh - top) / z) + 'px', 'important'); o.style.setProperty('bottom', 'auto', 'important'); } } }catch(e){}
+            return _f.apply(this, arguments); }; WG.fit._f431 = 1; return true; };
+    if(!hookFit()){ const iv = setInterval(() => { if(hookFit()) clearInterval(iv); }, 300); }
+    setTimeout(() => { try{ WG.fit(); }catch(e){} }, 800);
     /* 설치 띠의 이모지 빼기(AGENTS.md: 이모지 금지) */
     const fixBar = () => { const sp = document.querySelector('#jd-inst-bar span'); if(sp && sp.firstChild && sp.firstChild.nodeType === 3 && /\p{Extended_Pictographic}/u.test(sp.firstChild.textContent)) sp.firstChild.textContent = sp.firstChild.textContent.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''); };
     setInterval(fixBar, 1000); fixBar();
     /* 올라타자 입력 안내가 잘리지 않게 짧게 */
-    new MutationObserver(() => { const i = document.getElementById('wgot-in'); if(i && i.placeholder.length > 12) i.placeholder = '문장을 똑같이 쳐요'; }).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(() => { const i = document.getElementById('wgot-in'); if(i && i.placeholder === '3, 2, 1 뒤에 문장을 똑같이 쳐요') i.placeholder = '문장을 똑같이 쳐요'; }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
