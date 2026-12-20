@@ -418,8 +418,30 @@ function aiWant(s){ // 노리는 카드들에 모자란 색 점수
   all.forEach(c => { let miss = 0; TY.forEach(t => miss += Math.max(0, c.cost[t] - b[t] - s.tok[t])); const v = cardValue(s, c) / (1 + miss); TY.forEach(t => { const m = Math.max(0, c.cost[t] - b[t] - s.tok[t]); if(m) want[t] += v * m; }); });
   return want;
 }
+function aiHard(si){
+  // 어려움: '몇 차례 만에 몇 점'을 계산해서 제일 빨리 점수 나는 카드를 노려요
+  const s = G.seats[si], b = bonus(s), board = [1, 2, 3].flatMap(t => G.board[t]).filter(Boolean), all = board.concat(s.res);
+  const nobleHelp = c => G.nobles.filter(n => n.who < 0 && n.req[c.t] && b[c.t] < n.req[c.t]).reduce((a, n) => a + n.pt / Math.max(1, Object.keys(n.req).reduce((x, t) => x + Math.max(0, n.req[t] - b[t]), 0)), 0);
+  const miss = c => { let m = 0; TY.forEach(t => m += Math.max(0, c.cost[t] - b[t] - s.tok[t])); return Math.max(0, m - s.tok.m); };
+  const score = c => (c.pt + nobleHelp(c) * 1.5 + (s.pts < 6 ? .6 : .15)) / (1 + Math.ceil(miss(c) / 3));
+  const can = all.filter(c => canBuy(s, c)).sort((x, y) => score(y) - score(x));
+  const tgt = all.slice().sort((x, y) => score(y) - score(x))[0];
+  if(can.length && (can[0].pt > 0 || score(can[0]) >= score(tgt) * .8 || s.cards.length < 7)) return doBuy(si, can[0].id);
+  // 상대가 다음 차례에 살 4점 이상 카드 찜
+  if(s.res.length < TV('maxReserve')) for(const o of G.seats){ if(o === s) continue; const hot = board.find(c => c.pt >= 4 && needOf(o, c).short === 0); if(hot && o.pts + hot.pt >= TV('winPts') - 3) return doReserve(si, hot.id); }
+  if(tgt){ const need = TY.filter(t => Math.max(0, tgt.cost[t] - b[t] - s.tok[t]) > 0 && G.bank[t] > 0).sort((x, y) => (tgt.cost[y] - b[y] - s.tok[y]) - (tgt.cost[x] - b[x] - s.tok[x]));
+    if(need.length === 1 && tgt.cost[need[0]] - b[need[0]] - s.tok[need[0]] >= 2 && G.bank[need[0]] >= TV('take2Min')) return doTake(si, [need[0], need[0]]);
+    const want = aiWant(s); const fill = TY.filter(t => G.bank[t] > 0 && !need.includes(t)).sort((x, y) => want[y] - want[x]);
+    const pick = need.concat(fill).slice(0, 3);
+    if(pick.length && tokN(s) + pick.length <= TV('maxTokens') + 1) return doTake(si, pick);
+    if(s.res.length < TV('maxReserve') && board.includes(tgt) && tgt.tier >= 2) return doReserve(si, tgt.id);
+    if(pick.length) return doTake(si, pick);
+  }
+  return null;
+}
 function aiTurn(si){
   if(G.over || G.turn !== si) return; const s = G.seats[si], lv = CFG.lv;
+  if(lv === 2 && aiHard(si) !== null) return;
   const all = [1, 2, 3].flatMap(t => G.board[t]).concat(s.res).filter(Boolean);
   const can = all.filter(c => canBuy(s, c)).map(c => ({ c, v: cardValue(s, c) + (lv === 0 ? Math.random() * 4 : 0) })).sort((a, b) => b.v - a.v);
   // 쉬움은 가끔 안 사고 주얼만 가져와요

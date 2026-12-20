@@ -12,9 +12,11 @@ window.TUNE = {
   grassHeal:  { value: 2,  min: 0,  max: 4,  unit: '체력', why: '2026-12-19: 1→2 풀 매 턴 회복' },
   zapDmg:     { value: 2,  min: 0,  max: 4,  unit: '피해', why: '전기가 나올 때 번개' },
   legendAoe:  { value: 2,  min: 0,  max: 4,  unit: '피해', why: '전설이 나올 때 상대 포켓몬 전부' },
-  legendBudget:{ value: 17, min: 12, max: 22, unit: '공+체', why: '전설 능력치 합' },
+  legendBudget:{ value: 15, min: 12, max: 22, unit: '공+체', why: '2026-12-20: 17→15 (낸 쪽 승률 74%, 늦게 나오는 카드라 일부는 살아남은 쪽 효과)' },
   budget:     { value: [2, 1], unit: '[마나당, 기본]', why: '포켓몬 공+체 합 = 마나×2+1' },
   costBands:  { value: { 1: [300, 400], 2: [420, 480], 3: [520, 540] }, unit: '종족값 합', why: '단계 안에서 종족값으로 마나 1~3칸 나눔' },
+  typeBudget: { value: { f: -.1, w: .08, g: .12, e: .04, p: -.1 }, unit: '비율', why: '2026-12-20: 한 타입 덱끼리 불꽃 75%·풀 26%라 맞춤 → 45~54%' },
+  firstMana:  { value: -1, min: -1, max: 0, unit: '마나', why: '2026-12-20: 먼저 하는 쪽 첫 차례 마나 -1 (선공 61% → 52%)' },
   deck:       { value: [11, 8, 5, 1], unit: '장', why: '덱 구성: 기본·1진화·2진화·전설' }
 };
 window.TV = k => window.TUNE[k].value;

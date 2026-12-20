@@ -51,7 +51,7 @@ async def worker(pg, game, q, f):
 async def main():
     game, scen, runs = sys.argv[1], sys.argv[2], int(sys.argv[3]); W = int(sys.argv[4]) if len(sys.argv) > 4 else 2
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-    path = os.path.join(HERE, 'out', f'{game}-{scen}-{COMMIT}.jsonl')
+    tag = os.environ.get('BAL_TAG', ''); path = os.path.join(HERE, 'out', f'{game}-{scen}-{COMMIT}{tag}.jsonl')
     q = jobs(game, scen, runs)[::-1]; total = len(q); t0 = time.time()
     async with async_playwright() as p:
         b = await p.chromium.launch(); pages = []
@@ -59,6 +59,7 @@ async def main():
             pg = await b.new_page(); errs = []; pg.on('pageerror', lambda e: print('PAGE ERROR', e))
             await pg.goto(BASE + PAGES[game]); await pg.wait_for_timeout(600)
             await pg.add_script_tag(content=HARNESS); await pg.evaluate(f'BAL.{ {"gem":"GEM","duel":"DUEL","tft":"TFT"}[game] }.setup()')
+            if os.environ.get('BAL_PRE'): await pg.evaluate(os.environ['BAL_PRE'])
             pages.append(pg)
         with open(path, 'w') as f:
             await asyncio.gather(*[worker(pg, game, q, f) for pg in pages])
