@@ -32138,29 +32138,40 @@ document.addEventListener('pointerdown', e => {
         const p = document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`); if(p){ p.classList.remove('atk'); void p.offsetWidth; p.classList.add('atk'); }
     };
     /* [v413] 타격감: 낸 단어가 한 글자씩 파바박 박히고 → 데미지 숫자 + 히트스톱 + 흔들림 (2026-12-20 종호 님 "끝말잇기처럼 글자가 파바박 박히면서 데미지도 박히게") */
-    const RD_HIT = { letterMs: 95, stopMs: 70, stopCritMs: 150 };
+    const RD_HIT = { letterMs: 45, flyMs: 230, stopMs: 70, stopCritMs: 150 };
+    /* [v415] 제출한 단어가 화살처럼 날아가 보스에 꽂혀요 (종호 님 참고 영상: 화살 → 명중 → 큰 데미지 숫자 → 넉백)
+       1) 입력칸(다른 사람은 그 사람 칸) 위에 글자가 톡톡 생김 2) 잔상을 남기며 보스로 날아감 3) 명중: 번쩍·히트스톱·넉백·흔들림·데미지 */
     const _hitFx = WG.raidHitFx;
     WG.raidHitFx = function(f, d){
-        const st = document.querySelector('#online-ov .wgrd-stage'), w = String(f.w || ''), mine = f.by === Online.myId;
-        if(!st || !w){ return _hitFx.call(this, f, d); }
-        st.querySelectorAll('.wgrd-stamp').forEach(e => e.remove());
-        const box = document.createElement('div'); box.className = 'wgrd-stamp' + (mine ? ' me' : '') + (f.cr ? ' crit' : '') + (f.one ? ' one' : '');
-        const who = mine ? '' : esc((((d || {}).players || {})[f.by] || {}).name || '');
-        box.innerHTML = (who ? `<small>${who}</small>` : '') + `<span>${[...w].map((c, i) => `<i style="--d:${i * RD_HIT.letterMs}ms">${esc(c)}</i>`).join('')}</span>`;
-        st.appendChild(box);
-        /* 글자 하나가 꽂힐 때마다 보스가 움찔 (캔디바 쿵쿵따처럼 · 진 님 참고 영상) */
-        const bossEl = document.getElementById('wgrd-boss');
-        [...w].forEach((c, i) => setTimeout(() => { try{ WG.sfx(i === w.length - 1 ? 'r_hit2' : 'r_hit1'); }catch(e){}
-            if(bossEl){ bossEl.classList.remove('rd-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rd-flinch'); }
-            st.classList.remove('rd-tap'); void st.offsetWidth; st.classList.add('rd-tap'); }, i * RD_HIT.letterMs + 140));
-        const land = w.length * RD_HIT.letterMs + 40;
+        const ov = document.getElementById('online-ov'), st = document.querySelector('#online-ov .wgrd-stage'), bossEl = document.getElementById('wgrd-boss'), w = String(f.w || ''), mine = f.by === Online.myId;
+        if(!ov || !st || !bossEl || !w){ return _hitFx.call(this, f, d); }
+        const z = parseFloat(getComputedStyle(ov).zoom) || 1, O = ov.getBoundingClientRect();
+        const src = (mine ? document.getElementById('wgrd-inp') : document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`)) || document.getElementById('wgrd-inp') || st;
+        const tgt = bossEl.querySelector('img,canvas') || bossEl;
+        const c = el => { const r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2 - O.left) / z, y: (r.top + r.height / 2 - O.top) / z }; };
+        const A = c(src), B = c(tgt); A.y -= mine ? 46 : 20;
+        ov.querySelectorAll('.wgrd-shot').forEach(e => e.remove());
+        const mk = cls => { const e = document.createElement('div'); e.className = 'wgrd-shot' + (mine ? ' me' : '') + (f.cr || f.one ? ' crit' : '') + (cls || ''); e.style.left = A.x + 'px'; e.style.top = A.y + 'px';
+            e.innerHTML = `<span>${[...w].map((ch, i) => `<i style="--d:${i * RD_HIT.letterMs}ms">${esc(ch)}</i>`).join('')}</span>`; ov.appendChild(e); return e; };
+        const shot = mk('');
+        [...w].forEach((ch, i) => setTimeout(() => { try{ WG.sfx('pop'); }catch(e){} }, i * RD_HIT.letterMs));
+        const ready = w.length * RD_HIT.letterMs + 140, dx = B.x - A.x, dy = B.y - A.y;
         setTimeout(() => {
-            _hitFx.call(this, f, d);
-            const stop = f.cr || f.one ? RD_HIT.stopCritMs : RD_HIT.stopMs;
-            st.classList.add('rd-hs'); setTimeout(() => { st.classList.remove('rd-hs'); st.classList.remove('rd-shk', 'rd-shk2'); void st.offsetWidth; st.classList.add(f.cr || f.one || (f.d || 0) > 3000 ? 'rd-shk2' : 'rd-shk'); }, stop);
-            const fl = document.createElement('div'); fl.className = 'wgrd-flash' + (f.cr || f.one ? ' big' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 260);
-            box.classList.add('out'); setTimeout(() => box.remove(), 420);
-        }, land);
+            try{ WG.sfx('send'); }catch(e){}
+            [70, 35].forEach((lag, k) => { const g = mk(' ghost g' + k); g.querySelectorAll('i').forEach(i => i.style.animation = 'none');
+                setTimeout(() => { g.style.transition = `transform ${RD_HIT.flyMs}ms cubic-bezier(.55,0,.85,.4),opacity ${RD_HIT.flyMs}ms`; g.style.transform = `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.55)`; g.style.opacity = '0'; }, lag);
+                setTimeout(() => g.remove(), RD_HIT.flyMs + lag + 40); });
+            shot.style.transition = `transform ${RD_HIT.flyMs}ms cubic-bezier(.55,0,.85,.4)`; shot.style.transform = `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.7)`;
+            setTimeout(() => {
+                shot.classList.add('hit'); setTimeout(() => shot.remove(), 360);
+                const boom = document.createElement('div'); boom.className = 'wgrd-boom' + (f.cr || f.one ? ' big' : ''); boom.style.left = B.x + 'px'; boom.style.top = B.y + 'px'; ov.appendChild(boom); setTimeout(() => boom.remove(), 420);
+                _hitFx.call(this, f, d);
+                bossEl.classList.remove('rd-kb'); void bossEl.offsetWidth; bossEl.classList.add('rd-kb');
+                const stop = f.cr || f.one ? RD_HIT.stopCritMs : RD_HIT.stopMs;
+                st.classList.add('rd-hs'); setTimeout(() => { st.classList.remove('rd-hs', 'rd-shk', 'rd-shk2'); void st.offsetWidth; st.classList.add(f.cr || f.one || (f.d || 0) > 3000 ? 'rd-shk2' : 'rd-shk'); }, stop);
+                const fl = document.createElement('div'); fl.className = 'wgrd-flash' + (f.cr || f.one ? ' big' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 260);
+            }, RD_HIT.flyMs);
+        }, ready);
     };
     /* 내 캐릭터(와 같이 하는 사람)가 보스에게 달려가서 때리고 돌아와요 */
     WG.rdDash = function(pid, t){ const h = document.querySelector(`#wgrd-heroes .h[data-pid="${CSS.escape(pid)}"]`), b = $('wgrd-boss'); if(!h || !b) return;
@@ -32743,19 +32754,23 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-ch b{min-width:76px !important;height:76px !important;font-family:var(--jd-pfont) !important;font-weight:700 !important;font-size:48px !important;color:#3a1d00 !important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 #online-ov .wgrd-ch b i{font-size:26px !important}
 #online-ov .wgrd-ch small{font-size:14px !important}
-#online-ov .wgrd-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
-#online-ov .wgrd-stamp small{font-family:"Jua",sans-serif;font-size:14px;color:#fff;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:6px}
-#online-ov .wgrd-stamp span{display:flex;gap:5px}
-#online-ov .wgrd-stamp i{font-style:normal;display:grid;place-items:center;width:46px;height:50px;animation-duration:.24s!important;background:#fff4d6;border:3px solid #3a1d00;box-shadow:0 4px 0 #3a1d00,0 0 0 2px #ffd23f inset;font-family:var(--jd-pfont);font-weight:700;font-size:30px;color:#3a1d00;opacity:0;animation:rdStamp .2s cubic-bezier(.2,1.9,.4,1) var(--d) both}
-#online-ov .wgrd-stamp.me i{width:58px;height:62px;font-size:38px}
-#online-ov .wgrd-stamp.crit i,#online-ov .wgrd-stamp.one i{background:#ffe066;box-shadow:0 4px 0 #3a1d00,0 0 14px 4px rgba(255,200,40,.85)}
-#online-ov .wgrd-stamp.out{animation:rdStampOut .38s ease-in forwards}
-@keyframes rdStamp{0%{opacity:0;transform:translateY(-150px) scale(3.4) rotate(-12deg);filter:brightness(2.2)}60%{opacity:1;transform:translateY(6px) scale(.86) rotate(3deg);filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
-#online-ov .wgrd-boss.rd-flinch img,#online-ov .wgrd-boss.rd-flinch canvas{animation:rdFlinch .16s ease-out}
-@keyframes rdFlinch{0%{transform:translate(0,0);filter:brightness(2.6) saturate(.3)}40%{transform:translate(7px,-3px) scale(.96,1.03)}100%{transform:none;filter:none}}
-#online-ov .wgrd-stage.rd-tap{animation:rdTap .12s}
-@keyframes rdTap{50%{translate:0 3px}}
-@keyframes rdStampOut{to{opacity:0;transform:translate(-50%,-140%) scale(.55)}}
+#online-ov .wgrd-shot{position:absolute;z-index:60;pointer-events:none;transform:translate(-50%,-50%)}
+#online-ov .wgrd-shot span{display:flex;gap:4px}
+#online-ov .wgrd-shot i{font-style:normal;display:grid;place-items:center;width:40px;height:44px;background:#fff4d6;border:3px solid #3a1d00;box-shadow:0 4px 0 #3a1d00,0 0 0 2px #ffd23f inset;font-family:var(--jd-pfont);font-weight:700;font-size:27px;color:#3a1d00;animation:rdPop .2s cubic-bezier(.2,1.9,.4,1) var(--d) both}
+#online-ov .wgrd-shot.me i{width:52px;height:56px;font-size:34px}
+#online-ov .wgrd-shot.crit i{background:#ffe066;box-shadow:0 4px 0 #3a1d00,0 0 14px 4px rgba(255,200,40,.9)}
+#online-ov .wgrd-shot.ghost{z-index:59;filter:blur(1.5px) brightness(1.6)}
+#online-ov .wgrd-shot.ghost.g0{opacity:.35}
+#online-ov .wgrd-shot.ghost.g1{opacity:.6}
+#online-ov .wgrd-shot.hit i{animation:rdShatter .34s ease-out forwards}
+#online-ov .wgrd-shot.hit i:nth-child(odd){--sx:-1}
+@keyframes rdPop{0%{opacity:0;transform:scale(2.4) translateY(-20px)}60%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:none}}
+@keyframes rdShatter{0%{transform:none;opacity:1;filter:brightness(2.5)}100%{transform:translate(calc(var(--sx,1) * 26px),-30px) rotate(calc(var(--sx,1) * 40deg)) scale(.4);opacity:0}}
+#online-ov .wgrd-boom{position:absolute;z-index:61;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:6px solid #fff6c0;box-shadow:0 0 24px 10px rgba(255,210,80,.8),inset 0 0 18px rgba(255,255,255,.9);animation:rdBoom .38s ease-out forwards}
+#online-ov .wgrd-boom.big{border-color:#ffe066;box-shadow:0 0 40px 18px rgba(255,180,40,.9),inset 0 0 22px #fff}
+@keyframes rdBoom{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0;border-width:1px}}
+#online-ov .wgrd-boss.rd-kb img,#online-ov .wgrd-boss.rd-kb canvas{animation:rdKb .42s cubic-bezier(.2,.8,.3,1)}
+@keyframes rdKb{0%{transform:none;filter:brightness(3) saturate(0)}12%{transform:translate(22px,-6px) rotate(4deg) scale(.94,1.04);filter:brightness(2.4) saturate(.2)}45%{transform:translate(10px,0) rotate(1deg);filter:none}100%{transform:none}}
 #online-ov .wgrd-stage.rd-hs *,#online-ov .wgrd-stage.rd-hs{animation-play-state:paused!important}
 #online-ov .wgrd-stage.rd-shk{animation:rdShk .24s}
 #online-ov .wgrd-stage.rd-shk2{animation:rdShk2 .42s}
