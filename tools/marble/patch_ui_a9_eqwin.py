@@ -99,17 +99,21 @@ JS = r'''
       pickedItems.splice(0, pickedItems.length, ...rec.items); pickedSubs.splice(0, pickedSubs.length, ...rec.subs);
       MB.sfx('skill'); renderItems(); renderSubs(); renderDeckPreview(); eq.render(); };
     const hideAll = () => { ['eqPop', 'eqSubPop', 'eqWin'].forEach(k => $(k).classList.add('hidden')); };
-    const close = done => { hideAll();
+    /* fromPop: 폰 뒤로 가기로 온 것(기록이 이미 빠짐). 화면 단추로 캐릭터 고르기로 갈 때는 끼우기 창 기록을 지움 */
+    const dropMark = fromPop => { if (!fromPop && history.state && history.state.smc) { try { history.back(); } catch (e) {} } };
+    const close = (done, fromPop) => { hideAll();
       if (MB._fromSm) { MB._fromSm = false; MB._fromBi = !!MB._smFromBi; openStartModal(); return; }
-      if (MB._eqFrom === 'bi') { MB._eqFrom = null; if (done) { MB._fromBi = true; openStartModal(); } else openBiWin(); } };
+      if (MB._eqFrom === 'bi') { MB._eqFrom = null; if (done) { MB._fromBi = true; openStartModal(); } else { dropMark(fromPop); openBiWin(); } } };
     $('eqBack').onclick = () => { MB.sfx('click'); close(false); };
     $('eqDone').onclick = () => { MB.sfx('click'); close(true); };
-    $('eqFace').onclick = () => { MB.sfx('click'); hideAll(); MB._fromSm = false; MB._eqFrom = null; openBiWin(); };
+    $('eqFace').onclick = () => { MB.sfx('click'); hideAll(); MB._fromSm = false; MB._eqFrom = null; dropMark(false); openBiWin(); };
     /* 폰 뒤로 가기: 작은 창 → 끼우기 창 순서로 닫기 */
     window.addEventListener('popstate', () => {
       if ($('eqWin').classList.contains('hidden')) return;
-      if (!$('eqPop').classList.contains('hidden') || !$('eqSubPop').classList.contains('hidden')) { $('eqPop').classList.add('hidden'); $('eqSubPop').classList.add('hidden'); try { history.pushState({ smc: 1 }, ''); } catch (e) {} return; }
-      close(false);
+      const again = () => { try { history.pushState({ smc: 1 }, ''); } catch (e) {} };
+      if (!$('eqPop').classList.contains('hidden')) { $('eqPop').classList.add('hidden'); again(); return; }
+      if (!$('eqSubPop').classList.contains('hidden')) { $('eqSubPop').classList.add('hidden'); again(); return; }
+      close(false, true);
     });
     MB.openEqWin = () => { if (!(history.state && history.state.smc)) { try { history.pushState({ smc: 1 }, ''); } catch (e) {} } ['charWin', 'itemWin', 'startModal', 'biWin'].forEach(k => { const e = $(k); if (e) e.classList.add('hidden'); });
       tab = 'all'; eq.render(); $('eqWin').classList.remove('hidden'); };
@@ -123,7 +127,7 @@ JS = r'''
       psyche: [['블록 쌓기', '건물 3개를 지으면 90%로 랜드마크가 되고, 82%로 앞뒤 4칸의 상대를 불러와요.'], ['폴짝 방울', '내 땅에 서면 통행료가 2배가 되고 52%로 같은 줄 어디든 뛰어가요. 내 랜드마크에 온 상대는 75%로 방울에 가둬요.']],
       mirage: [['블랙홀', '랜드마크를 짓거나 서면 85%로 빈 칸에 블랙홀을 열고 그 랜드마크 통행료가 2배가 돼요. 상대를 지나가거나 만나면 상대 돈의 25%(최소 30)를 가져와요(상대 돈이 40보다 많을 때).'], ['방울 가두기', '내 랜드마크나 블랙홀로 온 상대를 75%로 방울에 가두고 통행료를 30%(최소 30) 더 받아요.']],
       white_leonardo: [['뚝딱 공사', '건물을 지으면 85%로 지은 돈의 40%를 돌려받고 통행료가 2배가 돼요. 건물 3개면 85%로 랜드마크. 내 땅에 서면 50%로 같은 줄로 옮겨요.'], ['돌아가는 표지판', '상대를 지나가면 75%, 상대가 나를 지나가면 72%로 그 상대를 내 가장 비싼 랜드마크(통행료 4배)로 보내요. 천사카드는 70%로 무력화해요.']],
-      watson: [['모서리 랜드마크', '모서리 칸에 서면 내 도시 하나를 골라 바로 랜드마크로 만들어요. 이미 랜드마크면 같은 줄 상대를 끌어와 85%로 방울에 가둬요.'], ['모서리 여행', '무인도에 가도 갇히지 않아요. 모서리에 서면 80%로 다른 모서리로 가요(한 번 굴릴 때 한 번).']],
+      watson: [['모서리 랜드마크', '모서리 칸에 서면 내 도시(팀전이면 우리 팀 도시) 하나를 골라 바로 랜드마크로 만들어요. 이미 랜드마크면 같은 줄 상대를 끌어와 85%로 방울에 가둬요.'], ['모서리 여행', '무인도에 가도 갇히지 않아요. 모서리에 서면 80%로 다른 모서리로 가요(한 번 굴릴 때 한 번).']],
     };
     MB.renderItemCharWin = pop => {
       const ch = MB.CHARS[picked]; if (!ch) return;
@@ -132,7 +136,7 @@ JS = r'''
       const img = $('biHeroImg'); img.src = ch.img; img.alt = ch.name;
       if (pop) { img.classList.remove('pop'); void img.offsetWidth; img.classList.add('pop'); }
       $('biName').textContent = ch.name; $('biType').textContent = '아이템 규칙'; $('biType').style.background = ch.color; $('biCon').textContent = '능력 2개 + 아이템 4개';
-      $('biGo').innerHTML = '아이템 끼우기<small>고른 아이템 ' + pickedItems.length + '/4 · 보조 능력 ' + pickedSubs.length + '/2</small>';
+      $('biGo').innerHTML = '아이템 끼우기<small>' + (pickedItems.length ? '고른 아이템 ' + pickedItems.length + '/4' : '기본 아이템 4개') + ' · ' + (pickedSubs.length ? '보조 능력 ' + pickedSubs.length + '/2' : '기본 보조 능력 2개') + '</small>';
       const sk = MB.ITEM_SKILLS[picked] || [];
       $('biList').innerHTML = sk.map((k, n) => `<div class="bw-ab" style="--c:${n ? '#3b82f6' : '#e5484d'}"><div style="flex:1;min-width:0"><div class="k">능력 ${n + 1}</div><div class="t">${k[0]}</div><div class="d">${k[1]}</div></div></div>`).join('');
       if (pop) $('biList').scrollTop = 0;
@@ -159,6 +163,9 @@ rep("""    if (selectedRule === 'builtin') { fixPickedForRule(); openBiWin(); re
     $('itemWin').classList.add('hidden');""")
 rep("""  MB.homeScreen = () => { if (selectedRule === 'builtin') { fixPickedForRule(); openBiWin(); } };""",
     """  MB.homeScreen = () => { if (selectedRule === 'builtin' || MB.ITEM_RULE_OPEN) { fixPickedForRule(); openBiWin(); } };""")
+rep("""        : pickedItems.slice(0, 4).map(id => MB.ITEMS[id] ? `<div class="smc-ab"><span class="smc-it">${MB.itemSvg(id, 34)}</span><b>${MB.ITEMS[id].name}</b></div>` : '').join('');""",
+    """        : (pickedItems.length ? pickedItems : ['bubble', 'blackhole', 'document', 'reaper_bear']).slice(0, 4).map(id => MB.ITEMS[id] ? `<div class="smc-ab${pickedItems.length ? '' : ' def'}"><span class="smc-it">${MB.itemSvg(id, 34)}</span><b>${MB.ITEMS[id].name}</b></div>` : '').join('');
+      if (!bi && !pickedItems.length) $('smcAbilLab').textContent = '기본 아이템 4개';""")
 # 아이템 규칙이 열려 있을 때 '아이템 바꾸기'는 새 창으로
 rep("""  function openItemWin(tabMode) {
     if (!MB.ITEM_RULE_OPEN) return;""", """  function openItemWin(tabMode) {
@@ -176,7 +183,7 @@ CSS = r'''
 #eqWin .eq-lab em{font-style:normal;color:#2a7fc9}
 #eqWin .eq-head{flex:none;height:56px;display:flex;align-items:center;gap:8px}
 #eqWin .eq-back{flex:none;width:64px;height:48px;padding:0;font-size:14px;font-weight:900;border-style:solid;border-color:transparent;border-width:4px 6px 8px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 4px 6px 8px stretch}
-#eqWin .eq-head > img{width:44px;height:44px;border-radius:10px;object-fit:cover;object-position:50% 12%;background:#dbe6f3;box-shadow:0 2px 0 #20304B}
+#eqWin .eq-head > img{width:48px;height:48px;cursor:pointer;border-radius:10px;object-fit:cover;object-position:50% 12%;background:#dbe6f3;box-shadow:0 2px 0 #20304B}
 #eqWin .eq-ht b{display:block;font-size:20px;font-weight:900;line-height:24px;color:#fff;text-shadow:0 2px 0 #20304B}
 #eqWin .eq-ht span{display:block;font-size:15px;font-weight:900;line-height:19px;color:#fff;text-shadow:0 2px 0 #20304B}
 #eqWin .eqn-slots{flex:none;height:96px;padding:2px 2px 0}
@@ -215,6 +222,7 @@ CSS = r'''
 #eqWin .eq-btn-grey,#eqWin .eq-btn-blue{flex:1;height:56px;font-size:17px;font-weight:900;border-style:solid;border-color:transparent;border-width:5px 8px 11px;border-image:url(art/ui/k_panel_grey_a01.png) 24 28 32 fill / 5px 8px 11px stretch}
 #eqWin .eq-btn-blue{border-image-source:url(art/ui/k_panel_blue_a01.png);color:#fff;text-shadow:0 1px 0 #20304B}
 #eqWin .eqn-subcol{flex:1;min-width:0}
+#smC .smc-ab.def{opacity:.55}
 #eqWin .eqn-subs{height:88px!important}
 #eqWin .eqn-slot.def,#eqWin .eqn-sub.def{opacity:.55}
 #eqWin .eqn-slot.def b{color:#4a5875;text-shadow:none}

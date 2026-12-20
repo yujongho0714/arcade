@@ -27,6 +27,6 @@ Claude, GPT(코덱스) 등 이 저장소에서 일하는 AI가 먼저 읽는 파
 - 사용자(관장님)에게 하는 설명은 한글로, 초등학생에게 말하듯 쉽게.
 
 ## 모두의마블 (`marble/`)
-- 원본 기준: 커밋 bd33855의 `marble/index.html`. 지금 파일은 여기에 `tools/marble/patch_engine.py → patch_chars.py → patch_kit4.py → patch_ui.py → patch_charwin.py → patch_review1.py → patch_art_a.py → patch_ui_a2.py → patch_ui_a3.py → patch_ui_a4.py → patch_ui_a5.py → patch_ui_a6_block.py → patch_ui_a7_setup.py → patch_ui_a7b_hist.py` 순서로 패치한 것. 새 그림은 `marble/bi/`, 판 그림 A(하늘 장난감)는 `marble/art/a/`, 화면 틀(카드·정보 띠·카드 버튼)은 `marble/art/ui/`(Kenney UI Pack CC0 + 라이선스 파일) (파일 이름에 a01 같은 버전을 붙이고, 바꾸면 이름을 바꾼다: 서비스워커가 ?v= 를 무시함).
+- 원본 기준: 커밋 bd33855의 `marble/index.html`. 지금 파일은 여기에 `tools/marble/patch_engine.py → patch_chars.py → patch_kit4.py → patch_ui.py → patch_charwin.py → patch_review1.py → patch_art_a.py → patch_ui_a2.py → patch_ui_a3.py → patch_ui_a4.py → patch_ui_a5.py → patch_ui_a6_block.py → patch_ui_a7_setup.py → patch_ui_a7b_hist.py → patch_ui_a8_reskin.py → patch_ui_a8b_items.py → patch_ui_a9_eqwin.py → patch_ui_a9b_text.py` 순서로 패치한 것. 새 그림은 `marble/bi/`, 판 그림 A(하늘 장난감)는 `marble/art/a/`, 화면 틀(카드·정보 띠·카드 버튼)은 `marble/art/ui/`(Kenney UI Pack CC0 + 라이선스 파일) (파일 이름에 a01 같은 버전을 붙이고, 바꾸면 이름을 바꾼다: 서비스워커가 ?v= 를 무시함).
 - '캐릭터 능력' 규칙: 아이템 없음, 캐릭터 8명마다 능력 4칸(공격·인수·건설·이동/특기). 공통 숫자는 `BUILTIN`, 캐릭터 숫자는 `BI_LIST`의 `kit`.
 - 시뮬: `python3 tools/marble/sim.py <html 절대경로> <판수> <1v1|3p|4p> <시드>` → `python3 tools/marble/analyze.py 결과.json`
