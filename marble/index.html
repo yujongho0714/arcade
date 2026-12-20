@@ -5931,7 +5931,7 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
         if (!this.g.players[i] || !this.g.players[i].alive) return;
         items.push({ y: this.proj(tk.gx + tk.ox, tk.gy + tk.oy, 0).y + 2, d: () => this.drawToken(c, i) });
       });
-      this._lmq = []; items.sort((a, b) => a.y - b.y).forEach(it => it.d()); this._lmq.forEach(f => f()); this._lmq = [];
+      this._lmq = []; items.sort((a, b) => a.y - b.y).forEach(it => it.d()); for (let qi = 0; qi < this._lmq.length; qi++) this._lmq[qi](); this._lmq = [];
       this.drawReach(c);
       this.drawFx(c, dt);
       this.drawDice(c);
@@ -6419,7 +6419,7 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           const nm = t.n || ''; c.strokeText(nm, p.x, p.y - rad - 9); c.fillText(nm, p.x, p.y - rad - 9);
         }
         c.restore(); };
-        if (this._lmq) this._lmq.push(_badge); else _badge();
+        if (this._lmq) { const Q = this._lmq; Q.push(isCurAim ? () => Q.push(() => Q.push(_badge)) : () => Q.push(_badge)); } else _badge();
         c.restore();
       }
       if (this.select) {
@@ -7902,10 +7902,10 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
             for (let k = 0; k < s; k++) { const nx = (cur + 1) % 32; if (nx === this.g.block) break; cur = nx; }
             if (!map.has(cur)) map.set(cur, []);
             map.get(cur).push(s);
-            if (s === curTarget) targetTile = cur;
+            if (s === curTarget) { targetTile = cur; this.view.aimMoved = (cur - me.pos + 32) % 32; }
           }
           /* 한 칸에 여러 숫자가 모이면(막힌 칸) 겨눈 칸은 겨눈 숫자, 나머지는 범위로 */
-          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '~' + list[list.length - 1] : String(list[0])));
+          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '+' : String(list[0])));
           this.view.aimMap = map;
           this.view.aimTargetTile = targetTile;
         };
@@ -7941,7 +7941,7 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           const destName = this.view.aimTargetTile >= 0 ? this.g.tiles[this.view.aimTargetTile].n : '';
           const pPct = Math.round(out.pExact * 100);
           const oeBadge = parity === 'odd' ? '[홀수 100%] ' : (parity === 'even' ? '[짝수 100%] ' : '');
-          const _lv = (hold && !isHolding) ? 'ROLL을 꾹 눌러요' : `${parity === 'odd' ? '홀수 · ' : parity === 'even' ? '짝수 · ' : ''}${out.target}칸 · ${destName} · ${pPct}%`;
+          const _lv = (hold && !isHolding) ? 'ROLL을 꾹 눌러요' : `${parity === 'odd' ? '홀수 · ' : parity === 'even' ? '짝수 · ' : ''}${this.view.aimMoved != null && this.view.aimMoved < out.target ? `목표 ${out.target} · ${this.view.aimMoved}칸 이동` : out.target + '칸'} · ${destName} · ${pPct}%`;
           if (live.textContent !== _lv) live.textContent = _lv; /* 바뀔 때만 고침 */
           raf = requestAnimationFrame(loop);
         };
@@ -8092,10 +8092,10 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
             for (let k = 0; k < s; k++) { const nx = (cur + 1) % 32; if (nx === this.g.block) break; cur = nx; }
             if (!map.has(cur)) map.set(cur, []);
             map.get(cur).push(s);
-            if (s === curTarget) targetTile = cur;
+            if (s === curTarget) { targetTile = cur; this.view.aimMoved = (cur - me.pos + 32) % 32; }
           }
           /* 한 칸에 여러 숫자가 모이면(막힌 칸) 겨눈 칸은 겨눈 숫자, 나머지는 범위로 */
-          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '~' + list[list.length - 1] : String(list[0])));
+          for (const [tile, list] of map) map.set(tile, tile === targetTile ? String(curTarget) : (list.length > 1 ? list[0] + '+' : String(list[0])));
           this.view.aimMap = map;
           this.view.aimTargetTile = targetTile;
         };
@@ -8105,7 +8105,7 @@ body.myRoll #oddBtn small,body.myRoll #evenBtn small{font-size:max(11px, calc(va
           this.arcNeedle(x); const out = this.g.controlPreview(this.g.players[0], parity, x);
           updateAimMap(out.target);
           const destName = this.view.aimTargetTile >= 0 ? this.g.tiles[this.view.aimTargetTile].n : '';
-          const _lv = `${out.target}칸 · ${destName} · ${Math.round(out.pExact * 100)}%`;
+          const _lv = `${this.view.aimMoved != null && this.view.aimMoved < out.target ? `목표 ${out.target} · ${this.view.aimMoved}칸 이동` : out.target + '칸'} · ${destName} · ${Math.round(out.pExact * 100)}%`;
           if (live.textContent !== _lv) live.textContent = _lv;
           raf = requestAnimationFrame(loop);
         };
