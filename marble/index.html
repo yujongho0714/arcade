@@ -8940,7 +8940,11 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     $('smcRuleChg').onclick = () => { if (!MB.ITEM_RULE_OPEN) return; const t = $('ruleBar').querySelector(`[data-rule="${selectedRule === 'builtin' ? 'items' : 'builtin'}"]`); if (t) t.click(); smc.render(); };
     $('smcAbil').onclick = () => { MB._smFromBi = MB._fromBi; if (selectedRule === 'builtin') { MB._fromSm = true; openBiWin(); } else if (MB.ITEM_RULE_OPEN) { MB._fromSm = true; openItemWin('item'); } };
     $('smcBack').onclick = () => { const viaUi = !!(history.state && history.state.smc); $('smcAiWin').classList.add('hidden'); $('cancelStartModalBtn').click(); if (viaUi) { try { history.back(); } catch (e) {} } };
-    $('smcGo').onclick = () => { $('smcAiWin').classList.add('hidden'); $('startBtn').click(); };
+    $('smcGo').onclick = () => {
+      $('smcAiWin').classList.add('hidden');
+      if (history.state && history.state.smc) { try { history.replaceState({ mb: 1 }, ''); MB._backArmed = true; } catch (e) {} }
+      $('startBtn').click();
+    };
     /* 능력 보기·아이템 창에서 '뒤로' 누르면 설정 창으로 돌아오기 */
     ['biWinBack', 'closeItemWinBtn', 'homeFromItemBtn'].forEach(id => { const e = $(id); if (e) e.addEventListener('click', () => { if (MB._fromSm) { MB._fromSm = false; MB._fromBi = !!MB._smFromBi; openStartModal(); } }); });
     $('biGo').addEventListener('click', () => { MB._fromSm = false; });
@@ -8948,7 +8952,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     new MutationObserver(() => { if (!$('startModal').classList.contains('hidden')) smc.render(); else $('smcAiWin').classList.add('hidden'); })
       .observe($('startModal'), { attributes: true, attributeFilter: ['class'] });
     /* 폰 뒤로 가기: 설정 창이 열려 있으면 작은 창 닫기 → 설정 창 닫기(돌아가기와 같음) */
-    new MutationObserver(() => { if (!$('startModal').classList.contains('hidden') && !(history.state && history.state.smc)) { try { history.pushState({ smc: 1 }, ''); } catch (e) {} } })
+    new MutationObserver(() => { if (!$('startModal').classList.contains('hidden') && !(history.state && history.state.smc)) { try { if (history.state && history.state.mb) history.replaceState({ smc: 1 }, ''); else history.pushState({ smc: 1 }, ''); } catch (e) {} } })
       .observe($('startModal'), { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('popstate', () => {
       /* 설정 창에서 연 판 미리보기·캐릭터 능력 창에서 뒤로 가기 → 설정 창으로 */
