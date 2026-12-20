@@ -82,19 +82,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font-family:'D
 .pile.sel{filter:drop-shadow(0 0 8px #ffd36b)}
 .pile.sel:after{content:attr(data-n);position:absolute;left:0;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#ffd36b;color:#3a2200;font-family:'Black Han Sans';font-size:13px;display:flex;align-items:center;justify-content:center}
 .pile.off{opacity:.35}
-#me{position:absolute;left:6px;right:6px;bottom:6px;height:206px;background:rgba(0,0,0,.42);border-radius:14px;border:2px solid transparent;padding:6px 8px}
+#me{position:absolute;left:6px;right:6px;bottom:6px;height:214px;background:rgba(0,0,0,.42);border-radius:14px;border:2px solid transparent;padding:6px 8px}
 #me.turn{border-color:#ffd36b}
 .mh{display:flex;justify-content:space-between;align-items:center;height:26px}
 .mh .bh{font-size:18px}
 .mh .bh em{font-style:normal;color:#ffd36b}
 #hint{font-size:13px;color:#9fe3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.pow{display:flex;gap:4px;margin-top:4px}
+.pc{flex:1;height:70px;border-radius:10px;position:relative;padding-top:4px}
+.pc .ph{display:flex;align-items:center;justify-content:center;gap:3px;height:30px}
+.pc img{width:22px;height:22px;border-radius:5px;box-shadow:0 0 0 1.5px #fff}
+.pc .ph b{font-family:'Black Han Sans';font-weight:400;font-size:26px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pc .pk{position:absolute;left:2px;right:2px;bottom:3px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;line-height:1.15;background:rgba(0,0,0,.28);border-radius:6px;padding:1px 0}
+.pc.pm{flex:.85;background:#3e3450;box-shadow:0 3px 0 #241d30}
+.pc.pm .gm{margin-top:-1px}
 .bon{display:flex;gap:5px;margin-top:4px}
 .bon>div{flex:1;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:2px;position:relative}
 .bon img{width:22px;height:20px;object-fit:contain}
 .bon .bc{font-family:'Black Han Sans';font-size:20px}
 .bon .tk{position:absolute;right:2px;top:1px;font-size:11px;opacity:.9}
-.toks{display:flex;gap:4px;align-items:center;margin-top:6px;height:34px}
-.toks .lb{font-size:13px;color:#e9d2b0;width:46px}
+.toks{display:flex;gap:4px;align-items:center;margin-top:5px;height:44px}
+.toks .lb{font-size:13px;color:#e9d2b0;white-space:nowrap}
 .res{display:flex;gap:4px;align-items:center;margin-left:auto}
 .res .card{width:30px;height:42px;border-width:2px;box-shadow:0 3px 4px rgba(0,0,0,.5)}
 .act{display:flex;gap:6px;margin-top:6px;height:50px}
@@ -254,8 +262,8 @@ function render(){
   const b = bonus(me);
   $('me').className = myTurn ? 'turn' : '';
   $('me').innerHTML = `<div class="mh"><div class="bh">${myTurn ? '내 차례' : (G.over ? '게임 끝' : G.seats[G.turn].nm + ' 차례')} · <em>${me.pts}점</em> / ${TV('winPts')}점</div><div id="hint"></div></div>
-    <div class="bon">${TY.map(t => `<div style="background:${T[t].c};box-shadow:0 3px 0 ${T[t].d}"><img src="${T[t].ic}" style="border-radius:4px;box-shadow:0 0 0 1.5px #fff"><span class="bc">${b[t]}</span><span class="tk">카드</span></div>`).join('')}</div>
-    <div class="toks"><span class="lb">내 주얼<br>${tokN(me)}/${TV('maxTokens')}</span>${ALL.map(t => gemImg(t, 30, me.tok[t], 15)).join('')}<div class="res">${me.res.map(c => cardHTML(c, { can: myTurn && canBuy(me, c) })).join('') || '<span style="font-size:12px;color:#9a8468">찜 없음</span>'}</div></div>
+    <div class="pow">${TY.map(t => `<div class="pc" style="background:${T[t].c};box-shadow:0 3px 0 ${T[t].d}"><div class="ph"><img src="${T[t].ic}"><b>${b[t] + me.tok[t]}</b></div><div class="pk"><span class="kc">카드 ${b[t]}</span><span class="kt">주얼 ${me.tok[t]}</span></div></div>`).join('')}<div class="pc pm"><div class="ph">${gemImg('m', 24)}<b>${me.tok.m}</b></div><div class="pk"><span>아무 색</span></div></div></div>
+    <div class="toks"><span class="lb">주얼 ${tokN(me)}/${TV('maxTokens')}개 · 찜</span><div class="res">${me.res.map(c => cardHTML(c, { can: myTurn && canBuy(me, c) })).join('') || '<span style="font-size:12px;color:#9a8468">없음</span>'}</div></div>
     <div class="act" id="act"></div>`;
   paintAct(); paintHint();
   setTimeout(guideTick, 30);
@@ -528,13 +536,13 @@ async function practice(){
     if(!all().some(c => canBuy(me, c))){ // 연습이라 제일 싼 카드를 살 만큼 주얼을 줘요
       const c = all().filter(c => c.tier === 1).sort((a, b) => TY.reduce((x, t) => x + a.cost[t], 0) - TY.reduce((x, t) => x + b.cost[t], 0))[0];
       TY.forEach(t => { const need = Math.max(0, c.cost[t] - bonus(me)[t] - me.tok[t]); me.tok[t] += need; }); render();
-      await step('.toks', '연습이니까 주얼을 조금 더 줄게!', { wait: 'next' });
+      await step('.pow', '연습이니까 주얼을 조금 더 줄게!', { wait: 'next' });
     }
     const c = all().filter(c => canBuy(me, c)).sort((a, b) => b.pt - a.pt)[0];
     await step(`.card[data-id="${c.id}"]`, '"살 수 있음"이 붙은 카드는 지금 살 수 있어. 눌러 봐.');
     await step('#mbuy', '사기를 눌러!');
     await waitFor(() => G.turn === 0 && !BUSY);
-    await step('.bon', '산 카드는 그 색 주얼 1개로 계속 쳐 줘. 카드가 모이면 나중엔 주얼 없이도 살 수 있어!', { wait: 'next' });
+    await step('.pow', '큰 숫자가 그 색으로 낼 수 있는 힘이야. 산 카드(카드)와 들고 있는 주얼(주얼)을 합친 거야. 카드는 안 없어지고 계속 쳐 줘!', { wait: 'next' });
     await step('#nobles', '전설 포켓몬은 적힌 색 카드를 다 모으면 찾아와서 3점을 줘.', { wait: 'next' });
     await step('#hint', `뭘 할지 모르겠으면 여기 추천을 봐. ${TV('winPts')}점을 먼저 모으면 이겨!`, { wait: 'next' });
     await step(null, '이제 혼자 해 봐! 차례마다 할 일을 짚어 줄게. 오른쪽 위 물음표로 가이드를 끄고 켤 수 있어.', { wait: 'next', btn: '해 볼게', skip: false });
