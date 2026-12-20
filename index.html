@@ -33099,9 +33099,9 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-hp.hx .hx-bar{position:absolute;z-index:1;overflow:hidden}
 #online-ov .wgrd-hp.hx .hx-bar b{position:absolute;left:0;top:0;bottom:0;display:block;background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated}
 #online-ov .wgrd-hp.hx .hx-tr{width:100%;background-image:url(assets/raid/hp01/hp_track.png)}
-#online-ov .wgrd-hp.hx .hx-gh{background-image:url(assets/raid/hp01/hp_damage_red.png);transition:width .35s ease-in}
-#online-ov .wgrd-hp.hx .hx-fi{background-image:url(assets/raid/hp01/hp_fill_normal.png);transition:width .065s linear}
-#online-ov .wgrd-hp.hx.danger .hx-fi{background-image:url(assets/raid/hp01/hp_fill_danger.png)}
+#online-ov .wgrd-hp.hx .hx-gh{background-image:url(assets/raid/hp01/hp_fill_normal.png);transition:width .35s ease-in}   /* [v428] 종호 님 22:58 "색 바꿔줘" → 깎인 부분 노랑 (전: 빨강) */
+#online-ov .wgrd-hp.hx .hx-fi{background-image:url(assets/raid/hp01/hp_damage_red.png);transition:width .065s linear}   /* [v428] 남은 체력 빨강 (전: 노랑) */
+#online-ov .wgrd-hp.hx.danger .hx-fi{animation:hxDanger .6s ease-in-out infinite}@keyframes hxDanger{50%{filter:brightness(1.45)}}   /* [v428] 위험(20% 이하): 빨간 줄이 깜빡임 (전: 주황 그림) */
 #online-ov .wgrd-hp.hx .hx-gh.snap,#online-ov .wgrd-hp.hx .hx-fi.snap{transition:none}
 #online-ov .wgrd-hp.hx .hx-dv{position:absolute;top:-8%;bottom:-8%;width:auto;aspect-ratio:12/46;background:url(assets/raid/hp01/hp_divider.png) center/100% 100% no-repeat;transform:translateX(-50%);z-index:2;opacity:.85}
 #online-ov .wgrd-hp.hx .hx-brk{position:absolute;z-index:4;width:64px;height:64px;pointer-events:none;background:url(assets/raid/hp01/hp_break.png) 0 0/500% 100% no-repeat;image-rendering:pixelated;transform:translate(-50%,-50%);animation:hxBrk .21s steps(4) forwards,hxBrkF .32s linear forwards}
@@ -33128,7 +33128,7 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-hp.hx.vB span,#online-ov .wgrd-hp.hx.vC span{font-size:14px}
 /* 시안 C: 아래에 전체 진행 얇은 줄 */
 #online-ov .hx-all{position:relative;flex:1;height:6px;max-width:150px;background:url(assets/raid/hp01/hp_track.png) 0 0/auto 100% repeat-x;image-rendering:pixelated;box-shadow:0 0 0 2px #17172C;margin-left:8px}
-#online-ov .hx-all b{position:absolute;left:0;top:0;bottom:0;background:url(assets/raid/hp01/hp_fill_normal.png) 0 0/auto 100% repeat-x;image-rendering:pixelated;transition:width .3s}
+#online-ov .hx-all b{position:absolute;left:0;top:0;bottom:0;background:url(assets/raid/hp01/hp_damage_red.png) 0 0/auto 100% repeat-x;image-rendering:pixelated;transition:width .3s}
 </style>
 <script id="rdx-hp01-js">
 /* [v424] 보스 체력바 1-B (종호 님 17:24 "체력바는 저렇게 하래?" → 17:28 "해야지")
