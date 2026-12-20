@@ -3736,10 +3736,12 @@ body.paused *{animation-play-state:paused!important}
     }
 
     async playTurn(p) {
+      p.warpsThisRoll = 0; /* 내장형: 원하는 곳 이동은 한 턴에 1번 */
       /* 1. 비눗방울 속박 상태 확인: 이동이 취소되고 제자리에서 방울이 터지며 랜드마크 통행료 재징수! */
       if (p.bubbled) {
         const bInfo = p.bubbled;
         p.bubbled = null;
+        p.bubbleImmune = true;
         const t = this.tiles[bInfo.tile];
         await this.emit('bubblePop', { p: p.idx, tile: t.i });
         if (t && t.owner >= 0 && !this.isAlly(p, t) && this.players[t.owner].alive) {
@@ -3857,7 +3859,7 @@ body.paused *{animation-play-state:paused!important}
           }
           await this.say(p, '더블 혜택! 한 번 더 굴립니다');
         }
-        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false; p.warpsThisRoll = 0;
+        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false;
         await this.move(p, d1 + d2);
         if (this.winner) return;
         if (!(await this.tryTravelPass(p))) await this.arrive(p);
@@ -3910,6 +3912,7 @@ body.paused *{animation-play-state:paused!important}
         path.push(e);
       }
       p.pos = cur;
+      p.bubbleImmune = false;
       p.lastPassedTiles = path.map(e => e.i);
       const blockAt = this.block;
       await this.emit('move', { p: p.idx, path, blocked, blockAt });
@@ -4202,7 +4205,7 @@ body.paused *{animation-play-state:paused!important}
       if (pick == null || pick < 0 || pick === from || !options.includes(pick)) return false;
       p.warpsThisRoll = (p.warpsThisRoll || 0) + 1;
       p.cornerWarpedThisRoll = true;
-      if (pick < from) {
+      if (pick < from && label === '세계여행') {
         const sal = this.salaryFor(p);
         p.money += sal; p.laps++; p.lapped = true;
         await this.emit('gain', { p: p.idx, amt: sal });
@@ -4474,7 +4477,7 @@ body.paused *{animation-play-state:paused!important}
 
     /* 상대가 내 랜드마크에 도착해 통행료 지불 후 비눗방울 속박 & +30% 추가 징수 판정 */
     async tryBubbleTrap(owner, victim, t, baseToll) {
-      if (!t.lm || !victim.alive || this.winner || victim.bubbled) return;
+      if (!t.lm || !victim.alive || this.winner || victim.bubbled || (this.builtin && victim.bubbleImmune)) return;
       let prob = 0;
       if (victim.forceWatsonBubble) prob = 0.85;
       if (t.bubbleTrap) prob = Math.max(prob, 0.92);

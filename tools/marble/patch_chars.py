@@ -189,3 +189,40 @@ rep("""      /* 화이트홀 랜드마크 통행료 x2 증폭 */
       else if (this.kit(p, 'whiteMult')) landmarkTile.bonusMult = Math.min(80, Math.round((landmarkTile.bonusMult || 1) * this.kit(p, 'whiteMult') * 10) / 10);""")
 open(path, 'w', encoding='utf-8').write(s)
 print('ok5')
+
+s = open(path, encoding='utf-8').read()
+# GPT 검수 반영: 원하는 곳 이동은 자기 턴 전체에 1번 (더블로 다시 굴려도 초기화 안 함)
+rep("""        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false; p.warpsThisRoll = 0;
+        await this.move(p, d1 + d2);
+        if (this.winner) return;""", """        p.lineJumpedThisRoll = false; p.cornerWarpedThisRoll = false; p.ninjaWarpedThisTurn = false;
+        await this.move(p, d1 + d2);
+        if (this.winner) return;""")
+rep("""    async playTurn(p) {
+      /* 1. 비눗방울 속박 상태 확인""", """    async playTurn(p) {
+      p.warpsThisRoll = 0; /* 내장형: 원하는 곳 이동은 한 턴에 1번 */
+      /* 1. 비눗방울 속박 상태 확인""")
+# 월급은 세계여행으로 출발점을 넘을 때만 (모서리 이동은 없음)
+rep("""      if (pick < from) {
+        const sal = this.salaryFor(p);
+        p.money += sal; p.laps++; p.lapped = true;
+        await this.emit('gain', { p: p.idx, amt: sal });
+      }
+      await this.emit('warp',""", """      if (pick < from && label === '세계여행') {
+        const sal = this.salaryFor(p);
+        p.money += sal; p.laps++; p.lapped = true;
+        await this.emit('gain', { p: p.idx, amt: sal });
+      }
+      await this.emit('warp',""")
+# 비눗방울: 풀려난 뒤 다음 이동을 마칠 때까지 다시 안 갇힘
+rep("""      if (!t.lm || !victim.alive || this.winner || victim.bubbled) return;""",
+    """      if (!t.lm || !victim.alive || this.winner || victim.bubbled || (this.builtin && victim.bubbleImmune)) return;""")
+rep("""        const bInfo = p.bubbled;
+        p.bubbled = null;""", """        const bInfo = p.bubbled;
+        p.bubbled = null;
+        p.bubbleImmune = true;""")
+rep("""      p.pos = cur;
+      p.lastPassedTiles = path.map(e => e.i);""", """      p.pos = cur;
+      p.bubbleImmune = false;
+      p.lastPassedTiles = path.map(e => e.i);""")
+open(path, 'w', encoding='utf-8').write(s)
+print('ok6')
