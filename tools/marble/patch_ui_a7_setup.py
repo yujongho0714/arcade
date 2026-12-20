@@ -125,7 +125,7 @@ JS = r'''
     $('smcAiWin').onclick = e => { if (e.target === $('smcAiWin')) $('smcAiWin').classList.add('hidden'); };
     $('smcRuleChg').onclick = () => { if (!MB.ITEM_RULE_OPEN) return; const t = $('ruleBar').querySelector(`[data-rule="${selectedRule === 'builtin' ? 'items' : 'builtin'}"]`); if (t) t.click(); smc.render(); };
     $('smcAbil').onclick = () => { MB._smFromBi = MB._fromBi; if (selectedRule === 'builtin') { MB._fromSm = true; openBiWin(); } else if (MB.ITEM_RULE_OPEN) { MB._fromSm = true; openItemWin('item'); } };
-    $('smcBack').onclick = () => { $('smcAiWin').classList.add('hidden'); $('cancelStartModalBtn').click(); };
+    $('smcBack').onclick = () => { const viaUi = !!(history.state && history.state.smc); $('smcAiWin').classList.add('hidden'); $('cancelStartModalBtn').click(); if (viaUi) { try { history.back(); } catch (e) {} } };
     $('smcGo').onclick = () => { $('smcAiWin').classList.add('hidden'); $('startBtn').click(); };
     /* 능력 보기·아이템 창에서 '뒤로' 누르면 설정 창으로 돌아오기 */
     ['biWinBack', 'closeItemWinBtn', 'homeFromItemBtn'].forEach(id => { const e = $(id); if (e) e.addEventListener('click', () => { if (MB._fromSm) { MB._fromSm = false; MB._fromBi = !!MB._smFromBi; openStartModal(); } }); });
@@ -137,6 +137,10 @@ JS = r'''
     new MutationObserver(() => { if (!$('startModal').classList.contains('hidden') && !(history.state && history.state.smc)) { try { history.pushState({ smc: 1 }, ''); } catch (e) {} } })
       .observe($('startModal'), { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('popstate', () => {
+      /* 설정 창에서 연 판 미리보기·캐릭터 능력 창에서 뒤로 가기 → 설정 창으로 */
+      if (MB._smLook && document.getElementById('demo3dBar')) { const c = document.querySelector('#demo3dBar #d3Close'); if (c) c.click(); return; }
+      if (MB._fromSm && !$('biWin').classList.contains('hidden')) { $('biWinBack').click(); return; }
+      if (MB._fromSm && $('itemWin') && !$('itemWin').classList.contains('hidden')) { $('closeItemWinBtn').click(); return; }
       if ($('startModal').classList.contains('hidden')) return;
       if (!$('smcAiWin').classList.contains('hidden')) { $('smcAiWin').classList.add('hidden'); try { history.pushState({ smc: 1 }, ''); } catch (e) {} return; }
       $('smcBack').click();
