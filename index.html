@@ -32138,7 +32138,7 @@ document.addEventListener('pointerdown', e => {
         const p = document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`); if(p){ p.classList.remove('atk'); void p.offsetWidth; p.classList.add('atk'); }
     };
     /* [v413] 타격감: 낸 단어가 한 글자씩 파바박 박히고 → 데미지 숫자 + 히트스톱 + 흔들림 (2026-12-20 종호 님 "끝말잇기처럼 글자가 파바박 박히면서 데미지도 박히게") */
-    const RD_HIT = { letterMs: 75, stopMs: 70, stopCritMs: 150 };
+    const RD_HIT = { letterMs: 95, stopMs: 70, stopCritMs: 150 };
     const _hitFx = WG.raidHitFx;
     WG.raidHitFx = function(f, d){
         const st = document.querySelector('#online-ov .wgrd-stage'), w = String(f.w || ''), mine = f.by === Online.myId;
@@ -32148,7 +32148,11 @@ document.addEventListener('pointerdown', e => {
         const who = mine ? '' : esc((((d || {}).players || {})[f.by] || {}).name || '');
         box.innerHTML = (who ? `<small>${who}</small>` : '') + `<span>${[...w].map((c, i) => `<i style="--d:${i * RD_HIT.letterMs}ms">${esc(c)}</i>`).join('')}</span>`;
         st.appendChild(box);
-        [...w].forEach((c, i) => setTimeout(() => { try{ WG.sfx(i === w.length - 1 ? 'r_hit2' : 'r_hit1'); }catch(e){} }, i * RD_HIT.letterMs));
+        /* 글자 하나가 꽂힐 때마다 보스가 움찔 (캔디바 쿵쿵따처럼 · 진 님 참고 영상) */
+        const bossEl = document.getElementById('wgrd-boss');
+        [...w].forEach((c, i) => setTimeout(() => { try{ WG.sfx(i === w.length - 1 ? 'r_hit2' : 'r_hit1'); }catch(e){}
+            if(bossEl){ bossEl.classList.remove('rd-flinch'); void bossEl.offsetWidth; bossEl.classList.add('rd-flinch'); }
+            st.classList.remove('rd-tap'); void st.offsetWidth; st.classList.add('rd-tap'); }, i * RD_HIT.letterMs + 140));
         const land = w.length * RD_HIT.letterMs + 40;
         setTimeout(() => {
             _hitFx.call(this, f, d);
@@ -32742,11 +32746,15 @@ html body #app-root #game.kb-open #target,html body #app-root .gscope.kb-open #t
 #online-ov .wgrd-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
 #online-ov .wgrd-stamp small{font-family:"Jua",sans-serif;font-size:14px;color:#fff;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:6px}
 #online-ov .wgrd-stamp span{display:flex;gap:5px}
-#online-ov .wgrd-stamp i{font-style:normal;display:grid;place-items:center;width:46px;height:50px;background:#fff4d6;border:3px solid #3a1d00;box-shadow:0 4px 0 #3a1d00,0 0 0 2px #ffd23f inset;font-family:var(--jd-pfont);font-weight:700;font-size:30px;color:#3a1d00;opacity:0;animation:rdStamp .2s cubic-bezier(.2,1.9,.4,1) var(--d) both}
+#online-ov .wgrd-stamp i{font-style:normal;display:grid;place-items:center;width:46px;height:50px;animation-duration:.24s!important;background:#fff4d6;border:3px solid #3a1d00;box-shadow:0 4px 0 #3a1d00,0 0 0 2px #ffd23f inset;font-family:var(--jd-pfont);font-weight:700;font-size:30px;color:#3a1d00;opacity:0;animation:rdStamp .2s cubic-bezier(.2,1.9,.4,1) var(--d) both}
 #online-ov .wgrd-stamp.me i{width:58px;height:62px;font-size:38px}
 #online-ov .wgrd-stamp.crit i,#online-ov .wgrd-stamp.one i{background:#ffe066;box-shadow:0 4px 0 #3a1d00,0 0 14px 4px rgba(255,200,40,.85)}
 #online-ov .wgrd-stamp.out{animation:rdStampOut .38s ease-in forwards}
-@keyframes rdStamp{0%{opacity:0;transform:scale(2.8) rotate(-10deg)}55%{opacity:1;transform:scale(.88) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes rdStamp{0%{opacity:0;transform:translateY(-150px) scale(3.4) rotate(-12deg);filter:brightness(2.2)}60%{opacity:1;transform:translateY(6px) scale(.86) rotate(3deg);filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
+#online-ov .wgrd-boss.rd-flinch img,#online-ov .wgrd-boss.rd-flinch canvas{animation:rdFlinch .16s ease-out}
+@keyframes rdFlinch{0%{transform:translate(0,0);filter:brightness(2.6) saturate(.3)}40%{transform:translate(7px,-3px) scale(.96,1.03)}100%{transform:none;filter:none}}
+#online-ov .wgrd-stage.rd-tap{animation:rdTap .12s}
+@keyframes rdTap{50%{translate:0 3px}}
 @keyframes rdStampOut{to{opacity:0;transform:translate(-50%,-140%) scale(.55)}}
 #online-ov .wgrd-stage.rd-hs *,#online-ov .wgrd-stage.rd-hs{animation-play-state:paused!important}
 #online-ov .wgrd-stage.rd-shk{animation:rdShk .24s}
