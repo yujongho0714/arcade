@@ -67,7 +67,8 @@ rep("""    const oppId = (sc.opp && MB.CHARS[sc.opp] && sc.opp !== chObj.id) ? s
     """    const oppId = (sc.opp && MB.charOk(sc.opp) && sc.opp !== chObj.id) ? sc.opp : Object.keys(MB.CHARS).find(k => k !== chObj.id && MB.charOk(k) && Boolean(MB.CHARS[k].builtin) === Boolean(chObj.builtin));""")
 # 능력 시연: 캐릭터 능력 규칙 캐릭터(builtin)는 언제나 캐릭터 고르기 화면으로
 rep("""  MB.openSkillTheater = (mode, id) => (!MB.ITEM_RULE_OPEN ? Promise.resolve(openBiWin()) : openSkillTheater3D(mode, id))""",
-    """  MB.openSkillTheater = (mode, id) => (!MB.ITEM_RULE_OPEN || (MB.CHARS[mode === 'char' ? (id || picked) : picked] || {}).builtin || !MB.charOk(id || picked) ? Promise.resolve(openBiWin()) : openSkillTheater3D(mode, id))""")
+    """  MB.openSkillTheater = (mode, id) => (!MB.ITEM_RULE_OPEN || (MB.CHARS[picked] || {}).builtin || !MB.charOk(picked) || (mode === 'char' ? !MB.charOk(id || picked) || (MB.CHARS[id || picked] || {}).builtin : !(MB.ITEMS && MB.ITEMS[id])) ? Promise.resolve(openBiWin()) : openSkillTheater3D(mode, id))""")
+rep("""    const oppCh = MB.CHARS[sc.opp] || MB.CHARS.dennis;""", """    const oppCh = (MB.charOk(sc.opp) && MB.CHARS[sc.opp]) || MB.CHARS.dennis;""")
 # 순위 그림: 언제나 우리 캐릭터
 rep("""    if ($('rankImg2')) $('rankImg2').src = MB.ITEM_RULE_OPEN ? MB.CHARS.nirvana.img : MB.CHARS.bi_neon.img;""",
     """    if ($('rankImg2')) $('rankImg2').src = MB.CHARS.bi_neon.img;""")
