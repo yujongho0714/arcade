@@ -261,7 +261,7 @@ function paint(){
   // 타입
   const cnt = traitsOf(me.board);
   $('traits').innerHTML = TY.filter(t => cnt[t]).sort((a, b) => cnt[b] - cnt[a]).map(t => { const lv = traitLv(t, cnt[t]), nx = TRAIT[t].th.find(x => x > cnt[t]);
-    return `<div class="tr ${lv ? 'on' : 'off'}" style="border-color:${T[t].c}"><img src="${T[t].ic}" style="border-radius:3px"><b style="color:${T[t].c}">${T[t].nm}</b> ${cnt[t]}${nx ? '/' + nx : ''}${lv ? ' · ' + TRAIT[t].txt(TRAIT[t].v[lv - 1]) : ''}</div>`; }).join('');
+    return `<div class="tr ${lv ? 'on' : 'off'}" style="border-color:${T[t].c}"><img src="${T[t].ic}"><b style="color:${T[t].c}">${T[t].nm}</b> ${cnt[t]}${nx ? '/' + nx : ''}${lv ? ' · ' + TRAIT[t].txt(TRAIT[t].v[lv - 1]) : ''}</div>`; }).join('');
   // 대기석
   $('bench').innerHTML = me.bench.map((u, i) => `<div class="slot${SEL && SEL.u === u && u ? ' sel' : ''}${SEL && !FIGHT && !u ? ' tg' : ''}" data-b="${i}">${u ? `<div class="st">${'<i></i>'.repeat(u.star)}</div>` : ''}</div>`).join('');
   me.bench.forEach((u, i) => { if(!u) return; const d = document.createElement('div'); document.querySelector(`.slot[data-b="${i}"]`).appendChild(d); K.sprite(d, UNITS[u.ui].k, { sc: 1.15 + .15 * (u.star - 1), foot: .18 }); });
