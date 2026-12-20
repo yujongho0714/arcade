@@ -27,7 +27,7 @@ rep("""      <h2>🎲 게임 시작 설정 (맵 & 대결 인원 선택)</h2>
         <div class="nm-mode-cards" id="ruleBar" style="grid-template-columns:repeat(2,1fr);">
           <div class="nm-mode-card" data-rule="builtin">
             <b>캐릭터 능력</b>
-            <small>아이템 없이 캐릭터마다 고유 능력 2개</small>
+            <small>아이템 없이 캐릭터마다 능력 4개 (공격·인수·건설·이동)</small>
           </div>
           <div class="nm-mode-card" data-rule="items">
             <b>아이템 장착</b>
@@ -115,3 +115,18 @@ rep("""        $('monoAlert').textContent = '파산 & 독점: 비눗방울 · �
     """        $('monoAlert').textContent = g.builtin ? '캐릭터 능력 규칙 · 아이템 없음' : '파산 & 독점: 비눗방울 · 블랙홀 · 재벌문서(x80) · 라인도약';""")
 open(path, 'w', encoding='utf-8').write(s)
 print('ok ui2')
+
+s = open(path, encoding='utf-8').read()
+rep("""      $('cwSkillBox').innerHTML = `<div><b>★ 고유 스킬 1:</b> ${ch.skill}</div>` +""",
+    """      if (ch.builtin && ch.skills4) {
+        $('cwSkillBox').innerHTML = ch.skills4.map((k, n) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;"><span style="flex:none;min-width:58px;text-align:center;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:900;color:#fff;background:${MB.BI_SLOTS[n][1]};">${MB.BI_SLOTS[n][0]}</span><span><b>${k[0]}</b> ${k[1]}</span></div>`).join('')
+          + `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,226,122,.35);color:#fde047;"><b>${ch.tier}</b> · 아이템 없이 이 능력 4개로 싸워요</div>`;
+      } else
+      $('cwSkillBox').innerHTML = `<div><b>★ 고유 스킬 1:</b> ${ch.skill}</div>` +""")
+open(path, 'w', encoding='utf-8').write(s)
+print('ok ui3')
+
+s = open(path, encoding='utf-8').read()
+rep("""          const icons = p.items.map(id =>""", """          const icons = (g.builtin ? [] : p.items).map(id =>""")
+open(path, 'w', encoding='utf-8').write(s)
+print('ok ui4')

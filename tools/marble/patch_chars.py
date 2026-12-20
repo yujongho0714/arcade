@@ -144,7 +144,7 @@ rep("""              if (!this.winner && p.alive) await this.tryLineTakeover(p, 
               if (!this.winner && p.alive) await this.tryLineTakeover(p, t);""")
 rep("""    /* [내장형] 같은 라인 땅을 살 때""", """    async tryBuyRefund(p, t) {
       if (!this.kit(p, 'buyRefund') || this.rng() >= this.kit(p, 'buyRefund')) return;
-      const c = Math.round(t.price * 0.20);
+      const c = Math.round(t.price * (this.kit(p, 'buyRefundAmt') || 0.20));
       p.money += c;
       await this.emit('skill', { p: p.idx, icon: '🪙', kind: 'bonus', targetTile: t.i, text: `[알뜰 구매] 땅값 ${c}G 돌려받았어요` });
       await this.emit('gain', { p: p.idx, amt: c });
@@ -157,7 +157,7 @@ rep("""    async tryAdvBuildPayback(p, t, paidCost) {
       if (paidCost <= 0) return;""", """    async tryAdvBuildPayback(p, t, paidCost) {
       if (paidCost <= 0) return;
       if (!t.lm && this.kit(p, 'buildRefund') && this.rng() < this.kit(p, 'buildRefund')) {
-        const c = Math.round(paidCost * 0.20);
+        const c = Math.round(paidCost * (this.kit(p, 'buildRefundAmt') || 0.20));
         p.money += c;
         await this.emit('skill', { p: p.idx, icon: '🧱', kind: 'bonus', targetTile: t.i, text: `[자재 할인] 건설비 ${c}G 돌려받았어요` });
         await this.emit('gain', { p: p.idx, amt: c });
