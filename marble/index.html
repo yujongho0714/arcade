@@ -2023,6 +2023,11 @@ body.paused *{animation-play-state:paused!important}
   #eqWin .eq-tabs{grid-column:2;grid-row:1}
   #eqWin .eq-list{grid-column:2;grid-row:2/5}
 }
+
+/* 규칙 줄이 보일 때 (아이템 규칙 열림, 2026-12-21) */
+#smC.rule-on .smc-maps{min-height:116px}
+#smC.rule-on .smc-abil{height:96px}
+@media (max-height:600px) and (orientation:portrait){#smC.rule-on .smc-maps{min-height:92px}#smC.rule-on .smc-abil{height:84px}#smC.rule-on .smc-line{height:56px}}
 </style>
 <style id="uiFix">
 /* ===== UI 정리: 로그 제거 / ROLL 밀착 아치 / 홀·짝은 아치 바깥 / 멘트는 맵 밖 ===== */
@@ -2729,7 +2734,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         <!-- 보조능력 툴바 -->
         <div class="nm-grid-toolbar hidden" id="subToolbar">
           <div class="presets">
-            <button id="subPresetDef">🛡️✂️ 파산 공방 종결 (공격/방어 50% 무력화 + 천사카드 70% 찢기)</button>
+            <button id="subPresetDef">🛡️✂️ 공격 막기 세트 (공격/방어 50% 무력화 + 천사카드 70% 찢기)</button>
             <button id="subPresetMobility">🎲🏝️ 기동력 세트 (더블 24% + 무인도 80% 탈출)</button>
             <button id="subPresetBuild">💰🧧 건설·인수 세트 (최건장 페이백 + 인수 즉시 랜드마크)</button>
           </div>
@@ -2996,7 +3001,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     },
     home_party: {
       id: 'home_party', name: '초대 종', icon: '💌', tag: '전체호출(공방무시)',
-      desc: '내 랜드마크 도착 시 70% 확률로 기본 통행료의 70% 마블을 지불하고 보드 전체 랜덤 상대 1명을 강제 [호출] (취소 가능 · 공방50% 방어 무시)!',
+      desc: '내 랜드마크 도착 시 70% 확률로 기본 통행료의 70% 마블을 지불하고 보드 전체 랜덤 상대 1명을 강제 [호출] (취소 가능 · 공격 막기 50% 방어 무시)!',
     },
     ninja_helm: {
       id: 'ninja_helm', name: '순간이동 신발', icon: '🥷', tag: '주사위 조절99%+내땅이동',
@@ -3096,7 +3101,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
   const SUB_OPTS = {
     nullify50: {
       id: 'nullify50', name: '상대 공격/방어 50% 무력화', icon: '🛡️', rank: '1위 필수방어',
-      desc: '상대가 나를 끌어오거나 호출(자석·확성기·올림픽·블랙홀·가이드북·워터펌프)하는 공격과 상대의 [천사카드 무력화 70%], 비눗방울 감금, 마블 강탈을 모두 50% 확률로 방어!'
+      desc: '상대가 나를 끌어오거나 호출(자석·피리·올림픽·블랙홀·표지판·워터펌프)하는 공격과 상대의 [천사카드 무력화 70%], 비눗방울 감금, 마블 강탈을 모두 50% 확률로 방어!'
     },
     tearAngel70: {
       id: 'tearAngel70', name: '천사카드 70% 무력화', icon: '✂️', rank: '2위 파산필수',
@@ -3937,7 +3942,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     /* ===== 황금카드 ===== */
     canTear(o) { return this.hasSub(o, 'tearAngel70') || this.hasItem(o, 'glove') || o.ch === 'white_leonardo' || o.ch === 'bari'; }
     removeCard(p, kind) { const i = p.cards.indexOf(kind); if (i >= 0) p.cards.splice(i, 1); }
-    /* 방어카드(천사·할인권)를 상대 방어무시(70%)로 깨뜨리면 카드가 찢어진다. 공방50%가 있으면 찢기를 한 번 더 막을 수 있다. */
+    /* 방어카드(천사·할인권)를 상대 방어무시(70%)로 깨뜨리면 카드가 찢어진다. 공격 막기 50%가 있으면 찢기를 한 번 더 막을 수 있다. */
     async tryTearCard(holder, attacker, kind) {
       if (!attacker || this.sameSide(holder, attacker) || !this.canTear(attacker) || this.rng() >= (this.builtin ? BUILTIN.tear : 0.70)) return false;
       const c = MB.CARDS[kind];
@@ -5189,7 +5194,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       return true;
     }
 
-    /* 💌 초대 종: 내 랜드마크 도착 시 70% 확률로 기본 통행료의 70% 마블을 지불하고 보드 전체 랜덤 상대 1명 [호출] (취소 가능 · 공방50% 무시 · 기존 속박 재감금) */
+    /* 💌 초대 종: 내 랜드마크 도착 시 70% 확률로 기본 통행료의 70% 마블을 지불하고 보드 전체 랜덤 상대 1명 [호출] (취소 가능 · 공격 막기 50% 무시 · 기존 속박 재감금) */
     async triggerHomePartyIfAny(p, t) {
       if (!t.lm || !this.hasItem(p, 'home_party') || this.winner || !p.alive || p.pulledByMagnet) return;
       const cands = this.enemies(p).filter(o => o.pos !== t.i);
@@ -8061,7 +8066,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
           b.push(`<span class="hud-item-row">${icons}</span>`);
         }
         if (p.subOpts && p.subOpts.length) {
-          const sIcons = p.subOpts.map(id => MB.SUB_OPTS[id] ? (MB.SUB_OPTS[id].icon + (id === 'nullify50' ? '공방50%' : id === 'tearAngel70' ? '천사카드 무력화70%' : '')) : '').join(' ');
+          const sIcons = p.subOpts.map(id => MB.SUB_OPTS[id] ? (MB.SUB_OPTS[id].icon + (id === 'nullify50' ? '공격 막기 50%' : id === 'tearAngel70' ? '천사카드 무력화70%' : '')) : '').join(' ');
           b.push(`<span class="tag card" title="${p.subOpts.map(id => MB.SUB_OPTS[id].name + ': ' + MB.SUB_OPTS[id].desc).join(' / ')}">${sIcons}</span>`);
         }
         if (p.bubbled) b.push(`<span class="tag bubble">🫧비눗방울 속박!</span>`);
@@ -8760,7 +8765,9 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
   { const U = MB.UI.prototype, oc = U.cutin, ob = U.banner;
     U.cutin = function (pIdx, title, sub, icon) { const pic = MB.pictureFor(sub);
       const r = oc.call(this, pIdx, MB.noEmo(title), MB.noEmo(sub), pic ? `<img src="${pic}" alt="" style="width:100%;height:100%;object-fit:contain">` : ' ');
+      if (!pic) { const c = document.querySelector('#cutinWrap .citem'); if (c) c.remove(); }
       return r; };
+  MB._citemFix = true;
     U.banner = function (text, kind, ms) { return ob.call(this, MB.noEmo(text), kind, ms); };
     const V = MB.View.prototype, ov = V.bubble, op = V.playSkillAction;
     V.bubble = function (pi, text, ms) { return ov.call(this, pi, MB.noEmo(text), ms); };
@@ -8778,7 +8785,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
   try { const v = parseInt(localStorage.getItem('mb_ai_level'), 10); if (v >= 1 && v <= 7) selectedAiLv = v; } catch (e) {}
   let charFilter = 'all', itemFilter = 'all';
   let selectedRule = 'builtin';
-  MB.ITEM_RULE_OPEN = false; /* 아이템 규칙은 옛 캐릭터(진짜 모두의마블 캐릭터)를 써서 닫아 둠 (2026-12-20 종호 님). 오리지널 8명으로 바꾼 뒤 true */
+  MB.ITEM_RULE_OPEN = true; /* 아이템 규칙은 옛 캐릭터(진짜 모두의마블 캐릭터)를 써서 닫아 둠 (2026-12-20 종호 님). 오리지널 8명으로 바꾼 뒤 true */
   try { const r = localStorage.getItem('mb_rule'); if (r === 'builtin' || (r === 'items' && MB.ITEM_RULE_OPEN)) selectedRule = r; } catch (e) {}
   const ruleChars = () => Object.values(MB.CHARS).filter(c => !c.retired && (selectedRule === 'builtin') === Boolean(c.builtin));
   const fixPickedForRule = () => {
@@ -8821,7 +8828,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     watson: {
       items: ['bubble', 'racer', 'castle', 'document'],
       subs: ['nullify50', 'tearAngel70'],
-      reason: '하람 모서리 특화 정석덱 (비눗방울·쌍둥이 바퀴·완성 블록·두배 풍차 + 공방50%·천사카드 무력화70%)',
+      reason: '하람 모서리 특화 정석덱 (비눗방울·쌍둥이 바퀴·완성 블록·두배 풍차 + 공격 막기 50%·천사카드 무력화70%)',
       stats: [86, 78, 62, 88, 94, 115, 104], orb: '🔍'
     },
     white_leonardo: {
@@ -9074,6 +9081,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       $('smcRuleImg').src = bi ? 'art/setup/ic_ability_a01.webp' : 'art/setup/ic_items_a01.webp';
       $('smcRuleChg').style.display = MB.ITEM_RULE_OPEN ? '' : 'none';
       $('smcRuleLine').style.display = MB.ITEM_RULE_OPEN ? '' : 'none';
+      $('smC').classList.toggle('rule-on', !!MB.ITEM_RULE_OPEN);
       $('smcAbilLab').textContent = bi ? `${ch.name}의 능력` : '장착 아이템';
       $('smcAbRow').innerHTML = bi && ch.icons
         ? (ch.skills4 || []).map((k, n) => `<div class="smc-ab" style="--c:${MB.BI_SLOTS[n][1]}"><img src="${ch.icons[n]}" alt=""><b>${k[0]}</b></div>`).join('')
@@ -9477,7 +9485,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '모서리(출발·감옥·올림픽·열차)에 도착했을 때 발동!',
       summary: '모서리에 도착하면 ① 아무 라인에 있는 내 일반 건물을 선택해 즉시 ★랜드마크로 만들거나, ② 이미 ★랜드마크인 땅을 선택하면 그 건물이 있는 라인(변)에 서 있는 상대만 끌어당겨 비눗방울로 가둡니다!',
       steps: [
-        { tag: '1단계 · 모서리(감옥) 도착!', dice: '🎲 2 + 2 = 4 (모서리 감옥 도착!)', moveMe: 4, msg: '<b>S+ 하람</b>이 모서리(4번 감옥)에 도착합니다! 감옥 감금이 면제되며 즉시 <b>하람의 모서리 전용 스킬</b>이 켜집니다.' },
+        { tag: '1단계 · 모서리(감옥) 도착!', dice: '🎲 2 + 2 = 4 (모서리 감옥 도착!)', moveMe: 4, msg: '<b>하람</b>이 모서리(4번 감옥)에 도착합니다! 감옥 감금이 면제되며 즉시 <b>하람의 모서리 전용 스킬</b>이 켜집니다.' },
         { tag: '2단계 · [아무 라인의 내 건물을 ★랜드마크로 건설!]', cutin: '🕵️‍♀️ 하람 [모서리 원격 랜드마크]! 다른 라인의 내 도시(부산)를 즉시 ★랜드마크로 승격!', makeLm: 3, msg: '하람이 모서리에서 <b>아무 라인에 있는 내 일반 건물(3번 부산)</b>을 선택하자 그 자리에서 즉시 <b>★랜드마크</b>로 완성됩니다!' },
         { tag: '3단계 · [이미 ★랜드마크이면 그 건물이 있는 라인에서만 흡입!]', warpMe: 8, cutin: '🧲 하람 [줄 끌어오기]! 이미 ★랜드마크인 서울(6번) 라인의 상대만 끌어당김!', moveOpp: 7, pullOpp: 6, bubbleOpp: true, delta: 920, msg: '이미 <b>★랜드마크인 서울(6번 칸)</b>을 선택하면 다른 라인은 건드리지 않고 <b>오직 서울이 있는 그 라인(4~8번 변)에 서 있는 상대(7번 칸)만</b> 끌어당겨 <b>🫧비눗방울 감금 + 920G</b>를 징수합니다!' }
       ]
@@ -9487,7 +9495,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '내 도시에 건물을 건설할 때(85%) + 상대를 지나치거나 같은 칸에서 만났을 때',
       summary: '건물 건설 시 건설비 환급 & 통행료 x2배(3건물 시 즉시 랜드마크)가 되며, 상대를 지나치거나 같은 칸에서 조우하면 내 가장 비싼 랜드마크(고정 x4배 증폭)로 상대를 강제 추방하고 천사카드를 찢어버립니다!',
       steps: [
-        { tag: '1단계 · 내 도시 도착 & 건설', dice: '🎲 3 + 3 = 6 (서울 도착)', moveMe: 6, msg: '<b>S+ 뚝딱</b>가 서울에 도착해 건물을 건설합니다.' },
+        { tag: '1단계 · 내 도시 도착 & 건설', dice: '🎲 3 + 3 = 6 (서울 도착)', moveMe: 6, msg: '<b>뚝딱</b>이 서울에 도착해 건물을 건설합니다.' },
         { tag: '2단계 · [황제의 건설장비] 발동!', cutin: '⚙️ 뚝딱 [황제의 건설장비]! 즉시 ★랜드마크 & 배수 증폭!', makeLm: 6, badge: { cell: 6, txt: 'x4배' }, msg: '건설비 환급과 함께 단숨에 <b>★랜드마크</b>가 완성되고 통행료 배수가 증폭됩니다!' },
         { tag: '3단계 · 상대를 지나칠 때 [4배 돌아가는 표지판] 발동!', dice: '🎲 주사위 6 → 상대(12번 칸)와 조우!', moveMe: 12, cutin: '📕 [4배 돌아가는 표지판]! 조우한 상대를 내 최고가 랜드마크(x4배)로 강제 추방!', pullOpp: 6, delta: 1280, msg: '상대와 같은 칸에서 마주치자 <b>[4배 돌아가는 표지판]</b>이 발동! 상대를 <b>x4배 서울 랜드마크</b>로 강제 이동시키고 천사카드까지 찢어버려 <b>1,280G</b>를 징수합니다!' }
       ]
@@ -9517,7 +9525,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '건물 3개(호텔)를 건설할 때(90%) + 내 땅 도착 시(52% 라인 도약)',
       summary: '건물 3개만 지어도 즉시 무료 ★랜드마크로 승격되면서 앞뒤 4칸 상대를 자석으로 끌어당기고, 비눗방울로 가둬 통행료를 2연속 뜯어냅니다!',
       steps: [
-        { tag: '1단계 · 건물 3개 건설', dice: '🎲 3 + 3 = 6 (서울 호텔 건설)', moveMe: 6, moveOpp: 8, msg: '<b>S+ 몽글</b>가 서울(6번 칸)에 도착해 건물 3개(별장·빌딩·호텔)를 건설합니다.' },
+        { tag: '1단계 · 건물 3개 건설', dice: '🎲 3 + 3 = 6 (서울 호텔 건설)', moveMe: 6, moveOpp: 8, msg: '<b>몽글</b>이 서울(6번 칸)에 도착해 건물 3개(별장·빌딩·호텔)를 건설합니다.' },
         { tag: '2단계 · [3건물 즉시 랜드마크 & 앞뒤 4칸 자석]!', cutin: '🦋 몽글 [고유 스킬]! 즉시 ★랜드마크 승격 & 앞뒤 4칸 자석 흡입!', makeLm: 6, pullOpp: 6, bubbleOpp: true, delta: 890, msg: '바퀴 제한 없이 <b>즉시 ★랜드마크로 무료 승격</b>되고, 앞뒤 4칸 이내(8번 칸)에 있던 상대를 자석으로 끌어당겨 <b>🫧비눗방울 속박 + 890G</b>를 징수합니다!' },
         { tag: '3단계 · [라인 도약]으로 같은 라인 이동!', cutin: '🎪 몽글 [라인 도약]! 같은 라인 원하는 칸으로 이동!', warpMe: 8, msg: '내 땅 도착 시 통행료를 2배로 올린 뒤, 같은 라인(변)의 원하는 칸으로 한 번 더 도약합니다!' }
       ]
@@ -9527,7 +9535,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '랜드마크 건설·도착 시(빈 칸에 블랙홀 설치) + 상대가 주사위를 굴려 블랙홀에 도착했을 때',
       summary: '내 랜드마크 건설·도착 시 사람이 없는 빈 길목 칸에 🌀블랙홀을 설치합니다(설치 즉시 끌려오지 않음!). 이후 상대가 주사위를 굴려 그 블랙홀 칸에 도착하면 화이트홀(내 랜드마크)로 빨려 들어와 비눗방울에 갇힙니다!',
       steps: [
-        { tag: '1단계 · 내 랜드마크 도착 & 빈 길목에 블랙홀 설치', dice: '🎲 3 + 3 = 6 (서울 랜드마크 도착)', moveMe: 6, bhCell: 14, cutin: '🌀 노바 [슈퍼 블랙홀 설치]! 사람이 없는 빈 칸(14번 울산)에 블랙홀 설치!', msg: '<b>S+ 노바</b>가 내 랜드마크(6번 서울)에 도착해 상대 앞쪽의 <b>빈 칸(14번 울산)에 🌀블랙홀을 설치</b>합니다! (설치할 때는 상대가 끌려오지 않고 함정이 깔립니다)' },
+        { tag: '1단계 · 내 랜드마크 도착 & 빈 길목에 블랙홀 설치', dice: '🎲 3 + 3 = 6 (서울 랜드마크 도착)', moveMe: 6, bhCell: 14, cutin: '🌀 노바 [슈퍼 블랙홀 설치]! 사람이 없는 빈 칸(14번 울산)에 블랙홀 설치!', msg: '<b>노바</b>가 내 랜드마크(6번 서울)에 도착해 상대 앞쪽의 <b>빈 칸(14번 울산)에 🌀블랙홀을 설치</b>합니다! (설치할 때는 상대가 끌려오지 않고 함정이 깔립니다)' },
         { tag: '2단계 · 상대 차례에 주사위를 굴려 블랙홀 칸에 도착!', dice: '🤖 상대 주사위 1 + 1 = 2 → 14번 🌀블랙홀 칸에 도착!', moveOpp: 14, msg: '상대(뇌온)가 자기 차례에 주사위를 굴려 이동하다가 <b>14번 칸에 설치된 🌀블랙홀을 직접 밟아 도착</b>합니다!' },
         { tag: '3단계 · 블랙홀 흡입 → 화이트홀(내 랜드마크) 워프 & 속박!', cutin: '🌀 블랙홀 도착 흡입! 화이트홀(★서울 랜드마크)로 강제 워프 & 비눗방울 감금!', pullOpp: 6, bubbleOpp: true, delta: 960, msg: '블랙홀에 도착한 상대가 블랙홀 속으로 빨려 들어가 화이트홀이 연결된 내 <b>★서울 랜드마크(6번 칸)</b>로 튀어나오며 <b>🫧비눗방울 감금 + 960G</b>를 지불합니다!' }
       ]
@@ -9546,7 +9554,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '주사위 더블 발생 시(45% 라인 이동) + 내 땅 도착 시(40% 빈 땅 직행)',
       summary: '더블이 터지면 주사위 숫자 대신 현재 라인의 원하는 칸으로 즉시 순간이동하고, 내 땅에 도착하면 아직 주인이 없는 빈 도시·관광지로 연속 날아가 독점을 완성합니다!',
       steps: [
-        { tag: '1단계 · 주사위 더블 발생!', dice: '🎲 2 + 2 = 4 (더블!)', cutin: '⚡ 통통 [더블 라인 이동]! 현재 라인 원하는 칸으로 즉시 순간이동!', warpMe: 3, msg: '<b>S+ 통통</b>은 높은 더블 확률 보너스를 가지며, 더블이 나오면 현재 라인의 원하는 내 땅(3번 칸)으로 즉시 순간이동합니다!' },
+        { tag: '1단계 · 주사위 더블 발생!', dice: '🎲 2 + 2 = 4 (더블!)', cutin: '⚡ 통통 [더블 라인 이동]! 현재 라인 원하는 칸으로 즉시 순간이동!', warpMe: 3, msg: '<b>통통</b>은 높은 더블 확률 보너스를 가지며, 더블이 나오면 현재 라인의 원하는 내 땅(3번 칸)으로 즉시 순간이동합니다!' },
         { tag: '2단계 · [독점 러시] 빈 도시 직행!', cutin: '🚀 통통 [독점 러시]! 아직 소유하지 않은 빈 도시로 연속 직행!', warpMe: 10, makeLm: 10, delta: 400, msg: '내 땅에 도착하자마자 <b>[독점 러시]</b>가 발동해 아직 주인이 없는 빈 땅(10번 칸)으로 곧바로 날아가 독점을 빠르게 완성합니다!' }
       ]
     },
@@ -9555,26 +9563,26 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       when: '상대 땅에 도착하거나 상대와 같은 칸에서 만났을 때(75%) + 3건물 건설 시',
       summary: '상대 땅에 가도 통행료를 내는 대신 오히려 상대의 가장 비싼 일반 땅을 무료로 기부받아 빼앗아 오며, 내 땅 3건물 건설 시 즉시 ★랜드마크 & 최대 x8배가 켜집니다!',
       steps: [
-        { tag: '1단계 · 상대 땅 도착 (또는 상대와 조우)', dice: '🎲 4 + 3 = 7 (상대 땅 도착)', moveMe: 12, msg: '<b>S+ 루핀</b>이 상대(이안)가 있는 칸에 도착했습니다.' },
+        { tag: '1단계 · 상대 땅 도착 (또는 상대와 조우)', dice: '🎲 4 + 3 = 7 (상대 땅 도착)', moveMe: 12, msg: '<b>루핀</b>이 상대(이안)가 있는 칸에 도착했습니다.' },
         { tag: '2단계 · [양방향 강제 기부] 발동!', cutin: '👑 루핀 [양방향 강제 기부]! 상대의 최고가 일반 땅 무료 강탈!', makeLm: 3, delta: 550, msg: '통행료를 내는 대신 75% 확률로 상대가 가진 가장 비싼 일반 도시를 <b>무료로 기부받아 내 땅으로</b> 만듭니다!' },
-        { tag: '3단계 · [로타운 랜드마크 & 배수]!', cutin: '🏰 루핀 [로타운 배수]! 3건물 즉시 ★랜드마크 & 통행료 x8배!', makeLm: 6, badge: { cell: 6, txt: 'x8배' }, msg: '내 도시에 건물 3개를 지으면 즉시 <b>★랜드마크</b>가 되며 <b>x2·x4·x8배 배수</b>가 자동으로 붙습니다!' }
+        { tag: '3단계 · [로타운 랜드마크 & 배수]!', cutin: '🏰 루핀 [로타운 배수]! 3건물이면 85%로 ★랜드마크 & 통행료 2·4·8배!', makeLm: 6, badge: { cell: 6, txt: 'x8배' }, msg: '내 도시에 건물 3개를 지으면 85%로 <b>★랜드마크</b>가 되고 <b>2·4·8배 중 하나</b>가 붙어요!' }
       ]
     },
     katrina: {
       opp: 'rolland',
       when: '관광지(설악산·지리산·한라산) 구매·재방문 시 + 출발지 통과 시',
-      summary: '관광지를 사거나 다시 방문할 때마다 통행료가 영구 2배로 뛰고 홀/짝 선택권이 +1회 충전되며, 출발지 월급을 1.5배(+300G)로 두둑하게 받습니다!',
+      summary: '관광지를 사면 통행료가 2배가 되고 홀/짝 선택이 1번 늘어요(최대 5번, 이미 2배면 그대로). 출발지 월급은 1.5배로 받아요.',
       steps: [
-        { tag: '1단계 · 관광지 도착 & 구매', dice: '🎲 2 + 3 = 5 (관광지 도착)', moveMe: 5, cutin: '🌺 모루 [바캉스 여왕]! 관광지 통행료 영구 2배 & 홀/짝 +1 충전!', badge: { cell: 5, txt: '관광x2' }, msg: '<b>S 모루</b>가 관광지를 구매하자 즉시 <b>통행료가 영구 2배</b>가 되고 <b>홀/짝 선택권이 +1회 충전</b>됩니다!' },
+        { tag: '1단계 · 관광지 도착 & 구매', dice: '🎲 2 + 3 = 5 (관광지 도착)', moveMe: 5, cutin: '🌺 모루 [바캉스 여왕]! 관광지 통행료 영구 2배 & 홀/짝 +1 충전!', badge: { cell: 5, txt: '관광x2' }, msg: '<b>모루</b>가 관광지를 구매하자 즉시 <b>통행료가 영구 2배</b>가 되고 <b>홀/짝 선택권이 +1회 충전</b>됩니다!' },
         { tag: '2단계 · 출발지 경유 월급 1.5배!', dice: '🎲 출발지 통과!', warpMe: 0, delta: 300, msg: '출발지를 지날 때마다 남들보다 50% 많은 <b>월급 +300G</b>를 받아 자금력에서 압도합니다!' }
       ]
     },
     dennis: {
       opp: 'watson',
-      when: '주사위 컨트롤 조준 시(적중률 92% · HIT 1.5배 확대) + 랜드마크 완성 시',
+      when: '주사위 컨트롤 조준 시(적중률 92% · 맞히는 범위 1.32배) + 랜드마크 완성 시',
       summary: '넓은 황금 HIT 구간으로 원하는 숫자를 정밀 저격하며, ★랜드마크를 완성하는 순간 같은 라인에 서 있는 모든 상대에게 통행료 80%를 설계비로 즉시 징수합니다!',
       steps: [
-        { tag: '1단계 · 초정밀 주사위 컨트롤 저격!', dice: '🎯 정밀 주사위 조절 [HIT!] → 정확히 6칸 이동!', moveMe: 6, msg: '<b>S 뇌온</b>는 황금색 HIT 구간이 <b>1.5배 넓어</b> 원하는 내 도시(6번 칸)를 오차 없이 정확히 저격합니다!' },
+        { tag: '1단계 · 초정밀 주사위 컨트롤 저격!', dice: '🎯 정밀 주사위 조절 [HIT!] → 정확히 6칸 이동!', moveMe: 6, msg: '<b>뇌온</b>은 황금색 HIT 구간이 <b>1.32배 넓어</b> 원하는 내 도시(6번 칸)를 오차 없이 정확히 저격합니다!' },
         { tag: '2단계 · [초정밀 설계사] 라인 설계비 징수!', cutin: '📐 뇌온 [라인 설계비 징수]! ★랜드마크 완성 즉시 같은 라인 상대에게 80% 징수!', makeLm: 6, moveOpp: 5, delta: 640, msg: '서울에 <b>★랜드마크</b>를 완성하는 순간, 같은 라인(변)에 서 있는 상대들에게 가지 않아도 <b>즉시 통행료의 80%(640G)를 설계비로 강제 징수</b>합니다!' }
       ]
     }
@@ -9607,7 +9615,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         summary: `📢 [줄모음 피리] 장착 시 내 랜드마크에 도착·건설하면 그 랜드마크가 위치한 [같은 라인(한 변 전체)]에 서 있는 상대들을 내 랜드마크로 즉시 끌어당깁니다!`,
         steps: [
           { tag: '1단계 · 같은 라인에 상대가 서 있음', dice: '🎲 주사위 6 → 내 ★서울 랜드마크(6번) 도착!', moveMe: 6, moveOpp: 8, msg: '상대가 내 서울 랜드마크(6번 칸)와 <b>같은 우측 라인(8번 칸)</b>에 서 있습니다.' },
-          { tag: '2단계 · [줄모음 피리] 같은 라인 호출!', cutin: '📢 [줄모음 피리] 발동! 같은 라인의 상대를 내 랜드마크로 강제 호출!', pullOpp: 6, delta: 840, msg: '확성기 음파가 퍼지며 <b>같은 라인에 있던 상대를 내 ★서울 랜드마크로 즉시 끌어당겨 통행료 840G</b>를 받아냅니다!' }
+          { tag: '2단계 · [줄모음 피리] 같은 라인 호출!', cutin: '📢 [줄모음 피리] 발동! 같은 라인의 상대를 내 랜드마크로 강제 호출!', pullOpp: 6, delta: 840, msg: '줄모음 피리 소리가 퍼지며 <b>같은 라인에 있던 상대를 내 ★서울 랜드마크로 즉시 끌어당겨 통행료 840G</b>를 받아냅니다!' }
         ]
       };
     }
@@ -9633,7 +9641,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         summary: `📕 [돌아가는 표지판]은 상대가 이동하면서 내 캐릭터를 지나치거나 같은 칸에 멈췄을 때 발동하여, 상대를 내 가장 비싼 ★랜드마크로 강제 이동시킵니다!`,
         steps: [
           { tag: '1단계 · 상대가 주사위를 굴려 내 위치를 지나침!', dice: '🤖 상대 주사위 이동 → 내가 서 있는 12번 칸에 도착/경유!', moveMe: 12, moveOpp: 12, msg: '내가 12번 칸에 서 있는데, 상대가 주사위를 굴려 이동하다가 <b>내 캐릭터와 마주칩니다!</b>' },
-          { tag: '2단계 · [돌아가는 표지판] 발동!', cutin: '📕 [돌아가는 표지판] 발동! 나를 지나친 상대를 내 최고가 ★서울 랜드마크로 추방!', pullOpp: 6, delta: 920, msg: '나를 지나친 상대에게 잘못된 가이드북을 건네 <b>내 가장 비싼 ★서울 랜드마크(6번 칸)로 강제 이동시키고 통행료 920G</b>를 징수합니다!' }
+          { tag: '2단계 · [돌아가는 표지판] 발동!', cutin: '📕 [돌아가는 표지판] 발동! 나를 지나친 상대를 내 최고가 ★서울 랜드마크로 추방!', pullOpp: 6, delta: 920, msg: '나를 지나친 상대에게 돌아가는 표지판을 보여 주며 <b>내 가장 비싼 ★서울 랜드마크(6번 칸)로 강제 이동시키고 통행료 920G</b>를 징수합니다!' }
         ]
       };
     }
@@ -9643,10 +9651,10 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       return {
         opp: 'ian',
         when: '내 랜드마크에 도착했을 때 (70% 확률 · 마블 지불 선택 가능)',
-        summary: `💌 [초대 종] 장착 시 내 랜드마크에 도착하면 기본 통행료의 70% 마블을 지불하고 보드 반대편 어디에 있든 랜덤 상대 1명을 내 랜드마크로 강제 [호출](공방 50% 방어 무시)합니다!`,
+        summary: `💌 [초대 종] 장착 시 내 랜드마크에 도착하면 기본 통행료의 70% 마블을 지불하고 보드 반대편 어디에 있든 랜덤 상대 1명을 내 랜드마크로 강제 [호출](공격 막기 50%도 무시)합니다!`,
         steps: [
           { tag: '1단계 · 내 랜드마크 도착 & 초대장 발송 선택', dice: '🎲 주사위 6 → 내 ★서울 랜드마크 도착!', moveMe: 6, delta: -120, msg: '내 랜드마크에 도착해 <b>초대장 발송 비용(120G)</b>을 지불하고 보드 반대편(12번 칸)의 상대를 호출합니다!' },
-          { tag: '2단계 · [초대 종] 보드 전체 강제 호출!', cutin: '💌 [초대 종] 발동! 거리 제한 없이 상대를 내 랜드마크로 강제 호출!', pullOpp: 6, delta: 940, msg: '거리 제한과 끌어당김 방어(공방 50%)를 모두 무시하고 상대를 내 랜드마크로 불러들여 <b>통행료 940G</b>를 징수합니다!' }
+          { tag: '2단계 · [초대 종] 보드 전체 강제 호출!', cutin: '💌 [초대 종] 발동! 거리 제한 없이 상대를 내 랜드마크로 강제 호출!', pullOpp: 6, delta: 940, msg: '거리 제한과 끌어당김 방어(공격 막기 50%)를 모두 무시하고 상대를 내 랜드마크로 불러들여 <b>통행료 940G</b>를 징수합니다!' }
         ]
       };
     }
@@ -9872,8 +9880,8 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         if (tk !== runToken) return;
         const st = sc.steps[i];
         cutinArea.innerHTML = '';
-        diceBox.textContent = st.dice || `🎬 ${st.tag}`;
-        narr.innerHTML = `<span class="step-tag">${st.tag}</span><div>${st.msg}</div>`;
+        diceBox.textContent = MB.noEmo(st.dice || st.tag);
+        narr.innerHTML = `<span class="step-tag">${MB.noEmo(st.tag)}</span><div>${MB.noEmo(st.msg)}</div>`;
         MB.sfx('click');
         if (!(await waitMs(950, tk))) return;
 
@@ -9891,7 +9899,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         }
         if (st.cutin) {
           MB.sfx('skill');
-          cutinArea.innerHTML = `<div class="st-cutin-banner">${st.cutin}</div>`;
+          cutinArea.innerHTML = `<div class="st-cutin-banner">${MB.noEmo(st.cutin)}</div>`;
           if (!(await waitMs(1100, tk))) return;
         }
         if (st.makeLm != null) {
@@ -9929,7 +9937,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         if (!(await waitMs(2600, tk))) return;
       }
       if (tk === runToken) {
-        diceBox.textContent = '✅ 시연 완료! [🔄 처음부터 다시보기]를 눌러 언제든 다시 감상하세요';
+        diceBox.textContent = '시연 끝. 처음부터 다시 보기를 누르면 다시 볼 수 있어요';
       }
     }
 
@@ -10102,7 +10110,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         view.resetFocus();
         await view.wait(1200); if (!ok()) return;
       }
-      setTxt('✅ 시연 완료!', '[🔄 다시보기]로 언제든 다시 볼 수 있어요. 보드를 손가락으로 보면서 확인해 보세요.');
+      setTxt('시연 끝', '다시 보기를 누르면 처음부터 볼 수 있어요.');
     }
     bar.querySelector('#d3Replay').onclick = () => { MB.sfx('click'); play(); };
     play();
@@ -10113,7 +10121,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     const b = document.getElementById('demo3dBar'); if (b) b.remove();
     if (demoView) demoView.dead = true;
     $('hud').classList.add('hidden'); $('select').classList.remove('gone');
-    openSkillTheater2D(mode, id);
+    openBiWin();
   });
 
 
