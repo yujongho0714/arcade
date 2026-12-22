@@ -6736,7 +6736,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         this.plane(c, t.gx + .5, t.gy + .5, z, F.ux, F.uy, F.vx, F.vy, cc => {
           const sx = -ol.x * 13, sy = -ol.y * 13;
           cc.textAlign = 'center'; cc.textBaseline = 'middle';
-          const BS = MB.BOARD_STYLE || 'O', own = t.owner >= 0 ? PCOL[t.owner % PCOL.length] : null;
+          const BS = MB.BOARD_STYLE || 'C', own = t.owner >= 0 ? PCOL[t.owner % PCOL.length] : null;
           cc.font = `900 ${t.n.length > 3 ? 22 : (t.n.length > 2 ? 26 : 30)}px ${FONT}`;
           if (BS === 'C') {
             const tw = cc.measureText(t.n).width + 14;
@@ -6759,7 +6759,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       }
 
       if (t.owner >= 0) {
-        const oc = PCOL[t.owner % PCOL.length], o2 = .06, BS = MB.BOARD_STYLE || 'O';
+        const oc = PCOL[t.owner % PCOL.length], o2 = .06, BS = MB.BOARD_STYLE || 'C';
         const _op = this.P([[t.gx + o2, t.gy + o2], [t.gx + 1 - o2, t.gy + o2], [t.gx + 1 - o2, t.gy + 1 - o2], [t.gx + o2, t.gy + 1 - o2]], z);
         if (BS === 'A') { c.save(); c.globalAlpha = .34; this.poly(c, _op, oc, null); c.restore(); }
         this.poly(c, _op, null, oc, BS === 'A' ? 4.5 : (BS === 'B' ? 6 : 3.5));
