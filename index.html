@@ -157,7 +157,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     .word-history::-webkit-scrollbar { display: none; }
     .word-history::before {
-        content: "🚫"; flex: 0 0 auto;
+        content: "쓴 단어"; flex: 0 0 auto;
         font-size: 0.9rem; font-weight: 900; color: #b0392c;
         letter-spacing: -0.5px; white-space: nowrap;
     }
@@ -1236,7 +1236,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         background: #f6f7fb; border: 1px solid #e1e6f2; border-radius: 12px; box-shadow: none;
     }
     :is(#game, .gscope) .stage-card .word-history::before {
-        content: "🚫 최근 단어"; flex: 0 0 auto; font-size: 0.62rem; font-weight: 800; color: #b0392c;
+        content: "최근 단어"; flex: 0 0 auto; font-size: 0.62rem; font-weight: 800; color: #b0392c;
         letter-spacing: -0.2px; line-height: 1.2; margin-bottom: 1px;
     }
     :is(#game, .gscope) .stage-card .word-history .wh-chip {
@@ -4276,7 +4276,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             </select>
             <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; padding:10px 12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:#ccc; font-size:0.82rem; font-weight:700; cursor:pointer;">
                 <input type="checkbox" id="no-onepan-chk" style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0;">
-                🚫 한방단어 금지 모드 <span style="color:#888; font-weight:600;">(미들 아이템은 예외)</span>
+                한방단어 금지 모드 <span style="color:#888; font-weight:600;">(미들 아이템은 예외)</span>
             </label>
             <label style="display:flex; align-items:flex-start; gap:8px; margin:-6px 0 14px; padding:10px 12px; background:rgba(255,204,102,0.07); border:1px solid rgba(255,204,102,0.3); border-radius:12px; color:#ddd; font-size:0.82rem; font-weight:700; cursor:pointer;">
                 <input type="checkbox" id="eo-all" style="width:18px; height:18px; accent-color:#ffcc66; cursor:pointer; flex-shrink:0; margin-top:1px;">
@@ -6707,7 +6707,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const grid = document.getElementById('medal-equip-grid');
             const esc = s => String(s == null ? '' : s).replace(/'/g, "\\'");
             let h = `<div class="medal-equip-tile ${(pm.equipped === null || pm.equipped === undefined) ? 'sel' : ''}" onclick="MedalUI.equip(null)">
-                        <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#666;">🚫</div>
+                        <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#666;">없음</div>
                         <div class="met-label">미착용</div>
                      </div>`;
             if(!pm.owned || pm.owned.length === 0){
@@ -10340,7 +10340,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         go(){
             const S = this.st;
             this.el().innerHTML = `<div class="wz-box wz-arcade"><div class="wz-go-t">곧 게임이 시작됩니다!</div><div class="wz-go-n" id="wz-go-n">3</div>
-                <div class="wz-go-sub">${(WZ_MODES.find(m => m.v === S.mode) || {}).nm || ''}${S.eo ? ' · 🙌 어인정' : ''}${S.one ? ' · 💥 한방' : ' · 🚫 한방 금지'} · ${S.rounds}라운드</div></div>`;
+                <div class="wz-go-sub">${(WZ_MODES.find(m => m.v === S.mode) || {}).nm || ''}${S.eo ? ' · 어인정' : ''}${S.one ? ' · 한방' : ' · 한방 금지'} · ${S.rounds}라운드</div></div>`;
             let n = 3;
             const t = setInterval(() => {
                 n--; const e = document.getElementById('wz-go-n');
