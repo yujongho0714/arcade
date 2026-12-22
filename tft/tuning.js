@@ -16,6 +16,7 @@ window.TUNE = {
   atkForm:    { value: [38, 14], unit: '[기본, 값마다]', why: '공격 = (기본+값×14)×√(공격/85)' },
   skillMult:  { value: 2.6, min: 1.5, max: 4, unit: '배', why: '기술 = 공격×2.6×에스퍼 보너스' },
   manaPerHit: { value: 12, min: 6, max: 20, unit: '마나', why: '때릴 때 차는 마나 (100이면 기술)' },
+  ownBonus:   { value: 0.1, min: 0, max: 0.3, unit: '배', why: '2026-12-23: 정도 카드에서 열었을 때 내가 가진 카드 포켓몬은 내 판에서 체력·공격 +10%' },
   fightTime:  { value: 30, min: 20, max: 60, unit: '초', why: '전투 시간 제한' },
   trait: { value: {
     f: [.15, .32, .55], w: [.22, .48, .8], g: [.04, .07, .11], e: [.15, .35, .6], p: [.6, 1.2, 2]

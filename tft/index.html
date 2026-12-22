@@ -15,6 +15,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#081626;font-family:'D
 .scr{position:absolute;inset:0;display:none}.scr.on{display:block}
 #cv{position:absolute;left:0;top:0;width:420px;height:560px}
 .sc .cd{flex:none}
+.sc .cd.mine{box-shadow:0 0 0 2px #ffd54a,0 0 10px rgba(255,213,74,.6)}
+.sc .meta em.mc{font-style:normal;color:#ffd54a}
 #units{position:absolute;left:0;top:0;width:420px;height:560px;pointer-events:none}
 .u{position:absolute;width:0;height:0;transition:left .38s linear,top .38s linear}
 .u .hpb{position:absolute;left:-20px;top:-74px;width:40px;height:6px;background:#111;border:1px solid #000}
@@ -149,6 +151,7 @@ const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function paintSnd(){ $('snd').innerHTML = K.muted ? ICON_OFF : ICON_ON; } $('snd').onclick = () => { K.setMute(!K.muted); paintSnd(); }; paintSnd();
 function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
+if((new URLSearchParams(location.search)).has('own')) $('back').textContent = '카드로';
 $('back').onclick = () => { try{ if(P) P.postMessage({ wgTft: 'close' }, '*'); else history.back(); }catch(e){} };
 $('quit').onclick = () => { if(confirm('그만할까요?')){ stopFight(); G = null; show('s-menu'); } };
 $('hw').innerHTML = TY.map(t => `<img src="${T[t].gem}">`).join('');
@@ -162,6 +165,9 @@ const TRAIT = {
   p: { th: window.TUNE.trait.th, v: TV('trait').p, txt: v => `기술 +${Math.round(v * 100)}%` }
 };
 /* ---------- 포켓몬 ---------- */
+/* 정도 카드에서 열면 ?own=내가 가진 포켓몬 키들: 상점에 '내 카드' 표시, 내 판에서 능력치 조금 더 */
+const OWN_FROM_CARDS = (new URLSearchParams(location.search)).has('own');
+const OWN = new Set(((new URLSearchParams(location.search)).get('own') || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean));
 const UNITS = K.POOL.map((p, i) => ({ ...p, i, cost: p.t === 'L' ? 5 : p.tier }));
 let STAT = {};
 function baseStat(u){
@@ -274,7 +280,7 @@ function paint(){
   // 상점
   const ownedUi = new Set(owned(me).map(u => u.ui));
   $('shop').innerHTML = `<div class="sb"><div class="sbtn${me.gold >= TV('xpCost') && me.lvl < 9 ? '' : ' x'}" id="bxp">경험치<span>● ${TV('xpCost')}</span></div><div class="sbtn${me.gold >= TV('rollCost') ? '' : ' x'}" id="broll">새로<br>고침<span>● ${TV('rollCost')}</span></div></div>` + me.shop.map((ui, i) => { if(ui == null) return `<div class="sc empty"><div class="cd"></div></div>`; const u = UNITS[ui];
-    return `<div class="sc" data-s="${i}"><div class="cd${me.gold < u.cost ? ' x' : ''}${ownedUi.has(ui) ? ' dup' : ''}" style="${K.cardBg(u.ai)};border-color:${['', '#9aa4b8', '#3fae4a', '#2f7ee8', '#a05ad8', '#e8b400'][u.cost]}"></div><div class="meta"><span>${u.t === 'L' ? '전설' : T[u.t].nm}</span><b>● ${u.cost}</b></div></div>`; }).join('');
+    return `<div class="sc" data-s="${i}"><div class="cd${me.gold < u.cost ? ' x' : ''}${ownedUi.has(ui) ? ' dup' : ''}${OWN.has(u.k) ? ' mine' : ''}" style="${K.cardBg(u.ai)};border-color:${['', '#9aa4b8', '#3fae4a', '#2f7ee8', '#a05ad8', '#e8b400'][u.cost]}"></div><div class="meta"><span>${OWN.has(u.k) ? '<em class="mc">내 카드</em>' : (u.t === 'L' ? '전설' : T[u.t].nm)}</span><b>● ${u.cost}</b></div></div>`; }).join('');
   $('bxp').onclick = () => { if(FIGHT || me.gold < TV('xpCost') || me.lvl >= 9) return K.snd('wrong'); me.gold -= TV('xpCost'); addXP(me, 4); K.snd('item'); paint(); };
   $('broll').onclick = () => { if(FIGHT || me.gold < TV('rollCost')) return K.snd('wrong'); me.gold -= TV('rollCost'); me.shop.forEach(ui => { if(ui != null) G.pool[ui]++; }); rollShop(me); K.snd('card'); paint(); };
   document.querySelectorAll('#shop .sc[data-s]').forEach(el => el.onclick = () => { if(FIGHT) return; const i = +el.dataset.s, u = UNITS[me.shop[i]]; if(!buy(me, i)){ K.snd('wrong'); tip(me.gold < u.cost ? '골드가 모자라요' : '대기석이 꽉 찼어요'); return; } K.snd('coin'); paint(); });
@@ -358,7 +364,7 @@ function aiPlan(pl){
 function fighters(pl, enemy){
   const cnt = traitsOf(pl.board), lv = {}; TY.forEach(t => lv[t] = traitLv(t, cnt[t]));
   const bonus = t => lv[t] ? TRAIT[t].v[lv[t] - 1] : 0;
-  return pl.board.map(u => { const p = UNITS[u.ui], b = baseStat(p), m = TV('starMult')[u.star];
+  return pl.board.map(u => { const p = UNITS[u.ui], b = baseStat(p), m = TV('starMult')[u.star] * (!pl.ai && OWN.has(p.k) ? 1 + TV('ownBonus') : 1);
     const hp = Math.round(b.hp * m * (1 + bonus('w')));
     return { id: 'f' + u.id + (enemy ? 'e' : ''), ui: u.ui, k: p.k, t: p.t, star: u.star, side: enemy ? 1 : 0, c: enemy ? HC - 1 - u.pos.c : u.pos.c, r: enemy ? HR - 1 - u.pos.r : u.pos.r,
       hp, max: hp, atk: Math.round(b.atk * m * (1 + bonus('f'))), as: b.as * (1 + bonus('e')), range: b.range, mana: 0, regen: bonus('g'), skill: 1 + bonus('p'), cd: Math.random() * .4, mv: 0, tg: null };
