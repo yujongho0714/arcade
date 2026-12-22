@@ -6736,8 +6736,17 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         this.plane(c, t.gx + .5, t.gy + .5, z, F.ux, F.uy, F.vx, F.vy, cc => {
           const sx = -ol.x * 13, sy = -ol.y * 13;
           cc.textAlign = 'center'; cc.textBaseline = 'middle';
-          cc.fillStyle = '#2b2644'; cc.font = `900 ${t.n.length > 2 ? 23 : 28}px ${FONT}`;
-          cc.fillText(t.n, sx, sy - 6);
+          const BS = MB.BOARD_STYLE || 'O', own = t.owner >= 0 ? PCOL[t.owner % PCOL.length] : null;
+          cc.font = `900 ${t.n.length > 3 ? 22 : (t.n.length > 2 ? 26 : 30)}px ${FONT}`;
+          if (BS === 'C') {
+            const tw = cc.measureText(t.n).width + 14;
+            cc.fillStyle = own || '#2b2644'; cc.beginPath(); cc.roundRect(sx - tw / 2, sy - 24, tw, 34, 8); cc.fill();
+            cc.fillStyle = '#fff'; cc.fillText(t.n, sx, sy - 6);
+          } else if (BS === 'O') { cc.fillStyle = '#2b2644'; cc.fillText(t.n, sx, sy - 6);
+          } else {
+            cc.lineJoin = 'round'; cc.lineWidth = 6; cc.strokeStyle = '#fffaf0'; cc.strokeText(t.n, sx, sy - 6);
+            cc.fillStyle = '#2b2644'; cc.fillText(t.n, sx, sy - 6);
+          }
           cc.fillStyle = '#b07300'; cc.font = `800 18px ${FONT}`;
           cc.beginPath(); cc.arc(sx - 17, sy + 20, 7, 0, 6.3); cc.fillStyle = '#ffc93a'; cc.fill(); cc.strokeStyle = '#c98c00'; cc.lineWidth = 2; cc.stroke();
           cc.fillStyle = '#9a6400'; cc.textAlign = 'left'; cc.fillText(String(t.owner >= 0 ? g.toll(t) : t.price), sx - 6, sy + 21);
@@ -6750,8 +6759,13 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       }
 
       if (t.owner >= 0) {
-        const oc = PCOL[t.owner % PCOL.length], o2 = .06;
-        this.poly(c, this.P([[t.gx + o2, t.gy + o2], [t.gx + 1 - o2, t.gy + o2], [t.gx + 1 - o2, t.gy + 1 - o2], [t.gx + o2, t.gy + 1 - o2]], z), null, oc, 3.5);
+        const oc = PCOL[t.owner % PCOL.length], o2 = .06, BS = MB.BOARD_STYLE || 'O';
+        const _op = this.P([[t.gx + o2, t.gy + o2], [t.gx + 1 - o2, t.gy + o2], [t.gx + 1 - o2, t.gy + 1 - o2], [t.gx + o2, t.gy + 1 - o2]], z);
+        if (BS === 'A') { c.save(); c.globalAlpha = .34; this.poly(c, _op, oc, null); c.restore(); }
+        this.poly(c, _op, null, oc, BS === 'A' ? 4.5 : (BS === 'B' ? 6 : 3.5));
+        if (BS === 'B') { const tp = this.tileScreen(t.i, z); c.save(); c.fillStyle = oc; c.strokeStyle = '#fff'; c.lineWidth = 2;
+          const r = Math.max(5, this.U * .16); c.beginPath(); c.moveTo(tp.x, tp.y - r * 2.6); c.lineTo(tp.x, tp.y - r * .2); c.stroke();
+          c.beginPath(); c.moveTo(tp.x, tp.y - r * 2.6); c.lineTo(tp.x + r * 1.5, tp.y - r * 2.05); c.lineTo(tp.x, tp.y - r * 1.5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
         const fl = this.time - (this.ownT[t.i] || -9);
         if (fl < .8) { const e = fl / .8, cc = this.tileScreen(t.i, z); c.save(); c.globalAlpha = 1 - e; c.strokeStyle = oc; c.lineWidth = 5 * (1 - e) + 1;
           c.beginPath(); c.ellipse(cc.x, cc.y, this.U * (.5 + e * 1.1), this.U * (.5 + e * 1.1) * this.q, 0, 0, 6.3); c.stroke(); c.restore(); }
@@ -7375,7 +7389,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     }
 
     drawToken(c, i) {
-      const tk = this.tokens[i], pObj = this.g.players[i], img = this.imgs[pObj.ch];
+      const tk = this.tokens[i], pObj = this.g.players[i], img = (MB.tokImg && MB.tokImg(pObj.ch)) || this.imgs[pObj.ch];
       const gx = tk.gx + tk.ox, gy = tk.gy + tk.oy;
       if (!this._tileAt) { this._tileAt = {}; this.g.tiles.forEach(tt => { this._tileAt[tt.gx + ',' + tt.gy] = tt.i; }); }
       const _ti = this._tileAt[Math.floor(tk.gx) + ',' + Math.floor(tk.gy)];
@@ -7437,7 +7451,8 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       c.rotate(idleSway);
       c.scale(breathe, 2 - breathe);
       if (img && img.complete && img.naturalWidth > 0) {
-        c.drawImage(img, -size / 2, -size * .96, size, size);
+        const ih = size * 1.12, iw = ih * img.naturalWidth / img.naturalHeight;
+        c.drawImage(img, -iw / 2, -ih + size * .06, iw, ih);
       }
       c.restore();
 
@@ -7445,19 +7460,16 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
       c.save();
       c.font = `${Math.max(11, Math.round(size * 0.24))}px ${FONT}`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(CHAR_ORB, orbX, orbY);
       c.restore();
-      /* 머리 위 미니 S+ 왕관 엠블럼 */
+      /* 머리 위 '★S+' 딱지는 지움 (M-005) */
       c.save();
       c.translate(0, -size * 0.96);
       c.fillStyle = '#1e1b4b';
       c.strokeStyle = '#ffd24a';
       c.lineWidth = 2;
-      c.beginPath(); c.roundRect(-14, -9, 28, 13, 6); c.fill(); c.stroke();
       c.font = `900 9.5px ${FONT}`;
       c.fillStyle = '#ffd24a';
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('★S+', 0, -2);
       c.restore();
 
       /* 비눗방울 속박 상태일 때 캐릭터를 감싸는 무지개빛 3D 비눗방울 구체 렌더링 */
@@ -7538,14 +7550,6 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         if (f.k === 'spark') { c.beginPath(); c.arc(f.x, f.y, f.s * a, 0, 6.3); c.fill(); }
         else { c.beginPath(); c.arc(f.x, f.y, f.s * (1.4 - a * .5), 0, 6.3); c.fill(); }
         c.globalAlpha = 1;
-      }
-      for (let i = this.floaters.length - 1; i >= 0; i--) {
-        const f = this.floaters[i]; f.age += dt;
-        const p = f.age / f.life; if (p >= 1) { this.floaters.splice(i, 1); continue; }
-        c.save(); c.globalAlpha = p < .75 ? 1 : 1 - (p - .75) / .25;
-        c.font = `900 ${f.size}px ${FONT}`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(15,20,50,.85)'; c.lineJoin = 'round';
-        const y = f.y - E.out(Math.min(1, p * 1.6)) * 56, sc = p < .12 ? .6 + p / .12 * .5 : 1.1 - Math.min(.1, (p - .12) * .5);
-        c.translate(f.x, y); c.scale(sc, sc); c.strokeText(f.text, 0, 0); c.fillStyle = f.color; c.fillText(f.text, 0, 0); c.restore();
       }
       /* 수상도시 3D 급류 물줄기 & 파도 해일 이펙트 (3D Rushing Aqua Tsunami Stream) */
       for (let i = this.waterWaves.length - 1; i >= 0; i--) {
@@ -7765,6 +7769,21 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
     }
 
     drawBubbles(c, dt) {
+      this._drawBubbles0(c, dt);
+      /* 돈 숫자는 말풍선 위에 (M-005) */
+      for (let i = this.floaters.length - 1; i >= 0; i--) {
+        const f = this.floaters[i]; f.age += dt;
+        const p = f.age / f.life; if (p >= 1) { this.floaters.splice(i, 1); continue; }
+        c.save(); c.globalAlpha = p < .75 ? 1 : 1 - (p - .75) / .25;
+        c.font = `900 ${f.size}px ${FONT}`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(15,20,50,.85)'; c.lineJoin = 'round';
+        let y = f.y - E.out(Math.min(1, p * 1.6)) * 56;
+        for (const r of (this._bRects || [])) { if (Math.abs(f.x - r.x) < r.w / 2 + 40 && y > r.top - 6 && y - f.size < r.bot + 6) { y = r.top - 8; if (y - f.size < 70) { y = r.bot - 8; f.x = r.x + r.w / 2 + f.size * 1.6 > this.W - 8 ? r.x - r.w / 2 - f.size * 1.6 : r.x + r.w / 2 + f.size * 1.6; } } }
+        const sc = p < .12 ? .6 + p / .12 * .5 : 1.1 - Math.min(.1, (p - .12) * .5);
+        c.translate(f.x, y); c.scale(sc, sc); c.strokeText(f.text, 0, 0); c.fillStyle = f.color; c.fillText(f.text, 0, 0); c.restore();
+      }
+    }
+    _drawBubbles0(c, dt) {
+      this._bRects = [];
       for (let i = this.bubbles.length - 1; i >= 0; i--) {
         const b = this.bubbles[i]; b.age += dt;
         if (b.age > b.life) { this.bubbles.splice(i, 1); continue; }
@@ -7775,6 +7794,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         const tw = c.measureText(b.text).width, w = tw + 30, h = 36;
         let x = foot.x, y = foot.y - this.U * 1.12 - tk.hop * this.U * .5;
         x = clamp(x, w / 2 + 8, this.W - w / 2 - 8);
+        this._bRects.push({ x, w, top: y - h - 4, bot: y + 12 });
         c.globalAlpha = Math.min(ap, fade); c.translate(x, y); c.scale(.8 + .2 * E.back(ap), .8 + .2 * E.back(ap));
         c.fillStyle = '#fff'; c.strokeStyle = PCOL[b.p % PCOL.length]; c.lineWidth = 3.5;
         c.beginPath(); c.roundRect(-w / 2, -h, w, h, 14); c.fill(); c.stroke();
@@ -7787,6 +7807,14 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
   }
 
   MB.View = View;
+  MB._boardFix = true;
+  MB._tokImgs = {};
+  MB.tokImg = ch => {
+    const id = (MB.SKIN && MB.SKIN[ch]) || ch, ci = MB.CHARS[id];
+    if (!ci || !ci.img) return null;
+    if (!MB._tokImgs[id]) { const im = new Image(); im.src = ci.img; MB._tokImgs[id] = im; }
+    return MB._tokImgs[id];
+  };
   MB.PCOL = PCOL;
   /* 이름 뒤 '이/가' (받침 있으면 '이') */
   MB.josaIGa = n => { const ch = String(n).trim().slice(-1), c = ch.charCodeAt(0);
