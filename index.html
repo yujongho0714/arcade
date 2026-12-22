@@ -33381,4 +33381,19 @@ html body #online-ov.wc8 #wc-top #on-missions .ms.done .ms-ico,html body #online
 #online-ov.wc8 #on-missions .ms:not(.done) .ms-pt{color:#ffd23f!important}
 </style>
 
+<script id="jd-av-v442-js">
+/* [v442] 아바타가 없는 사람(손님 등)은 흐릿한 계급 메달을 크게 늘려 넣던 것 → 기본 태권도 캐릭터(av_guest.webp, 게임에 원래 있던 기본 캐릭터 그림). 봇·아바타 있는 사람은 그대로 */
+(function(){
+    const hook = () => { if(!window.WG || !WG.avHTML) return false; if(WG.avHTML._v442) return true;
+        const _a = WG.avHTML;
+        WG.avHTML = function(p, cls){ if(p && !p.cpu && !p.av) return `<img class="wg-av wg-av-guest ${cls || ''}" src="assets/arcade/av_guest.webp" alt="">`; return _a.apply(this, arguments); };
+        WG.avHTML._v442 = 1; return true; };
+    if(!hook()){ const iv = setInterval(() => { if(hook()) clearInterval(iv); }, 300); }
+    /* 예전 함수를 미리 붙잡아 둔 화면(끝말잇기 카드 등)은 그려진 뒤 메달 그림을 기본 캐릭터로 바꿈 */
+    const swap = root => { (root.querySelectorAll ? root.querySelectorAll('img.wg-av-rank') : []).forEach(im => { im.classList.remove('wg-av-rank'); im.classList.add('wg-av-guest'); im.src = 'assets/arcade/av_guest.webp'; }); };
+    new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes) if(n.nodeType === 1){ if(n.matches && n.matches('img.wg-av-rank')) swap(n.parentNode || n); else swap(n); } }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<style id="jd-av-v442">.wg-av.wg-av-guest{image-rendering:pixelated;object-fit:contain}</style>
+
 </body></html>
