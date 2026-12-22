@@ -7371,6 +7371,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
         const bh = fs + 5, _fs = fs, _tw2 = tw, _al = t.fd2;
         /* 앞 타일 건물에 이름표가 잘리지 않도록 모든 건물을 그린 뒤 맨 위에 따로 그림 */
         (this._lmq = this._lmq || []).push(() => {
+          if (this.aimMap && this.aimMap.size) return; /* 목표 숫자가 떠 있는 동안은 숫자만 (M-005) */
           c.save(); c.globalAlpha = _al == null ? 1 : Math.max(.85, _al);
           c.font = `900 ${_fs}px ${FONT}`;
           c.fillStyle = 'rgba(20, 26, 62, 0.88)';
