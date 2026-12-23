@@ -175,6 +175,10 @@
 - 다시 제안 금지: 글자만 가득한 설정 화면(B2안)
 - 아이템 장착 규칙 다시 열기 (종호 님 12-21 "우리 캐릭터 8명으로 바꿔 다시 열기") — 진행 중, 아직 닫힘(ITEM_RULE_OPEN=false). GPT 추천 (나): 캐릭터 8명 옷 갈아입히기(옛 id 유지, 짝: 모루 katrina·뇌온 dennis·루핀 rolland·통통 helen·몽글 psyche·노바 mirage·뚝딱 white_leonardo·하람 watson, nirvana·bari·ian 은퇴) + 아이템 25개 새 이름(효과 그대로) + 새 그림(marble/art/items, 받아 둠) + 아이템·캐릭터 창 새 디자인까지 끝낸 뒤 열기. 아이템 이름 25개가 진짜 모두의마블 것과 같음 → 열기 전 꼭 바꿀 것
 
+## 모두의마블 v452 (2026-12-23) — M-007 홀짝 고른 표시
+- 패치: tools/marble/patch_ui_b4_parity.py, 그림 marble/art/a/btn_gold_a01.webp(제미나이, 파란 단추와 같은 모양의 금색 단추)
+- 고른 홀/짝 단추가 금색 단추로 바뀌고 글자는 진한 갈색. 확인: 내 차례에 홀 눌러 화면 캡처
+
 ## 모두의마블 v450 (2026-12-23) — M-008 깨끗한 칸 윗면 그림
 - 패치: tools/marble/patch_ui_b3_tile.py, 그림 marble/art/a/tile_a02.webp (제미나이에서 흰 바탕 가운데 작게 다시 뽑아 칸만 잘라 냄, 반짝 표시 없음, 바깥 투명)
 - 확인: 판 확대 비교(전·후), 그림 확대
