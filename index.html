@@ -27333,7 +27333,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
             $('online-content').innerHTML = `<div class="wg-scr wgmb" id="wgmb">
                 <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
-                <iframe id="wgmb-fr" class="wgmb-fr" src="marble/index.html" title="모두의마블" allow="autoplay"></iframe>
+                <iframe id="wgmb-fr" class="wgmb-fr" src="marble/index.html" title="모두의마블" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>
             </div>`;
             WG.fit();
         },

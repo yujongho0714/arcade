@@ -2441,6 +2441,7 @@ body.myRoll #evenBtn{left:calc(var(--mx) + var(--pw) * .19)!important}
 #rotAsk{display:none}
 @media (orientation:portrait) and (max-aspect-ratio:3/4){#rotAsk{display:flex;position:fixed;inset:0;z-index:99990;background:#16305c url(art/a/sky_a01.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font-weight:900;text-align:center}
 #rotAsk img{width:min(46vw,220px)}#rotAsk b{font-size:24px;text-shadow:0 2px 0 #1d3f7a}#rotAsk span{font-size:15px;opacity:.9}}
+#rotAsk #rotOut{margin-top:6px;min-width:140px;min-height:48px;border:0;border-radius:14px;background:url(art/a/btn_cream_a01.webp) center/100% 100% no-repeat;color:#5a3a12;font-size:18px;font-weight:900}
 </style>
 </head>
 <body>
@@ -7836,11 +7837,12 @@ body.myRoll #evenBtn{left:calc(var(--mx) + var(--pw) * .19)!important}
   MB.View = View;
   MB._landFix = true;
   { const mk = () => { if (document.getElementById('rotAsk')) return; const d = document.createElement('div'); d.id = 'rotAsk';
-      d.innerHTML = '<img src="art/a/rotate_a01.webp" alt=""><b>폰을 가로로 돌려 주세요</b><span>모두의마블은 가로 화면에서 해요</span>'; document.body.appendChild(d); };
+      d.innerHTML = '<img src="art/a/rotate_a01.webp" alt=""><b>폰을 가로로 돌려 주세요</b><span>모두의마블은 가로 화면에서 해요</span><span>화면 자동 회전이 꺼져 있으면 켜 주세요</span><button type="button" id="rotOut">나가기</button>'; document.body.appendChild(d); const o = d.querySelector('#rotOut'); if (o) o.onclick = () => history.back(); };
     if (document.body) mk(); else addEventListener('DOMContentLoaded', mk);
     const lock = () => { try { const el = document.documentElement; const go = () => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {});
       if (!document.fullscreenElement && el.requestFullscreen && matchMedia('(pointer:coarse)').matches) el.requestFullscreen().then(go).catch(() => {}); else go(); } catch (e) {} };
-    addEventListener('pointerdown', lock, { once: true }); }
+    MB._rotFix2 = true;
+    addEventListener('click', () => { if (!(screen.orientation && /landscape/.test(screen.orientation.type) && document.fullscreenElement)) lock(); }, true); }
   MB._boardFix = true;
   MB._tokImgs = {};
   MB.tokImg = ch => {
