@@ -33396,4 +33396,25 @@ html body #online-ov.wc8 #wc-top #on-missions .ms.done .ms-ico,html body #online
 </script>
 <style id="jd-av-v442">.wg-av.wg-av-guest{image-rendering:pixelated;object-fit:contain}</style>
 
+<script id="jd-emo-v451-js">
+/* [v451] 화면 전체 이모지 빼기 (종호 님 원칙: 이모지 쓰지 않기 · 12-23 "올리고 다음작업")
+   v434는 게임 화면(#online-ov) 안만 뺐음 → 이제 문서 전체 글자에서 뺌. 카드 무늬(♠♣♥♦)와 ©®™은 남김.
+   글자가 이모지뿐인 칸(아이콘 단추 등)은 비지 않게 그대로 둠(나중에 그림 아이콘으로) */
+(function(){
+    const EMO = /(?![\u2660-\u2667\u00A9\u00AE\u2122])\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s?/gu;
+    const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1 };
+    const fixText = t => { const v = t.nodeValue; if(!v || !EMO.test(v)){ EMO.lastIndex = 0; return; } EMO.lastIndex = 0;
+        const p = t.parentNode; if(!p || SKIP[p.nodeName] || p.isContentEditable) return;
+        const nv = v.replace(EMO, ''); EMO.lastIndex = 0;
+        if(!nv.trim()){ const other = [...p.childNodes].some(n => n !== t && ((n.nodeType === 3 && n.nodeValue.trim()) || n.nodeType === 1)); if(!other) return; }
+        t.nodeValue = nv; };
+    const walk = root => { if(root.nodeType === 3){ fixText(root); return; } if(root.nodeType !== 1 || SKIP[root.nodeName]) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const list = []; while(n = w.nextNode()) list.push(n); list.forEach(fixText);
+        if(root.placeholder && EMO.test(root.placeholder)){ EMO.lastIndex = 0; root.placeholder = root.placeholder.replace(EMO, '').trim(); } EMO.lastIndex = 0; };
+    const start = () => { if(!document.body) return setTimeout(start, 50); walk(document.body);
+        new MutationObserver(ms => { for(const m of ms){ if(m.type === 'characterData') fixText(m.target); else for(const n of m.addedNodes) walk(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+    start();
+})();
+</script>
+
 </body></html>
