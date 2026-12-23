@@ -175,6 +175,11 @@
 - 다시 제안 금지: 글자만 가득한 설정 화면(B2안)
 - 아이템 장착 규칙 다시 열기 (종호 님 12-21 "우리 캐릭터 8명으로 바꿔 다시 열기") — 진행 중, 아직 닫힘(ITEM_RULE_OPEN=false). GPT 추천 (나): 캐릭터 8명 옷 갈아입히기(옛 id 유지, 짝: 모루 katrina·뇌온 dennis·루핀 rolland·통통 helen·몽글 psyche·노바 mirage·뚝딱 white_leonardo·하람 watson, nirvana·bari·ian 은퇴) + 아이템 25개 새 이름(효과 그대로) + 새 그림(marble/art/items, 받아 둠) + 아이템·캐릭터 창 새 디자인까지 끝낸 뒤 열기. 아이템 이름 25개가 진짜 모두의마블 것과 같음 → 열기 전 꼭 바꿀 것
 
+## 모두의마블 v449 (2026-12-23) — M-006 GPT 결과 검수 반영
+- 패치: tools/marble/patch_ui_b2b_emoji_fix.py — 닫기 ✕ 남김, 입력창·script 안 글자 안 건드림, measureText도 같은 글자로, 주인 색 명패 28% 어둡게(흰 글자 잘 보이게)
+- 검사 도구 t_screen_emoji.py: 빈 단추(글자·그림 없음) 찾기 추가, 보이는지 판단을 checkVisibility로 → 0
+- GPT 다음 순서: 규칙·독점 현황 창(이기는 방법, 규칙별 내용) → 일시정지 메뉴
+
 ## 모두의마블 v448 (2026-12-23) — M-006 화면 이모지 없애기
 - 패치: tools/marble/patch_ui_b2_emoji.py
 - 판(캔버스) 글자와 화면 글자(메뉴·창·말풍선)에서 이모지를 뺌. ★ 는 남김. 화면 글자는 바뀔 때마다 지켜보고 뺌(MutationObserver)

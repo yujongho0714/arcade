@@ -6740,7 +6740,7 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
           cc.font = `900 ${t.n.length > 3 ? 22 : (t.n.length > 2 ? 26 : 30)}px ${FONT}`;
           if (BS === 'C') {
             const tw = cc.measureText(t.n).width + 14;
-            cc.fillStyle = own || '#2b2644'; cc.beginPath(); cc.roundRect(sx - tw / 2, sy - 24, tw, 34, 8); cc.fill();
+            cc.fillStyle = own ? (h => { const v = parseInt(h.slice(1), 16), k = .72; return `rgb(${(v >> 16 & 255) * k | 0},${(v >> 8 & 255) * k | 0},${(v & 255) * k | 0})`; })(own) : '#2b2644'; cc.beginPath(); cc.roundRect(sx - tw / 2, sy - 24, tw, 34, 8); cc.fill();
             cc.fillStyle = '#fff'; cc.fillText(t.n, sx, sy - 6);
           } else if (BS === 'O') { cc.fillStyle = '#2b2644'; cc.fillText(t.n, sx, sy - 6);
           } else {
@@ -8802,12 +8802,14 @@ body.itemRuleClosed #startModal .sm-deck{display:none!important}
   MB._emoFix = true;
   MB._pics = {};
   MB.pic = src => { if (!src) return null; if (!MB._pics[src]) { const im = new Image(); im.src = src; MB._pics[src] = im; } return MB._pics[src]; };
-  { const EM = /[\u{1F000}-\u{1FAFF}\u2300-\u23FF\u2600-\u2604\u2607-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]/gu, P2 = CanvasRenderingContext2D.prototype;
+  { const EM = /[\u{1F000}-\u{1FAFF}\u2300-\u23FF\u2600-\u2604\u2607-\u2714\u2716-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]/gu, P2 = CanvasRenderingContext2D.prototype;
+    { const om = P2.measureText; P2.measureText = function (t) { if (typeof t === 'string' && EM.test(t)) { EM.lastIndex = 0; t = t.replace(EM, '').replace(/\s{2,}/g, ' ').trim(); } EM.lastIndex = 0; return om.call(this, t); }; }
+    MB._emoFix2 = true;
     for (const fn of ['fillText', 'strokeText']) { const o = P2[fn];
       P2[fn] = function (t, ...r) { if (typeof t === 'string' && EM.test(t)) { EM.lastIndex = 0; t = t.replace(EM, '').replace(/\s{2,}/g, ' ').trim(); if (!t) return; } EM.lastIndex = 0; return o.call(this, t, ...r); }; }
     /* 화면 글자(메뉴·창·말풍선 등)에서도 이모지를 뺌: 새로 생기거나 바뀌는 글자를 지켜봄 */
-    const fix = n => { if (n.nodeType === 3) { const v = n.nodeValue; if (v && EM.test(v)) { EM.lastIndex = 0; n.nodeValue = v.replace(EM, '').replace(/^\s+/, ''); } EM.lastIndex = 0; return; }
-      if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA') return;
+    const fix = n => { if (n.nodeType === 3) { const v = n.nodeValue; if (n.parentElement && n.parentElement.closest('script,style,textarea,input,[contenteditable]')) return; if (v && EM.test(v)) { EM.lastIndex = 0; n.nodeValue = v.replace(EM, '').replace(/^\s+/, ''); } EM.lastIndex = 0; return; }
+      if (n.nodeType !== 1 || n.closest && n.closest('script,style,textarea,input,[contenteditable]')) return;
       const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) fix(x); };
     MB.noEmoDom = fix;
     const go = () => { fix(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); } })

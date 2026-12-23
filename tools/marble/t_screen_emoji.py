@@ -8,17 +8,21 @@ import sys, json, asyncio
 from playwright.async_api import async_playwright
 PAGE = sys.argv[1]; SEC = int(sys.argv[2]) if len(sys.argv) > 2 else 90
 HOOK = r"""(() => {
-  const EMO = /[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2607-\u27BF\u2B00-\u2BFF\u2300-\u23FF]/u;
+  const EMO = /[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2607-\u2714\u2716-\u27BF\u2B00-\u2BFF\u2300-\u23FF]/u;
   window.__emo = {};
   const rec = (t, w) => { t = String(t); if (!EMO.test(t)) return; const k = t.slice(0, 50) + ' @' + w; window.__emo[k] = (window.__emo[k] || 0) + 1; };
   for (const fn of ['fillText', 'strokeText']) { const o = CanvasRenderingContext2D.prototype[fn];
     CanvasRenderingContext2D.prototype[fn] = function (t, ...r) { rec(t, 'canvas'); return o.call(this, t, ...r); }; }
   window.__scanDom = (where) => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const e = n.parentElement; if (!e || !e.offsetParent && getComputedStyle(e).position !== 'fixed') continue;
+    while ((n = w.nextNode())) { const e = n.parentElement; if (!e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
       const cx = Math.min(innerWidth - 1, Math.max(0, r.x + r.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2)); const top = document.elementFromPoint(cx, cy);
       if (getComputedStyle(e).pointerEvents !== 'none' && (!top || !(top === e || e.contains(top) || top.contains(e)))) continue; if (+getComputedStyle(e).fontSize.replace('px','') < 2) continue; if (getComputedStyle(e).visibility === 'hidden' || +getComputedStyle(e).opacity === 0) continue;
-      rec(n.nodeValue.trim(), 'dom:' + where + ':' + (e.id || e.className || e.tagName).toString().slice(0, 30)); } };
+      rec(n.nodeValue.trim(), 'dom:' + where + ':' + (e.id || e.className || e.tagName).toString().slice(0, 30)); }
+    /* 빈 단추: 보이는데 글자도 그림도 없음 */
+    for (const b of document.querySelectorAll('button,[role=button]')) { const r = b.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || !b.checkVisibility || !b.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const tx = (b.innerText || '').trim(), pic = b.querySelector('img,svg,canvas') || [b, ...b.querySelectorAll('*')].some(x => { const cs = getComputedStyle(x); const a = getComputedStyle(x, '::after'), bf = getComputedStyle(x, '::before'); return [(x !== b ? cs.backgroundImage : ''), a.backgroundImage, bf.backgroundImage, a.webkitMaskImage || '', bf.webkitMaskImage || ''].some(v => v && v.includes('url(')); });
+      if (!tx && !pic) { const k = 'EMPTY-BUTTON ' + (b.id || b.className || '').toString().slice(0, 30) + ' @' + where; window.__emo[k] = (window.__emo[k] || 0) + 1; } } };
 })()"""
 async def game(pg, rule):
     await pg.goto(f'http://127.0.0.1:8765/marble/{PAGE}'); await pg.wait_for_timeout(2500)
