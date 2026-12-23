@@ -2439,7 +2439,7 @@ body.myRoll #evenBtn{left:calc(var(--mx) + var(--pw) * .19)!important}
 #topbar{left:12px!important;right:auto!important;transform:none!important;top:calc(env(safe-area-inset-top) + 78px)!important;margin:0!important}}
 /* 세로 화면이면 가로로 돌려 달라는 창 */
 #rotAsk{display:none}
-@media (orientation:portrait){#rotAsk{display:flex;position:fixed;inset:0;z-index:99990;background:#16305c url(art/a/sky_a01.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font-weight:900;text-align:center}
+@media (orientation:portrait) and (max-aspect-ratio:3/4){#rotAsk{display:flex;position:fixed;inset:0;z-index:99990;background:#16305c url(art/a/sky_a01.webp) center/cover;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font-weight:900;text-align:center}
 #rotAsk img{width:min(46vw,220px)}#rotAsk b{font-size:24px;text-shadow:0 2px 0 #1d3f7a}#rotAsk span{font-size:15px;opacity:.9}}
 </style>
 </head>
