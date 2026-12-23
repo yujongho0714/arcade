@@ -33417,4 +33417,67 @@ html body #online-ov.wc8 #wc-top #on-missions .ms.done .ms-ico,html body #online
 })();
 </script>
 
+<!-- ===== [v453] 보스 레이드 보스 도트: 종호 님 2026-12-23 10:16 "가" (시안 가 — 도트를 또렷하고 크게 + 바닥 그림자 + 등장 장면). GPT 사전검수 숫자 반영 ===== -->
+<style id="rdx-boss-v453">
+#online-ov .wgrd-boss.bp{overflow:visible;position:relative;left:var(--bpx,0);animation:none;transform:translateX(calc(var(--mx,0%) * .3))}   /* 왔다 갔다 하는 폭을 줄여 우리 편·화면 끝에 안 걸리게 */
+#online-ov .wgrd-boss.bp .wgrd-cv{position:absolute;left:50%;bottom:var(--bpb,0px);width:var(--bpw)!important;height:var(--bph)!important;max-width:none;max-height:none;margin:0 0 0 calc(var(--bpw) / -2);transform-origin:50% 100%;filter:none}
+#online-ov .wgrd-boss.bp.cast .wgrd-cv{filter:drop-shadow(0 0 14px #ffde5a) drop-shadow(0 0 26px #ff6a3a)}
+#online-ov .wgrd-boss.bp .bp-sh{position:absolute;left:50%;bottom:calc(var(--bpb,0px) - 9px);width:var(--bps);height:22px;margin-left:calc(var(--bps) / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(8,4,26,.72),rgba(8,4,26,0));pointer-events:none}
+#online-ov .wgrd-boss.bp-wait>img{visibility:hidden}
+#online-ov .wgrd-boss.bp-in .wgrd-cv{animation:bpDrop .62s var(--bpd,0ms) both}
+#online-ov .wgrd-boss.bp-in .bp-sh{animation:bpSh .62s var(--bpd,0ms) both}
+@keyframes bpDrop{0%{transform:translateY(-330px);opacity:0;animation-timing-function:cubic-bezier(.6,0,.95,.6)}12%{opacity:1}62%{transform:translateY(0) scale(1,1)}74%{transform:scale(1.1,.86)}88%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes bpSh{0%{transform:scale(.25);opacity:0}62%{transform:scale(1.12);opacity:1}100%{transform:none}}
+</style>
+<script id="rdx-boss-v453-js">
+(function(){
+    if(typeof WG === 'undefined' || !WG.raidSpr || !WG.raidMount) return;
+    /* 숫자 한곳: 보스 키(px, 무대가 낮으면 비율로 줄임 — 키보드가 올라와 무대가 200px보다 낮으면 무대를 거의 다 씀) · 가장 넓은 폭 · 바닥 높이 · 오른쪽으로 옮기는 정도 */
+    const BP = { h: 180, hRate: .62, hLow: .9, lowH: 200, wRate: .57, floor: .065, shift: .12, padMax: .55, dip: .35, land: 385, late: 1500 };
+    const $ = id => document.getElementById(id);
+    /* 동작마다 칸별로 그림이 있는 범위를 재 둠 (발이 바닥에 붙어 있게) */
+    function measure(A){ if(A.fr) return A.fr; const n = A.d.length, c = document.createElement('canvas'); c.width = A.w * n; c.height = A.h; const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(A.im, 0, 0, A.w * n, A.h, 0, 0, A.w * n, A.h); const D = x.getImageData(0, 0, c.width, A.h).data;
+        return A.fr = Array.from({ length: n }, (_, f) => { let x0 = A.w, x1 = -1, y0 = A.h, y1 = -1; for(let y = 0; y < A.h; y++) for(let u = 0; u < A.w; u++) if(D[(y * c.width + f * A.w + u) * 4 + 3] > 20){ if(u < x0) x0 = u; if(u > x1) x1 = u; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+            return x1 < 0 ? null : { l: x0 - A.w / 2, r: x1 + 1 - A.w / 2, t: y0 - A.h / 2, b: y1 + 1 - A.h / 2 }; }); }
+    /* 이 칸을 바닥에서 얼마나 위·아래로 그릴지: 뛰어오르면 그대로, 앞으로 튀어나오면(아래로) 조금만 */
+    const lift = (fr, b0) => { const q = fr.b - b0; return Math.round(q > 0 ? q * BP.dip : q); };
+    const _old = WG.raidMount;
+    WG.raidMount = async function(pk){
+        const box = $('wgrd-boss'); if(!box) return; box.classList.add('bp-wait'); const tok = box._bpTok = (box._bpTok || 0) + 1;
+        const late = setTimeout(() => { if(box._bpTok === tok) box.classList.remove('bp-wait'); }, BP.late);   /* 도트가 늦게 오면 그동안 큰 그림이라도 보여 줌 */
+        let S = null; try{ S = await WG.raidSpr(pk); }catch(e){} clearTimeout(late);
+        if(!box.isConnected || box._bpTok !== tok) return; /* 그사이 다시 불렀으면 옛것은 버림 */ box.classList.remove('bp-wait'); if(!S) return;   /* 도트를 못 받으면 예전처럼 큰 그림 */
+        let I; try{ Object.keys(SK(S)).forEach(k => measure(S[k])); I = S.idle.fr.filter(Boolean); if(!I.length) throw 0; }catch(e){ return _old.call(this, pk); }
+        const min = (a, k) => Math.min(...a.map(q => q[k])), max = (a, k) => Math.max(...a.map(q => q[k]));
+        const L = min(I, 'l'), R = max(I, 'r'), T = min(I, 't'), B = max(I, 'b'), bw = Math.ceil(R - L), bh = Math.ceil(B - T), mx = (L + R) / 2;
+        /* 다른 동작이 안 잘리게 옆·위·아래 여유 (도트 칸 수) */
+        let ps = 0, pt = 0, pb = 0; Object.keys(SK(S)).forEach(k => S[k].fr.forEach(q => { if(!q) return; const v = lift(q, B); ps = Math.max(ps, (mx - bw / 2) - q.l, q.r - (mx + bw / 2)); pt = Math.max(pt, (q.b - q.t) - v - bh); pb = Math.max(pb, v); }));
+        ps = Math.ceil(Math.min(ps, bw * BP.padMax)); pt = Math.ceil(Math.min(pt, bh * BP.padMax)); pb = Math.ceil(pb);
+        const cv = document.createElement('canvas'); cv.className = 'wgrd-cv'; const sh = document.createElement('div'); sh.className = 'bp-sh';
+        const x = cv.getContext('2d'); let k = 0, key = '', n = 0;
+        const fit = () => { const st = box.parentElement; if(!st || !st.offsetWidth) return; const z = parseFloat(getComputedStyle($('online-ov') || st).zoom) || 1 /* 흔들림 중에도 안 바뀌는 값 */, dp = (window.devicePixelRatio || 1) * z, H = st.offsetHeight, W = st.offsetWidth;
+            const nk = Math.max(1, Math.floor(Math.min(BP.h, H * (H < BP.lowH ? BP.hLow : BP.hRate)) * dp / bh)), k2 = Math.max(1, Math.min(nk, Math.floor(W * BP.wRate * dp / bw))), kk = [k2, dp, H, W].join('|'); if(kk === key) return; key = kk; k = k2;
+            cv.width = (bw + 2 * ps) * k; cv.height = (bh + pt + pb) * k; const s = box.style;   /* 화면 점 하나에 딱 맞춤 → 다시 줄이거나 늘리지 않음 */
+            s.setProperty('--bpw', cv.width / dp + 'px'); s.setProperty('--bph', cv.height / dp + 'px'); s.setProperty('--bps', bw * k / dp * .84 + 'px'); s.setProperty('--bpb', H * BP.floor - pb * k / dp + 'px'); s.setProperty('--bpx', W * BP.shift + 'px'); sh.style.bottom = H * BP.floor - 9 + 'px'; };
+        box.innerHTML = ''; box.append(sh, cv); box.classList.add('spr', 'bp', 'bp-in');
+        /* 등장: 3·2·1이 끝나는 순간에 쿵 떨어지게 기다림 (숫자 화면에 가려지지 않게). 이미 시작한 판이면 바로 */
+        const r0 = ((typeof Online !== 'undefined' && Online.lastData) || {}).rd || {}, left = (r0.at || 0) - (typeof srvNow === 'function' ? srvNow() : Date.now()), wait = left > 0 && left < 6000 ? Math.max(0, left - BP.land + 60) : 0;
+        box.style.setProperty('--bpd', wait + 'ms'); WG.raidAnim('idle'); fit();
+        const ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if(ro) ro.observe(box.parentElement);
+        setTimeout(() => { const st = box.parentElement; if(!cv.isConnected || !st) return; try{ WG.sfx('r_slam'); }catch(e){} st.classList.remove('rd-shk2'); void st.offsetWidth; st.classList.add('rd-shk2'); setTimeout(() => st.classList.remove('rd-shk2'), 440); }, wait + BP.land);
+        setTimeout(() => box.classList.remove('bp-in'), wait + 660);
+        const step = () => { if(!cv.isConnected){ if(ro) ro.disconnect(); return; } if(++n % 15 === 0) fit(); if(box.classList.contains('bp-in') && (box.classList.contains('rd-kb') || box.classList.contains('rdx-flinch'))) box.classList.remove('bp-in');   /* 떨어지는 중에 맞으면 바로 착지 */ const a0 = WG._rdA || { st: 'idle', t0: 0 }; let A = S[a0.st] || S.idle, t = performance.now() - a0.t0;
+            let tot = A.d.reduce((p, q) => p + q, 0) * 16.7; if(a0.st !== 'idle' && a0.st !== 'walk' && t >= tot){ WG._rdA = { st: 'idle', t0: performance.now() }; A = S.idle; t = 0; tot = A.d.reduce((p, q) => p + q, 0) * 16.7; }
+            let tt = Math.max(0, t) % tot, f = 0; for(; f < A.d.length; f++){ tt -= A.d[f] * 16.7; if(tt < 0) break; } f = Math.min(f, A.d.length - 1);
+            const q = A.fr[f]; x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height);
+            if(q && k){ const ox = Math.round(ps + bw / 2 - mx - A.w / 2), oy = Math.round(pt + bh + lift(q, B) - q.b - A.h / 2); x.drawImage(A.im, f * A.w, 0, A.w, A.h, ox * k, oy * k, A.w * k, A.h * k); }
+            requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+    };
+    function SK(S){ const o = {}; ['idle', 'walk', 'attack', 'special', 'hurt'].forEach(k => { if(S[k]) o[k] = 1; }); return o; }
+    WG.BOSSPIX = BP;
+})();
+</script>
+
 </body></html>
