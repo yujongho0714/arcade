@@ -30,7 +30,9 @@ function beats(S){const n=S.n,o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=S.f
  // 일정한 빠르기의 곡이면 곧은 격자로 다림질
  const fit=()=>{let per=bl*S.dt,ph=0,bs=-1;const sc=(p,h)=>{let v=0,c=0;for(let t=h;t<n*S.dt;t+=p){const i=Math.round((t-S.off)/S.dt);if(i>0&&i<n-1){v+=Math.max(o[i],o[i-1]*.7,o[i+1]*.7);c++}}return v/Math.max(1,c)};
   for(let w=.012,st=per*.0012,pass=0;pass<3;pass++){const c=per,h0=ph;for(let p=c*(1-w);p<=c*(1+w);p+=st){const hs=pass?Math.min(.05,.05/(pass*2)):p/2,hc=pass?h0:p/2,hd=pass?.004:.01;for(let h=hc-hs;h<hc+hs;h+=hd){const v=sc(p,((h%p)+p)%p);if(v>bs){bs=v;per=p;ph=((h%p)+p)%p}}}w/=8;st/=8}return{per,ph,bs}};
- const g=fit();let raw=0;for(const i of r)raw+=o[i];raw/=Math.max(1,r.length);let near=0;for(const t of bt){const d=((t-g.ph)/g.per);if(Math.abs(d-Math.round(d))*g.per<.045)near++}const steady=near/Math.max(1,bt.length)>.72;
+ let g=fit();let raw=0;for(const i of r)raw+=o[i];raw/=Math.max(1,r.length);let near=0;for(const t of bt){const d=((t-g.ph)/g.per);if(Math.abs(d-Math.round(d))*g.per<.045)near++}let steady=near/Math.max(1,bt.length)>.72;
+ // 세박자로 잘못 센 곡: 빠르기를 2/3, 3/2로 바꿔 다시 맞춰 보고 곧게 맞는 쪽을 쓴다
+ if(!steady){const b0=bl;let top=.72,hit=null;for(const k of[2/3,1.5,.75,4/3]){bl=b0*k;if(bl<30||bl>110)continue;const R=run(bl),q=fit(),t2=R.map(i=>ref(i)*S.dt+S.off);let m=0;for(const t of t2){const d=(t-q.ph)/q.per;if(Math.abs(d-Math.round(d))*q.per<.045)m++}m/=Math.max(1,t2.length);if(m>top){top=m;hit=[bl,q]}}if(hit){bl=hit[0];g=hit[1];steady=true}else bl=b0}
  if(steady){bt=[];for(let t=g.ph;t<n*S.dt;t+=g.per)bt.push(t)}else if(bt.length>1){while(bt[0]>bl*S.dt*.7)bt.unshift(bt[0]-(bt[1]-bt[0]));while(bt[bt.length-1]<n*S.dt-bl*S.dt)bt.push(2*bt[bt.length-1]-bt[bt.length-2])}
  // 첫 박 찾기: 쿵이 센 자리 + 화음 바뀌는 자리
  let d0=0,dm=-1;for(let k=0;k<4;k++){let v=0,c=0;for(let i=k;i<bt.length;i+=4){const j=Math.round((bt[i]-S.off)/S.dt);for(let q=-2;q<=2;q++)if(j+q>=0&&j+q<n)v+=S.fl[0][j+q]+.6*S.fl[1][j+q]-.5*S.fl[3][j+q];c++}v/=Math.max(1,c);if(v>dm+.02){dm=v;d0=k}}
