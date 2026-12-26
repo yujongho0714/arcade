@@ -32,7 +32,7 @@ const Eng=window.Eng={native,st,val,P,on,
  stat(){if(native){const a=N.stat().split(',');for(let i=0;i<SK.length;i++)st[SK[i]]=+a[i]}return st},
  sfx(i,v=.5){if(native)N.sfx(i,v);else if(port)port.postMessage({op:'sfx',a:{i,v}})},
  vib(ms){if(native)N.vib(ms);else if(navigator.vibrate)navigator.vibrate(ms)},
- async call(op,a={}){if(native){const r=N.call(op,JSON.stringify(a));try{return JSON.parse(r)}catch(e){return r}}return web[op]?web[op](a):send(op,a)},
+ async call(op,a={}){if(native){if(op==='load'&&Eng.builtin&&Eng.builtin[a.id])a={...a,...Eng.builtin[a.id]};const r=N.call(op,JSON.stringify(a));try{return JSON.parse(r)}catch(e){return r}}return web[op]?web[op](a):send(op,a)},
  async pcm(w,d){if(native){const b=await(await fetch('/pcm?w='+w+'&d='+d)).arrayBuffer();const s=new Int16Array(b),o=new Float32Array(s.length);for(let i=0;i<o.length;i++)o[i]=s[i]/32768;return o}const p=pre[Eng.cur],A=w==='voc'?p.v:p.l,B=w==='voc'?p.v:p.r,n=Math.floor(A.length/d),o=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<d;j++)s+=A[i*d+j]+B[i*d+j];o[i]=s/(d*65536)}return o},
  async mixPcm(){return native?new Int16Array(await(await fetch('/f/mix.pcm?'+Date.now())).arrayBuffer()):Eng.last}};
 // 부드러운 시계: 소리 엔진 위치를 화면 프레임에 맞춰 이어 준다
