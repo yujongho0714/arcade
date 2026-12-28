@@ -22,6 +22,15 @@
 - Firebase 프로젝트 `taekwondo-wordgame`, 관리 계정 schp2118 (schp2223도 소유자)
 - 운영자(GM) 모드: schp2118·schp2223 구글 로그인
 
+## v458 숨은 게임 꺼내기 (2026-12-28)
+- 종호 님 19:55 "해봐" (추천 1번 + 방만들기 버튼). 게임 목록에 새 묶음 '음악 · 카드 배틀'(NIGHT BEAT · 정도 원정대 · 포켓몬 축구)
+- 코드: index.html 맨 끝 style#jd-side-css · script#jd-side-js (WG.sideOpen). 카드 게임은 cards/wide.html로 열고 나가기를 누르면 오락실로. 처음 로그인하는 폰은 카드 기록을 다 받은 뒤(NET.primeHold)에만 배틀로 넘어감
+- 모두의마블은 종호 님 20:29 "너무허접하지 않아?" → 목록에 안 넣음(판 시안부터). 넣을 때는 새 게임 줄 배열에 'mb' 추가
+- 새 그림 assets/arcade/mb_ic2 · nb_ic · bt_ic · so_ic (이미 있던 그림을 잘라 씀)
+- 빈 방 '방만들기'(.q-mk): 가운데 맞춤을 transform에서 margin으로. PC 마우스 15번 중 0번 → 30번 중 30번
+- GPT 결과검수: https://chatgpt.com/c/6b324469-77a8-83ec-9c7e-b333aa70db27
+- 확인 못 함: 진짜 폰, 실제 서버, 카드 배틀 한 판 끝까지. 시험 중 원인 모르게 배틀이 안 열린 것 1번(그 뒤 되풀이에서는 다시 안 나옴)
+
 ## NIGHT BEAT 리듬게임 (nightbeat/ 폴더, 2026-12-26, 리듬게임 채팅)
 - 오락실과 따로 도는 게임. 주소 /arcade/nightbeat/ . 오락실 파일과 sw.js는 건드리지 않음
 - 화면 파일은 v숫자/ 폴더(올릴 때마다 숫자를 올림), 노래는 demo/, 목소리 나누기 도구는 sep/ (버전끼리 같이 씀)

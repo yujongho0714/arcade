@@ -19832,8 +19832,8 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgQ .q-seat em{position:absolute;left:0;right:0;bottom:0;font:400 9px 'Do Hyeon';font-style:normal;text-align:center;color:#fff;background:rgba(10,40,70,.7);white-space:nowrap;overflow:hidden}
 #online-ov .wgQ .q-who{width:46%;aspect-ratio:1;border-radius:50% 50% 40% 40%;background:#4a82b0;box-shadow:0 14px 0 -2px #4a82b0}
 #online-ov .wgQ .q-blank{cursor:default;opacity:.85}
-#online-ov .wgQ .q-mk{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);height:36px;padding:0 18px;font-size:16px!important}
-#online-ov .wgQ .q-mk:active{transform:translate(-50%,calc(-50% + 3px))}
+#online-ov .wgQ .q-mk{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:calc(55% - 18px);height:36px;padding:0 18px;font-size:16px!important}
+#online-ov .wgQ .q-mk:active{transform:translateY(3px)}
 #online-ov .wgQ .q-msg{padding:10px;text-align:center;color:#fff;font-size:14px}
 /* 큐플레이 버튼 */
 #online-ov .wgQ .q-btn{height:44px;border-radius:9px;color:#fff;font-size:17px;letter-spacing:.5px}
@@ -27298,7 +27298,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
     const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
-    GAMES.mb = { nm: '모두의마블', ic: 'assets/arcade/mb_ic.webp', cat: 'board', ready: true, sub: '신의 손 & 파산대전 · AI와 한 판' };
+    GAMES.mb = { nm: '모두의마블', ic: 'assets/arcade/mb_ic2.webp', cat: 'board', ready: true, sub: '땅 사고 건물 짓기 · 컴퓨터' };
 
     const _rqc = WG.renderQuizCreate;
     WG.renderQuizCreate = function(){
@@ -27306,16 +27306,16 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(C.game === 'mb') C.max = 1;
         _rqc();
         if(C.game !== 'mb') return;
-        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '캐릭터와 행운 아이템을 고르고 AI와 땅따먹기를 해요. 파산시키거나 세 줄·세 관광지·세 곳 독점을 먼저 만들면 이겨요. 이기면 골드와 경험치를 조금 받아요.';
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '캐릭터를 고르고 컴퓨터와 땅따먹기를 해요. 파산시키거나 세 줄·세 관광지·세 곳 독점을 먼저 만들면 이겨요. 이기면 골드와 경험치를 조금 받아요.';
         const row = document.querySelector('.wga-row2');
-        if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>AI</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
+        if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>컴퓨터 1~3명</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
     };
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
     OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mb'){
             /* 혼자 하는 게임: 방장이 들어오면 AI 자리(봇)를 한 칸 자동으로 채워 줌 */
             try{ const pl = data.players || {}, hasBot = Object.keys(pl).some(k => pl[k] && pl[k].cpu);
                 if(Online.isHost && !hasBot && WG._mbBot !== Online.code){ WG._mbBot = Online.code; setTimeout(() => { try{ WG.addBot('normal'); }catch(e){} }, 300); } }catch(e){}
-            const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">모두의마블</span><span>혼자</span><span>AI 대결</span>'; } };
+            const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">모두의마블</span><span>혼자</span><span>컴퓨터 대결</span>'; } };
 
     GM.mb = {
         unit: '승',
@@ -30490,7 +30490,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.bgmStop = function(){ Object.values(A).forEach(a => { try{ a.pause(); }catch(e){} }); cur = ''; };
     WG.bgmResume = function(){ cur = ''; tick(); };
     function want(){
-        const ov = $('online-ov'); if(!ov || getComputedStyle(ov).display === 'none' || document.hidden) return '';
+        const ov = $('online-ov'); if(!ov || getComputedStyle(ov).display === 'none' || document.hidden || document.documentElement.classList.contains('jd-side')) return '';
         const d = Online.lastData;
         if(d && Online.code && d.status === 'playing') return 'kung';   /* 끝말잇기·쿵쿵따는 쿵쿵따 곡, 퀴즈·보드 게임은 오락실 곡(제미나이) */
         return 'arcade';
@@ -33477,6 +33477,74 @@ html body #online-ov.wc8 #wc-top #on-missions .ms.done .ms-ico,html body #online
     };
     function SK(S){ const o = {}; ['idle', 'walk', 'attack', 'special', 'hurt'].forEach(k => { if(S[k]) o[k] = 1; }); return o; }
     WG.BOSSPIX = BP;
+})();
+</script>
+
+<style id="jd-side-css">
+.jd-side-ov{position:fixed;inset:0;z-index:2147483000;background:#05060a;display:flex;flex-direction:column}
+.jd-side-ov iframe{flex:1;min-height:0;border:0;width:100%;display:block}
+.jd-side-bar{flex:none;display:flex;justify-content:flex-end;padding:4px 8px;background:#05060a}
+.jd-side-bar button{height:48px;min-width:88px;border:0;border-radius:9px;background:linear-gradient(#ffe25a,#ffc400);color:#3a2a00;font:400 17px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:inset 0 0 0 2px #fff7c0}
+html.jd-side #online-content{visibility:hidden}
+html.jd-side-play .jdcx-cv .jdcx-bar{display:none}
+</style>
+<script id="jd-side-js">
+/* ===== [v458] 따로 있던 게임을 오락실 목록에서 바로 열기: NIGHT BEAT · 정도 원정대 · 포켓몬 축구 =====
+   방을 안 만들고 위에 덮어서 엽니다. 골드·전적은 각 게임 것을 그대로 씀 */
+(function(){
+    const WG = window.WG, GAMES = window.WG_GAMES; if(!WG || !GAMES || !WG.pickGame) return;
+    const root = document.documentElement, T = { nb: { nm: 'NIGHT BEAT', ic: 'assets/arcade/nb_ic.webp', sub: '노래에 맞춰 치는 리듬게임 · 혼자' },
+        bt: { nm: '정도 원정대', ic: 'assets/arcade/bt_ic.webp', sub: '내 포켓몬 카드로 배틀' },
+        so: { nm: '포켓몬 축구', ic: 'assets/arcade/so_ic.webp', sub: '내 카드로 팀 짜서 축구' } };
+    const say = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const side = on => { root.classList.toggle('jd-side', on); root.classList.remove('jd-side-play'); try{ on ? WG.bgmStop() : WG.bgmResume(); }catch(e){} };
+    let cur = 0;   /* 지금 열린 것 번호: 방금 닫은 게임의 타이머가 새로 연 게임을 건드리지 않게 */
+    WG.sideOpen = function(k){
+        if(document.querySelector('.jd-side-ov,.jdcx-cv')) return;
+        const sid = ++cur;
+        if(k === 'nb'){
+            const o = document.createElement('div'); o.className = 'jd-side-ov';
+            o.innerHTML = '<div class="jd-side-bar"><button type="button">나가기</button></div><iframe src="nightbeat/" title="NIGHT BEAT" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>';
+            o.querySelector('button').onclick = () => { o.remove(); side(false); };
+            document.body.appendChild(o); side(true); return;
+        }
+        if(!window.JDCX || !JDCX.cards) return say('카드 게임을 아직 못 불러왔어요. 잠시 뒤에 다시 눌러 주세요');
+        JDCX.cards();
+        const cv = document.querySelector('.jdcx-cv'), fr = cv && cv.querySelector('iframe'); if(!fr) return;
+        side(true);
+        /* 배틀은 가로로만 하므로 눕힌 화면(cards/wide.html)으로 엶. 출결 연결 정보는 원래 주소 것을 그대로 */
+        const u = new URL(fr.src); let me = ''; try{ me = localStorage.getItem(/github\.io$/.test(u.hostname) ? 'jd_rip_me_v1' : 'jd_sim_me_v1'); }catch(e){}
+        /* 출결번호를 처음 넣는 폰은 세로로 숫자를 치고, 카드 기록이 다 불러와진 뒤에 배틀로 감 */
+        const first = !me && !u.searchParams.get('no'); let ready = 0, loaded = false, tick = 0;
+        const soccer = g => { const b = g.getElementById('btSc'); if(!b){ if(tick) went = true; } else if(tick++ % 6 === 0) b.click(); };   /* 축구 화면으로 바뀔 때까지 */
+        if(!first) u.pathname = u.pathname.replace(/[^\/]*$/, 'wide.html'), fr.src = u.href;
+        const close = () => { const x = cv.querySelector('[data-cl]'); if(x && cv.isConnected) x.click(); };
+        let went = k !== 'so';
+        const t = setInterval(() => {
+            if(!cv.isConnected){ clearInterval(t); if(sid === cur) side(false); return; }
+            let d, W; try{ W = fr.contentWindow; d = fr.contentDocument; if(!d) return; }catch(e){ return; }
+            if(!W.JDWIDE){
+                if(!first) return;
+                try{ const N = W.NET, S = W.__P && W.__P.S(), sh = d.getElementById('sheet'), tab = d.getElementById('btTab');
+                    /* primeHold 는 카드 기록을 서버에서 다 받은 바로 뒤에 불림. 받기 전에 넘어가면 빈 기록이 저장될 수 있어 꼭 기다림 */
+                    if(N && N.primeHold && !N._arc){ const f = N.primeHold; N._arc = 1; N.primeHold = function(){ loaded = true; return f.apply(this, arguments); }; }
+                    if(ready < 0){ if(--ready < -10 && !went) soccer(d); return; }   /* 폰은 곧 눕힌 화면으로 옮겨 가니 3초 기다려 봄 */
+                    if(!N || !N.me || N.blocked || d.getElementById('login') || !tab || !(loaded || (S && (S.own || []).length)) || (sh && sh.classList.contains('on'))){ ready = 0; return; }
+                    if(++ready > 6){ ready = -1; tab.click(); } }catch(e){}
+                return;
+            }
+            if(!W.JDWIDE._arc){ W.JDWIDE._arc = 1; W.JDWIDE.out = close; went = k !== 'so'; tick = 0; }   /* 배틀에서 나가기(기록은 그쪽에서 먼저 저장함) → 오락실로 */
+            try{ const g = d.getElementById('w').contentDocument, home = g.getElementById('battle'), on = !!(home && !home.hidden && home.children.length);
+                root.classList.toggle('jd-side-play', on); if(on && !went) soccer(g); }catch(e){ root.classList.remove('jd-side-play'); }
+        }, 300);
+    };
+    const _pick = WG.pickGame;
+    WG.pickGame = function(){
+        const r = _pick.apply(this, arguments), g = document.querySelector('#online-ov .wgp-new + .wgp-grid');
+        if(g && !document.querySelector('#online-ov .wgp-side')) g.insertAdjacentHTML('afterend', '<div class="wgp-sec wgp-side"><b>음악 · 카드 배틀</b><small>카드 게임은 출결번호로</small></div><div class="wgp-grid">' +
+            Object.keys(T).map(k => `<button type="button" class="wgp-tile pxbox" onclick="WG.sideOpen('${k}')"><img src="${T[k].ic}" alt=""><span><b>${T[k].nm}</b><small>${T[k].sub}</small></span></button>`).join('') + '</div>');
+        return r;
+    };
 })();
 </script>
 
