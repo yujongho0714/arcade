@@ -1,6 +1,6 @@
 [
  {
-  "id": "nb_afterglow",
+  "id": "nb_afterglow2",
   "title": "Afterglow",
   "artist": "NIGHT BEAT",
   "composer": "",
@@ -9,23 +9,23 @@
   "bpm": 132,
   "how": "align",
   "alb": "afterglow",
-  "inst": "afterglow_i.mp3",
-  "voc": "afterglow_v.mp3",
-  "meta": "afterglow.json"
+  "inst": "afterglow2_i.mp3",
+  "voc": "afterglow2_v.mp3",
+  "meta": "afterglow2.json"
  },
  {
-  "id": "nb_blackout",
+  "id": "nb_blackout2",
   "title": "Blackout",
   "artist": "NIGHT BEAT",
   "composer": "",
   "lyricist": "",
-  "len": 87.62,
+  "len": 95.04,
   "bpm": 126,
   "how": "align",
   "alb": "blackout",
-  "inst": "blackout_i.mp3",
-  "voc": "blackout_v.mp3",
-  "meta": "blackout.json"
+  "inst": "blackout2_i.mp3",
+  "voc": "blackout2_v.mp3",
+  "meta": "blackout2.json"
  },
  {
   "id": "nb_overdrive",
@@ -42,7 +42,7 @@
   "meta": "overdrive.json"
  },
  {
-  "id": "nb_magnetic",
+  "id": "nb_magnetic2",
   "title": "Magnetic Night",
   "artist": "NIGHT BEAT",
   "composer": "",
@@ -51,9 +51,9 @@
   "bpm": 120,
   "how": "align",
   "alb": "magnetic",
-  "inst": "magnetic_i.mp3",
-  "voc": "magnetic_v.mp3",
-  "meta": "magnetic.json"
+  "inst": "magnetic2_i.mp3",
+  "voc": "magnetic2_v.mp3",
+  "meta": "magnetic2.json"
  },
  {
   "id": "nb_magnet",
