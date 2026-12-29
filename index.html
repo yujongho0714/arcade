@@ -33489,11 +33489,12 @@ html.jd-side #online-content{visibility:hidden}
 html.jd-side-play .jdcx-cv .jdcx-bar{display:none}
 </style>
 <script id="jd-side-js">
-/* ===== [v458] 따로 있던 게임을 오락실 목록에서 바로 열기: NIGHT BEAT · 정도 원정대 · 포켓몬 축구 =====
+/* ===== [v458] 따로 있던 게임을 오락실 목록에서 바로 열기: NIGHT BEAT · 정도 원정대 · 포켓몬 축구 · [v459] 야식골목 =====
    방을 안 만들고 위에 덮어서 엽니다. 골드·전적은 각 게임 것을 그대로 씀 */
 (function(){
     const WG = window.WG, GAMES = window.WG_GAMES; if(!WG || !GAMES || !WG.pickGame) return;
     const root = document.documentElement, T = { nb: { nm: 'NIGHT BEAT', ic: 'assets/arcade/nb_ic.webp', sub: '노래에 맞춰 치는 리듬게임 · 혼자' },
+        ys: { nm: '야식골목', ic: 'assets/arcade/ys_ic.webp', sub: '붕어빵 포장마차 · 혼자나 둘이' },
         bt: { nm: '정도 원정대', ic: 'assets/arcade/bt_ic.webp', sub: '내 포켓몬 카드로 배틀' },
         so: { nm: '포켓몬 축구', ic: 'assets/arcade/so_ic.webp', sub: '내 카드로 팀 짜서 축구' } };
     const say = m => { try{ OnlineUI.err(m); }catch(e){} };
@@ -33502,10 +33503,13 @@ html.jd-side-play .jdcx-cv .jdcx-bar{display:none}
     WG.sideOpen = function(k){
         if(document.querySelector('.jd-side-ov,.jdcx-cv')) return;
         const sid = ++cur;
-        if(k === 'nb'){
+        if(k === 'nb' || k === 'ys'){   /* 야식골목은 game 저장소에 있음(주소 앞부분이 같아 그대로 열림) */
             const o = document.createElement('div'); o.className = 'jd-side-ov';
-            o.innerHTML = '<div class="jd-side-bar"><button type="button">나가기</button></div><iframe src="nightbeat/" title="NIGHT BEAT" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>';
-            o.querySelector('button').onclick = () => { o.remove(); side(false); };
+            o.innerHTML = '<div class="jd-side-bar"><button type="button">나가기</button></div><iframe src="' + (k === 'ys' ? '../game/yasik/' : 'nightbeat/') + '" title="' + T[k].nm + '" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>';
+            o.querySelector('button').onclick = async () => {
+                /* 야식골목은 나가기 전에 번 돈을 저장함(늦어도 1초 안에 닫힘) */
+                try{ const f = o.querySelector('iframe').contentWindow.__yasikLeave; if(k === 'ys' && f) await Promise.race([f(), new Promise(r => setTimeout(r, 1000))]); }catch(e){}
+                o.remove(); side(false); };
             document.body.appendChild(o); side(true); return;
         }
         if(!window.JDCX || !JDCX.cards) return say('카드 게임을 아직 못 불러왔어요. 잠시 뒤에 다시 눌러 주세요');
@@ -33541,7 +33545,7 @@ html.jd-side-play .jdcx-cv .jdcx-bar{display:none}
     const _pick = WG.pickGame;
     WG.pickGame = function(){
         const r = _pick.apply(this, arguments), g = document.querySelector('#online-ov .wgp-new + .wgp-grid');
-        if(g && !document.querySelector('#online-ov .wgp-side')) g.insertAdjacentHTML('afterend', '<div class="wgp-sec wgp-side"><b>음악 · 카드 배틀</b><small>카드 게임은 출결번호로</small></div><div class="wgp-grid">' +
+        if(g && !document.querySelector('#online-ov .wgp-side')) g.insertAdjacentHTML('afterend', '<div class="wgp-sec wgp-side"><b>음악 · 타이쿤 · 카드 배틀</b><small>카드 게임은 출결번호로</small></div><div class="wgp-grid">' +
             Object.keys(T).map(k => `<button type="button" class="wgp-tile pxbox" onclick="WG.sideOpen('${k}')"><img src="${T[k].ic}" alt=""><span><b>${T[k].nm}</b><small>${T[k].sub}</small></span></button>`).join('') + '</div>');
         return r;
     };

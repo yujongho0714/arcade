@@ -22,6 +22,12 @@
 - Firebase 프로젝트 `taekwondo-wordgame`, 관리 계정 schp2118 (schp2223도 소유자)
 - 운영자(GM) 모드: schp2118·schp2223 구글 로그인
 
+## v459 야식골목 넣기 (2026-12-29)
+- 종호 님 09:47 "이 게임 우리 정도 오락실에 추가해줘". 게임 목록 묶음 '음악 · 타이쿤 · 카드 배틀'에 야식골목(붕어빵 타이쿤) 추가
+- 게임 파일은 여기 없음: game 저장소 yasik/ (주소 /game/yasik/). 고칠 때는 그쪽 STATUS.md. 여기서는 script#jd-side-js 의 T.ys 와 WG.sideOpen('ys') 뿐
+- 나가기를 누르면 게임 쪽 __yasikLeave() 로 번 돈을 저장하고 닫음(최대 1초)
+- 확인 못 함: 진짜 폰
+
 ## v458 숨은 게임 꺼내기 (2026-12-28)
 - 종호 님 19:55 "해봐" (추천 1번 + 방만들기 버튼). 게임 목록에 새 묶음 '음악 · 카드 배틀'(NIGHT BEAT · 정도 원정대 · 포켓몬 축구)
 - 코드: index.html 맨 끝 style#jd-side-css · script#jd-side-js (WG.sideOpen). 카드 게임은 cards/wide.html로 열고 나가기를 누르면 오락실로. 처음 로그인하는 폰은 카드 기록을 다 받은 뒤(NET.primeHold)에만 배틀로 넘어감
