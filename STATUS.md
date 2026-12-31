@@ -84,6 +84,11 @@
 - 화면 문구·디자인은 AI 티·이모지 금지
 
 
+## v465 두 번째 묶음 32개, 새 칸 "효과" (2026-12-31, 아직 배포 전, 아래 v465와 함께 올림)
+- 얼굴 f103~f106, 머리 h97~h100, 옷 c92~c99, 등 phoenix teddy guitar moon, 손 mic bouquet ice pencil, 펫 hedgehog pengu hamster ghost, 새 칸 p_fx: sakura heart note star(전신에서만 보임, px 값 [4]의 11번째).
+- body_f 의 목 위 3줄이 비어 있던 것을 body_m 목으로 채움(예전부터 있던 흠).
+- 시험: 가짜 서버로 아바타 38개, 대기실 32개 통과. 새 머리 4개 x 모자 10종 눈으로 확인. GPT 검수 3개(꽃다발 손, 곰인형 위치, 흑발 가닥) 고침. 진짜 폰은 확인 못 함.
+
 ## v465 아바타 새 물건 32개, 새 칸 "손"과 "펫" (2026-12-31)
 - 종호 님 22:24 "응 더다양하게". 제미나이로 뽑음(0원)
 - 얼굴 f99~f102, 머리 h89~h96, 옷 c88~c91, 머리띠 tophat·party·alien·nest, 손(p_hand) star·lolli·sword·balloon, 펫(p_pet) corgi·kitty·redpanda·seal·tiger·drake·robot·rabbit
