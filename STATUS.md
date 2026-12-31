@@ -84,11 +84,12 @@
 - 화면 문구·디자인은 AI 티·이모지 금지
 
 
-## v464 아바타 새 물건 20개 (2026-12-31)
+## v464 아바타 새 물건 60개 (2026-12-31)
 - 종호 님 21:00 "이제 아바타 더 뽑자 머리 모자 악세사리 옷 등". 제미나이로 뽑음(0원)
 - 머리 h77~h80, 옷 c76~c79(정도 도복 = 노란 상의 검정 바지), 모자 sheep·penguin·wizard·chef, 머리띠 crown·cat·bunny·phone(모자 칸, 머리 그림은 그대로), 새 칸 p_back(등) bag·bat·cape·angel
 - 그리는 순서: back_, hatb_, 몸, 옷, backf_(어깨끈), 얼굴, glsb_, 머리, glsf_, hat_, pin_. 친구에게 보내는 px 다섯째 묶음의 8번째가 등
 - 상점: 새 물건은 NEW 표시로 앞쪽(NEW1 목록), 고른 분류 단추가 늘 보이게 줄이 움직임
+- 21:35 "더 많이 성형포함"으로 40개 더함: 얼굴 f87~f98, 머리 h81~h88, 옷 c80~c87, 머리띠 halo·rose·foxear·uni, 안경 visor·gold·patch·sunset, 등 fairy·jet·dragon·fox. backf_는 cape·bag·jet
 - 만든 도구와 원본 칸: aaa handoff arcade/05_files/avatar_20261231
 
 ## v463 채팅 대기실 · 방 만들기 한 화면 (2026-12-31)
