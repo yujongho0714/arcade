@@ -21807,10 +21807,10 @@ html[data-devfit="on"] .scn{width:calc(100vw / var(--dev-s,1))!important;right:a
         const db = fbDb(); if(!db) return;
         const sm = WG.summaryFromRoom(code, d); if(!sm) return;
         const now = srvNow();
-        const key = JSON.stringify([sm.t, sm.m, sm.r, sm.c, sm.x, sm.l, sm.s, sm.h, sm.hl, sm.sp]);
+        const key = JSON.stringify([sm.t, sm.m, sm.r, sm.c, sm.x, sm.l, sm.s, sm.h, sm.hl, sm.sp, sm.g, (sm.ps || []).map(p => p.n + p.av)]);
         if(!force && key === WG._lastLobbyKey && now - WG._lobbyBeat < 30000) return;
         WG._lastLobbyKey = key; WG._lobbyBeat = now;
-        const v = { t: sm.t, m: sm.m, r: sm.r, c: sm.c, x: sm.x, l: sm.l, s: sm.s, h: sm.h, hl: sm.hl, hb: sm.hb, sp: sm.sp, at: now };
+        const v = { t: sm.t, m: sm.m, r: sm.r, c: sm.c, x: sm.x, l: sm.l, s: sm.s, h: sm.h, hl: sm.hl, hb: sm.hb, sp: sm.sp, at: now, g: sm.g || 'word', qn: sm.qn || 0, ps: (sm.ps || []).map(p => ({ n: p.n, cpu: p.cpu, lv: p.lv, av: String(p.av).length < 420 ? p.av : '' })) };   /* [v463] 게임 종류와 들어온 사람도 올림 (전에는 빠져서 모두 끝말잇기로 보였음) */
         const ref = db.ref(WG.lobbyKeyOf(code));
         ref.set(v).then(() => { try{ ref.onDisconnect().remove(); }catch(e){} }).catch(() => { WG.useLobbyNode = false; });
     };
@@ -33661,4 +33661,432 @@ html.jd-side-play .jdcx-cv .jdcx-bar{display:none}
 })();
 </script>
 
+<!-- LOUNGE v463 -->
+<style>
+/* ===== [v463] 첫 화면 = 채팅 대기실(광장) · 방 만들기 한 화면 ===== */
+#online-ov .wg-b.wgR.wgL{gap:0}
+#online-ov .wgL .r-top{padding:9px 0 9px;gap:5px}
+#online-ov .wgL .r-top h1{flex:1;font-size:24px}
+#online-ov .wgL .r-ib img{width:22px;height:22px;object-fit:contain}
+#online-ov .wgL .l-room{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:13px;overflow:hidden;box-shadow:0 4px 0 var(--r3);background:#0f3358}
+#online-ov .wgL .l-stage{position:relative;flex:0 0 53%;min-height:150px;max-height:340px;background:#3b2416 url(assets/arcade/bg_room.jpg) 50% 100%/cover no-repeat;overflow:hidden;transition:flex-basis .18s}
+#online-ov .wgL .l-pp{position:absolute;width:92px;margin-left:-46px;height:auto;background:none!important;display:block;text-align:center;overflow:visible!important;transition:left .5s,bottom .5s}
+#online-ov .wgL .l-pp>.wg-av,#online-ov .wgL .l-pp>.wgav-bgw{display:block;width:92px;height:var(--ah,92px);object-fit:contain;object-position:50% 100%;margin:0;background:none!important;border:0;box-shadow:none;border-radius:0;image-rendering:pixelated;transform-origin:50% 100%;animation:qbreathe 3.2s ease-in-out infinite}
+#online-ov .wgL .l-pp:nth-child(even)>.wg-av{animation-delay:-1.5s}
+#online-ov .wgL .l-pp.in{animation:lIn .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes lIn{from{transform:translateY(-26px) scale(.8);opacity:0}}
+#online-ov .wgL .l-pp>b{display:inline-block;max-width:92px;padding:1px 8px 2px;border-radius:6px;background:rgba(12,32,56,.86);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+#online-ov .wgL .l-pp.me>b{background:#ffc21f;color:#3a2200}
+#online-ov .wgL .l-say{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(calc(-50% + var(--sx,0px)));z-index:9;width:max-content;max-width:200px;padding:0 4px;border:6px solid #fff;border-radius:10px;background:#fff;color:#15304c;font-size:15px;line-height:1.2;text-align:center;word-break:break-all;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;animation:lSay .2s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+@keyframes lSay{from{scale:.6;opacity:0}}
+#online-ov .wgL .l-pill{position:absolute;right:8px;z-index:8;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;white-space:nowrap}
+#online-ov .wgL .l-info{top:8px;height:44px;padding:0 10px;background:rgba(12,32,56,.88)}
+#online-ov .wgL .l-info img{height:20px;width:auto;image-rendering:pixelated}
+#online-ov .wgL .l-cnt{top:60px;height:44px;padding:0 13px;background:var(--r4);box-shadow:0 3px 0 var(--r3)}
+#online-ov .wgL .l-stage.one .l-pp>b{max-width:68px;padding:1px 6px 2px}
+#online-ov .wgL .l-stage.one .l-cnt{top:8px;right:auto;left:8px}
+#online-ov .wgL .l-log{flex:1;min-height:0;overflow-y:auto;padding:8px 6px 6px;scrollbar-width:none;overscroll-behavior:contain}
+#online-ov .wgL .l-log::-webkit-scrollbar{display:none}
+#online-ov .wgL .l-log>div{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+#online-ov .wgL .l-m{display:block;width:100%;text-align:left;background:none;padding:3px 6px;font-size:17px;line-height:1.28;border-radius:7px;word-break:break-word;color:#eef6ff}
+#online-ov .wgL .l-m:active{background:#1b4a78;transform:none!important}
+#online-ov .wgL .l-m b{margin-right:8px;color:var(--c)}
+#online-ov .wgL .l-none{padding:12px 8px;text-align:center;color:#a9cbea;font-size:16px}
+#online-ov .wgL .l-in{flex:none;display:flex;gap:7px;padding:4px 8px 9px}
+#online-ov .wgL .l-in input{flex:1;min-width:0;height:48px;border:0!important;border-image:none!important;border-radius:9px!important;background:#fff!important;color:#15304c!important;padding:0 13px!important;font:400 17px 'Do Hyeon','Jua',sans-serif!important;outline:0;box-shadow:none!important}
+#online-ov .wgL .l-in input:focus{box-shadow:0 0 0 3px #ffc21f!important}
+#online-ov .wgL .l-in input::placeholder{color:#6f879e}
+#online-ov .wgL .l-in button{flex:none;width:82px;height:48px;border-radius:9px;background:#ffc21f;color:#3a2200;font-size:18px;box-shadow:0 3px 0 #b87400}
+#online-ov .wgL .l-in .l-att{flex:1;width:auto}
+#online-ov .wgL .l-rooms{flex:none;height:128px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:8px;margin-top:11px;padding-bottom:4px;scrollbar-width:none;overscroll-behavior:contain}
+#online-ov .wgL .l-rooms::-webkit-scrollbar{display:none}
+#online-ov .wgL .l-r{height:56px;display:flex;align-items:center;gap:7px;padding:0 6px 0 5px!important;border-radius:10px;background:#f3f7fb;color:#15304c!important;box-shadow:0 3px 0 #10406c;text-align:left}
+#online-ov .wgL .l-r.see{background:#dbe4ed}
+#online-ov .wgL .l-r img{flex:none;width:46px;height:46px;object-fit:cover;border-radius:7px}
+#online-ov .wgL .l-r span{flex:1;min-width:0}
+#online-ov .wgL .l-r b{display:flex;align-items:center;gap:4px;font-size:16px;line-height:1.2}
+#online-ov .wgL .l-r b u{text-decoration:none;font-family:'Do Hyeon','Jua',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgL .l-r .q-lock{flex:none;background-image:linear-gradient(#c78a00,#c78a00)}#online-ov .wgL .l-r .q-lock::before{border-color:#c78a00}
+#online-ov .wgL .l-r small{display:block;font-size:13px;color:#4a6480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgL .l-r em{flex:none;min-width:38px;padding:5px 5px;border-radius:7px;background:#1f9d55;color:#fff;font-size:15px;text-align:center}
+#online-ov .wgL .l-r.see em{background:#5f7286}
+#online-ov .wgL .l-r.new{background:var(--r2);color:#e2f0fc!important;box-shadow:0 3px 0 var(--r3)}
+#online-ov .wgL .l-r.new small{color:#a9cbea}
+#online-ov .wgL .r-go{padding:9px 0 12px}
+#online-ov .wgL .r-b{height:50px}
+#online-ov .wgL .l-tools{flex:none;display:flex;gap:7px;padding-bottom:4px}
+#online-ov .wgL .l-tools button{flex:1 1 0;min-width:0;height:48px;border-radius:10px;background:var(--r2);box-shadow:0 3px 0 var(--r3);display:flex;align-items:center;justify-content:center;gap:5px}
+#online-ov .wgL .l-tools b{font-size:16px;white-space:nowrap}
+#online-ov .wgL .l-tools :is(svg,img){flex:none;width:23px;height:24px;object-fit:contain;color:#cfe6fa}
+/* 채팅 칠 때: 광장을 줄이고 아래 단추를 접어 채팅이 다 보이게 */
+#online-ov .wgL.kb :is(.r-top,.l-rooms,.r-go,.l-tools){display:none}
+#online-ov .wgL.kb{padding-top:6px}
+#online-ov .wgL.kb .l-stage{flex-basis:0;min-height:0}
+@media (min-height:760px){#online-ov .wgL.kb .l-stage{min-height:0}}
+@media (max-height:760px) and (orientation:portrait){#online-ov .wgL .r-top{padding:6px 0}#online-ov .wgL .l-rooms{height:60px;margin-top:8px}#online-ov .wgL .r-go{padding:7px 0 10px}#online-ov .wgL .l-pill.l-cnt{top:56px}#online-ov .wgL .l-m{font-size:16px;padding:2px 6px}}
+/* 옆으로 긴 화면 */
+@media (min-width:700px) and (max-height:560px){
+#online-ov .wgL{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:12px!important}
+#online-ov .wgL .r-top{grid-column:1/-1;padding:5px 0}
+#online-ov .wgL .l-room{grid-column:1;grid-row:2/5;margin-bottom:4px}
+#online-ov .wgL .l-stage{flex-basis:50%;min-height:120px}
+#online-ov .wgL .l-rooms{grid-column:2;height:auto;margin-top:0}
+#online-ov .wgL .r-go,#online-ov .wgL .l-tools{grid-column:2}
+#online-ov .wgL .r-b{font-size:17px}
+#online-ov .wgL .l-tools button{flex-direction:column;gap:0;height:52px}#online-ov .wgL .l-tools b{font-size:14px}
+#online-ov .wgL.kb{grid-template-columns:1fr}#online-ov .wgL.kb .l-room{grid-row:1/5}}
+/* 작은 창 */
+#wg-pop .l-pop{text-align:left;font-family:'Do Hyeon','Jua',sans-serif}
+#wg-pop .l-pop :is(p,span,small,b,div){font-family:'Do Hyeon','Jua',sans-serif;font-weight:400}
+#wg-pop .l-pop h3{text-align:center;margin:0 0 10px}
+#wg-pop .l-list{max-height:46vh;overflow-y:auto;display:grid;gap:6px}
+#wg-pop .l-li{display:flex;align-items:center;gap:9px;min-height:52px;padding:4px 8px;border-radius:9px;background:rgba(120,160,210,.18);font-size:17px}
+#wg-pop .l-li .wg-av,#wg-pop .l-li .wgav-bgw{flex:none;width:44px;height:44px;object-fit:cover;object-position:50% 10%;background:#c5dbee;border-radius:8px;margin:0}
+#wg-pop .l-li>span{flex:1;min-width:0;word-break:break-all}#wg-pop .l-li small{display:block;font-size:13px;opacity:.8}
+#wg-pop .l-li button{min-height:48px;padding:0 12px}
+#wg-pop .l-q{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:rgba(120,160,210,.18);font-size:17px;word-break:break-all}
+#wg-pop .l-bt{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#wg-pop .l-bt button,#wg-pop .l-li button{height:50px;border:0;border-radius:10px;background:#2c7cc4;color:#fff;font:400 17px 'Do Hyeon','Jua',sans-serif;box-shadow:0 4px 0 #0c3154}
+#wg-pop .l-bt button:active,#wg-pop .l-li button:active{transform:translateY(3px)}
+#wg-pop .l-bt button.d,#wg-pop .l-li button.d{background:#c9433b;box-shadow:0 4px 0 #7d221c}
+#wg-pop .l-row{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;font-size:17px;border-bottom:1px solid rgba(140,170,210,.3)}
+
+/* 방 만들기: 게임 그림 + 설정 한 화면 */
+html.wgQP #online-ov .wg-a.mk{background:#1f6fb2!important;font-family:'Do Hyeon','Jua',sans-serif}
+html.wgQP #online-ov .wg-a.mk::before{display:none}
+html.wgQP #online-ov .wg-a.mk :is(b,h1,button,small,span,input,.wg-lbl){font-family:'Do Hyeon','Jua',sans-serif!important;text-shadow:none!important;font-weight:400}
+html.wgQP #online-ov .wg-a.mk .wga-head{margin:0!important;padding:9px 12px!important;background:none!important;box-shadow:none!important;gap:11px}
+html.wgQP #online-ov .wg-a.mk .wga-head h1{font-size:26px;color:#fff}
+html.wgQP #online-ov .wg-a.mk .wga-back{width:48px!important;height:48px!important;padding:0!important;background:#134a7c!important;color:#fff!important;box-shadow:0 3px 0 #0c3154!important;border-radius:10px!important;display:grid;place-items:center}
+#online-ov .mk-pick{flex:none;padding:0 12px}
+#online-ov .mk-tabs{display:flex;gap:5px;padding-bottom:9px}
+#online-ov .mk-tabs button{flex:1;min-width:0;height:48px;padding:0;border:0;border-radius:9px;background:#175a94;color:#cfe6fa;font-size:16px}
+#online-ov .mk-tabs button.on{background:#fff;color:#134a7c}
+#online-ov .mk-grid{position:relative;height:clamp(110px,37vh,330px);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:max-content;gap:8px;margin:0 -4px;padding:4px;scrollbar-width:none;overscroll-behavior:contain}
+#online-ov .mk-grid::-webkit-scrollbar{display:none}
+#online-ov .mk-g{border:0;padding:0 0 6px;border-radius:10px;overflow:hidden;background:#134a7c;color:#fff;box-shadow:0 3px 0 #0c3154}
+#online-ov .mk-g:active{transform:translateY(3px)}
+#online-ov .mk-g img{display:block;width:100%;aspect-ratio:1/.72;object-fit:cover;margin-bottom:4px;background:#d6e8f6}
+#online-ov .mk-g img.fit{object-fit:contain;padding:6px;box-sizing:border-box}
+#online-ov .mk-g b{display:block;font-size:14px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+#online-ov .mk-g.on{background:#ffc21f;color:#3a2200;box-shadow:0 0 0 3px #ffc21f,0 5px 0 #b87400}
+html.wgQP #online-ov .wg-a.mk .wga-body{flex:1;min-height:0;margin:0!important;padding:8px 12px 12px!important;background:none!important;box-shadow:none!important;border-radius:0;overflow-y:auto}
+html.wgQP #online-ov .wg-a.mk .wgq-hero{margin:0 0 10px!important;padding:8px!important;border-radius:12px!important;background:#f3f7fb!important;box-shadow:0 4px 0 #10406c!important;gap:11px}
+html.wgQP #online-ov .wg-a.mk .wgq-hero img{width:82px!important;height:60px!important;object-fit:cover!important;border-radius:8px!important;box-shadow:none!important;background:#d6e8f6}
+html.wgQP #online-ov .wg-a.mk .wgq-hero span{flex:1;min-width:0}
+html.wgQP #online-ov .wg-a.mk .wgq-hero b{font-size:21px;color:#15304c!important}
+html.wgQP #online-ov .wg-a.mk .wgq-hero small{font-size:14px;color:#4a6480!important}
+#online-ov .mk .mk-how{flex:none;height:48px;padding:0 13px;border:0;border-radius:9px;background:#2c7cc4;color:#fff!important;font-size:16px;box-shadow:0 3px 0 #15538b}
+#online-ov .mk .mk-how:active{transform:translateY(3px)}
+html.wgQP #online-ov .wg-a.mk .wg-lbl{font-size:16px;color:#cfe6fa!important}
+html.wgQP body #online-ov #online-content .wg-a.mk input.wg-in{height:48px;border-radius:9px!important;box-shadow:none!important;font-size:18px}
+html.wgQP #online-ov .wg-a.mk :is(.wga-seg button,.wga-opt,.wga-step){min-height:48px;background:#134a7c!important;color:#cfe6fa!important;box-shadow:none!important;border-radius:10px!important}
+html.wgQP #online-ov .wg-a.mk :is(.wga-seg button,.wga-opt).sel{background:#fff!important;color:#134a7c!important;box-shadow:none!important}
+html.wgQP #online-ov .wg-a.mk .wga-step b{color:#fff!important}
+html.wgQP #online-ov .wg-a.mk .wga-step button{min-width:48px;min-height:48px;background:#2c7cc4!important;box-shadow:none!important;border-radius:10px!important;font-size:22px}
+html.wgQP #online-ov .wg-a.mk .wga-tog{min-height:50px;background:#134a7c!important;box-shadow:none!important;border-radius:10px!important}
+html.wgQP #online-ov .wg-a.mk .wga-tog span{font-size:17px}
+html.wgQP #online-ov .wg-a.mk .wga-foot{padding:6px 12px calc(env(safe-area-inset-bottom) + 14px)!important}
+html.wgQP #online-ov .wg-a.mk .wga-go{height:60px!important;border-radius:13px!important;background:#ffc21f!important;color:#3a2200!important;font-size:25px!important;box-shadow:0 6px 0 #b87400,inset 0 3px 0 #ffe48f!important;animation:none}
+html.wgQP #online-ov .wg-a.mk .wga-go:active{box-shadow:0 1px 0 #b87400!important}
+@media (max-height:760px) and (orientation:portrait){#online-ov .mk-grid{height:112px}}
+@media (min-width:700px) and (min-height:561px){#online-ov .mk-grid{height:clamp(110px,30vh,300px);grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
+@media (min-width:700px) and (max-height:560px){
+html.wgQP #online-ov .wg-a.mk{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+html.wgQP #online-ov .wg-a.mk .wga-head{grid-column:1/-1;padding:4px 12px!important}
+#online-ov .mk-pick{grid-row:2/4;display:flex;flex-direction:column;min-height:0}#online-ov .mk-grid{height:auto;flex:1;min-height:0}}
+</style>
+<script>
+/* ===== [v463] 첫 화면 = 채팅 대기실(광장) · 방 만들기 한 화면 =====
+   종호 님 12/31 "게임고르기를 왜해 방만들기만 만들어" · "첫화면은 대화 할 수 있는 대기실" · 시안 '나' 고름.
+   서버 자리: lounge/on(지금 있는 사람) · lounge/chat(대화) · lounge/rep(신고) · lounge/mute(채팅 정지) */
+(function(){
+    if(!window.WG || typeof OnlineUI === 'undefined' || typeof Online === 'undefined') return;
+    const WG = window.WG, $ = id => document.getElementById(id), GAMES = window.WG_GAMES || {};
+    /* 바꿀 수 있는 값 */
+    const CFG = { needAtt: true,      /* 출석 연결한 사람만 채팅 쓰기 (읽기는 모두) */
+        len: 40, gap: 2000, same: 30000, show: 3 * 3600e3, keep: 24 * 3600e3, load: 40, beat: 40000, alive: 100000, say: 5500, mute: 10 * 60e3 };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} }, sfx = n => { try{ WG.sfx(n); }catch(e){} };
+    const now = () => { try{ return srvNow(); }catch(e){ return Date.now(); } };
+    const stamp = () => { try{ return firebase.database.ServerValue.TIMESTAMP; }catch(e){ return now(); } };
+    const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => typeof v === 'number' && isFinite(v) ? v : 0;
+    const okAv = v => typeof v === 'string' && v.length < 420 && /^(px|qp):/.test(v) ? v : '';
+    const here = () => document.querySelector('#online-ov .wgL');
+    const L = WG.lounge = { CFG, on: {}, msgs: [], mute: {}, say: {} };
+    const block = () => { try{ return JSON.parse(localStorage.getItem('wg_lg_block') || '{}') || {}; }catch(e){ return {}; } };
+    const linked = () => { try{ return !!JSON.parse(localStorage.getItem('wg_att') || 'null'); }catch(e){ return false; } };
+
+    /* ---------- 거르기 ---------- */
+    /* 사전에 있는 낱말이라 원래 거르기를 지나가던 말 (시발점·새끼손가락 같은 말은 통과) */
+    const MORE = /(?<![\d다])시발(?!점|역|차|택시|지|음)|[쉬슈]발|시bal|십새|상놈|빙신|엿\s*먹|호로\s*(새|자식)|걸레\s*(년|같)|새끼(?!손|발|줄|고양|강아|곰|돼지|새|오리|호랑|토끼|사자|양|소|말|개구리|물|악어|펭귄|상어)|fuck|shit|bitch|자살|뒈져|뒤져라|한남충?(?!동|대)|한녀|틀딱|장애인?\s*(이냐|냐|같|새)|ㅈㄴ|ㅂㅅ|ㅄ|ㄲㅈ|(^|\s)ㅗ+(\s|$)/;
+    L.bad = function(t){
+        const s = String(t || ''), low = s.toLowerCase();
+        const n = low.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[공영]/g, '0').replace(/일/g, '1').replace(/이/g, '2').replace(/삼/g, '3').replace(/사/g, '4').replace(/오/g, '5').replace(/육/g, '6').replace(/칠/g, '7').replace(/팔/g, '8').replace(/구/g, '9');
+        if(/\d(?:[\s\-.,_~·/]*\d){6,}/.test(low) || /01[016789](?:[\s\-.,_~·/]*\d){6,}/.test(n)) return '전화번호 같은 긴 숫자는 쓸 수 없어요';
+        if(/https?:|www\.|\S+@\S+|[a-z0-9\-]{2,}\s*\.\s*(com|net|org|kr|io|gg|me|ly|co|app|dev|link|xyz|shop|site)(?![a-z])|오픈\s*(채팅|톡)|카톡\s*(아이디|id)/i.test(low)) return '인터넷 주소나 아이디는 쓸 수 없어요';
+        if(/\d+\s*동\s*\d+\s*호|[가-힣]{2,}\d*[로길]\s*\d+\s*(번길|번지|-\s*\d)/.test(low)) return '집 주소는 쓸 수 없어요';
+        try{
+            if(MORE.test(low) || Profanity.chatBad(low)) return '쓸 수 없는 말이 들어 있어요';
+            /* 한 글자씩 띄우거나 기호·숫자를 끼운 욕 */
+            const run = low.split(/\s+/).reduce((a, w) => { if([...w].length === 1 && a.p){ a.o[a.o.length - 1] += w; } else a.o.push(w); a.p = [...w].length === 1; return a; }, { o: [], p: false }).o.join(' ');
+            const pack = low.replace(/([가-힣])[^가-힣\s]+(?=[가-힣])/g, '$1');
+            if([run, pack].some(x => MORE.test(x) || Profanity.chatBad(x))) return '쓸 수 없는 말이 들어 있어요';
+        }catch(e){}
+        return '';
+    };
+
+    /* 운영자 일(지우기·정지·신고 보기·GM 글)은 운영자로 로그인한 연결로 — 서버 규칙이 운영자인지 확인함 */
+    const URL_DB = 'https://taekwondo-wordgame-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const gmDb = () => { try{ return firebase.app('gm').database(URL_DB); }catch(e){ return db; } };
+
+    /* ---------- 서버 연결 ---------- */
+    let run = 0, db = null, my = null, beat = 0, offs = [], first = true, seen = {};
+    const mine = () => { const nm = WG.myName(); let r = { level: 1 }; try{ r = myRankInfo(nm); }catch(e){}
+        const v = { n: String(nm || '').slice(0, 12), id: Online.ensureMyId(), av: okAv(WG._avNew), lv: r.level || 1, at: stamp() }; return v; };
+    async function put(){ if(!db || !my || document.hidden) return; try{ await my.set(mine()); }catch(e){} }
+    L.start = async function(){
+        L.stop(); const me = ++run; const d = await fbReady().catch(() => null);
+        if(me !== run) return; if(!d){ L.fail = 1; drawLog(); return; }
+        db = d; L.fail = 0; first = true; seen = {};
+        const sub = (q, ev, f, bad) => { q.on(ev, f, bad || (() => {})); offs.push(() => { try{ q.off(ev, f); }catch(e){} }); };
+        my = db.ref('lounge/on').push();
+        /* 끊기면 서버가 지우도록 먼저 걸어 두고 이름을 올림. 다시 붙으면 다시 올림 */
+        sub(db.ref('.info/connected'), 'value', async s => { if(s.val() !== true || me !== run || !my) return; const r = my; try{ await r.onDisconnect().remove(); }catch(e){} if(me === run) put(); });
+        sub(db.ref('lounge/on'), 'value', s => { if(me !== run) return; const o = s.val() || {}; L.raw = o; people(); });
+        sub(db.ref('lounge/chat').limitToLast(CFG.load), 'value', s => { if(me !== run) return; const a = []; s.forEach(c => { const v = c.val() || {}; const t = str(v.t, CFG.len), n = str(v.n, 12); if(t && n) a.push({ k: c.key, n, t, id: str(v.id, 24), at: num(v.at), gm: v.gm === 1 }); }); L.msgs = a; chat(); }, () => { L.fail = 1; drawLog(); });
+        sub(db.ref('lounge/mute'), 'value', s => { L.mute = s.val() || {}; });
+        beat = setInterval(() => { put(); people(); }, CFG.beat);
+        sweep(me);
+    };
+    L.stop = function(){ run++; clearInterval(beat); offs.forEach(f => f()); offs = [];
+        if(my){ const r = my; my = null; try{ r.onDisconnect().cancel(); }catch(e){} try{ r.remove().catch(() => {}); }catch(e){} } };
+    /* 하루 지난 글은 지움 (들어올 때 한 번, 20개까지) */
+    async function sweep(me){ try{ const s = await db.ref('lounge/chat').orderByKey().limitToFirst(20).get(); if(me !== run) return; const up = {}; let n = 0;
+        s.forEach(c => { const v = c.val() || {}; if(now() - num(v.at) > CFG.keep){ up[c.key] = null; n++; } }); if(n) await db.ref('lounge/chat').update(up); }catch(e){} }
+    document.addEventListener('visibilitychange', () => { if(!my || !here()) return; if(document.hidden){ try{ my.remove().catch(() => {}); }catch(e){} } else put(); });
+    const _st = WG.startLobbyWatch, _sp = WG.stopLobbyWatch;
+    WG.stopLobbyWatch = function(){ L.stop(); return _sp.apply(this, arguments); };
+    WG.startLobbyWatch = function(){ const r = _st.apply(this, arguments); if(here()) L.start(); return r; };
+    const _avR = WG.avRefresh; WG.avRefresh = async function(){ const r = await _avR.apply(this, arguments); if(my && here()){ put(); stage(); } return r; };
+
+    /* ---------- 광장: 지금 있는 사람 ---------- */
+    function people(){
+        const o = L.raw || {}, by = {}, me = Online.ensureMyId();
+        Object.keys(o).forEach(k => { const v = o[k]; if(!v || typeof v !== 'object') return; const n = str(v.n, 12), id = str(v.id, 24), at = num(v.at); if(!n || !id || id === me || now() - at > CFG.alive) return;
+            if(!by[id] || by[id].at < at) by[id] = { id, n, av: okAv(v.av), lv: num(v.lv) || 1, at, k, gm: v.gm === 1 }; });
+        L.on = by; stage();
+    }
+    const slot = {};   /* 사람마다 선 자리를 그대로 두기 */
+    function spots(w, two){   /* 가운데(내 자리)를 뺀 자리: [왼쪽 %, 줄] · 0 앞줄 1 뒷줄 · 오른쪽 위는 단추 자리 */
+        const f = w >= 620 ? [18, 82, 34, 66] : two ? [17, 83] : [31, 69, 12, 88];
+        return f.map(x => [x, 0]).concat(two ? (w >= 620 ? [26, 58, 10, 42] : [35, 13, 57]).map(x => [x, 1]) : []);
+    }
+    function stage(){
+        const st = $('l-stage'); if(!st) return; const W = st.clientWidth || 380, H = st.clientHeight || 250, two = H >= 270, ah = Math.round(two ? Math.min(104, (H - 116) / 2) : Math.max(56, Math.min(104, H - 119))), sp = spots(W, two), ids = Object.keys(L.on);
+        st.style.setProperty('--ah', ah + 'px'); st.classList.toggle('one', !two); if(L._two !== two){ L._two = two; Object.keys(slot).forEach(k => delete slot[k]); }
+        Object.keys(slot).forEach(id => { if(!L.on[id] || slot[id] >= sp.length) delete slot[id]; });
+        const free = () => sp.findIndex((_, i) => !Object.values(slot).includes(i));
+        ids.sort((a, b) => (L.say[b] ? 1 : 0) - (L.say[a] ? 1 : 0)).forEach(id => { if(slot[id] != null) return; let f = free();
+            if(f < 0 && L.say[id]){ const out = Object.keys(slot).find(x => !L.say[x]); if(out){ f = slot[out]; delete slot[out]; } } if(f >= 0) slot[id] = f; });
+        const meId = Online.ensureMyId(), row = [{ id: meId, n: WG.myName(), av: WG._avNew || '', me: 1, x: 50, y: 0 }].concat(Object.keys(slot).map(id => Object.assign({ x: sp[slot[id]][0], y: sp[slot[id]][1] }, L.on[id])));
+        const old = {}; st.querySelectorAll('.l-pp').forEach(e => { old[e.dataset.id] = e; });
+        row.forEach(p => { let e = old[p.id]; delete old[p.id];
+            if(!e){ e = document.createElement('button'); e.type = 'button'; e.className = 'l-pp in' + (p.me ? ' me' : ''); e.dataset.id = p.id; e.onclick = () => p.me ? L.myPop() : L.whoPop(p.id); st.appendChild(e); setTimeout(() => e.classList.remove('in'), 500); }
+            e.style.left = p.x + '%'; e.style.bottom = (p.me ? 5 : p.y ? ah + 64 : 11) + 'px'; e.style.zIndex = L.say[p.id] ? 12 : p.me ? 4 : p.y ? 2 : 3; e.classList.toggle('bk', !!p.y);
+            const key = p.av + '|' + p.n + (p.gm ? 1 : 0); if(e._k !== key){ e._k = key; const s = e.querySelector('.l-say'); e.innerHTML = (WG.avHTMLFull ? WG.avHTMLFull({ av: p.av, name: p.n }) : '') + `<b>${WG.gmTag ? WG.gmTag(p) : ''}${esc(p.n)}</b>`; if(s) e.appendChild(s); }
+            const t = L.say[p.id]; let b = e.querySelector('.l-say');
+            if(t){ if(!b){ b = document.createElement('span'); b.className = 'l-say'; e.appendChild(b); } if(b._t !== t.k){ b._t = t.k; b.textContent = t.t; const half = b.offsetWidth / 2 + 5, cx = W * p.x / 100; b.style.setProperty('--sx', Math.round(cx < half ? half - cx : cx > W - half - (two && p.y ? 128 : 0) ? Math.max(half - cx, W - half - (two && p.y ? 128 : 0) - cx) : 0) + 'px'); } }
+            else if(b) b.remove(); });
+        Object.values(old).forEach(e => e.remove());
+        const c = $('wg-online'); if(c) c.textContent = `대기실 ${ids.length + 1}명`;
+    }
+
+    /* ---------- 대화 ---------- */
+    const COL = ['#ffd45c', '#7fdcff', '#ffb0a6', '#93ecb4', '#d6c2ff', '#ffa95e', '#f79ad3', '#c8e86b', '#9db8ff'];
+    const col = s => COL[[...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COL.length];
+    const shown = () => { const b = block(); return L.msgs.filter(m => now() - m.at < CFG.show && !b[m.id] && !L.bad(m.t)); };
+    function chat(){
+        const a = shown(), me = Online.ensureMyId();
+        a.forEach(m => { if(!seen[m.k]){ seen[m.k] = 1; if(!first && now() - m.at < 15000){ L.say[m.id] = { k: m.k, t: m.t }; if(m.id !== me) sfx('chat');
+            setTimeout(() => { if((L.say[m.id] || {}).k === m.k){ delete L.say[m.id]; stage(); } }, CFG.say); } } });
+        Object.keys(L.say).forEach(id => { if(!a.some(m => m.k === L.say[id].k)) delete L.say[id]; });   /* 지운 글은 말풍선도 지움 */
+        first = false; drawLog(); stage();
+    }
+    function drawLog(){
+        const box = $('l-log'); if(!box) return; const a = shown(), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        const h = a.length ? a.map(m => `<button type="button" class="l-m" data-k="${esc(m.k)}"><b style="--c:${col(m.id || m.n)}">${m.gm && WG.gmTag ? WG.gmTag(m) : ''}${esc(m.n)}</b>${esc(m.t)}</button>`).join('') : `<div class="l-none">${L.fail ? '대기실 채팅에 연결하지 못했어요' : '첫 채팅을 남겨 보세요'}</div>`;
+        if(box._h !== h){ box._h = h; box.firstElementChild.innerHTML = h; if(low || !box._r){ box._r = 1; box.scrollTop = 1e6; } }
+    }
+    function drawIn(){
+        const w = $('l-in'); if(!w) return;
+        if(CFG.needAtt && !linked() && !WG.ISGM){ if(!w.querySelector('.l-att')) w.innerHTML = '<button type="button" class="l-att" onclick="WG.attOpen && WG.attOpen()">출석 연결하고 채팅하기</button>'; return; }
+        if(w.querySelector('input')) return;
+        w.innerHTML = `<label for="l-msg" class="wg-sr">대기실 채팅</label><input id="l-msg" maxlength="${CFG.len}" placeholder="채팅" autocomplete="off" enterkeyhint="send"><button type="button">보내기</button>`;
+        const i = $('l-msg'), b = w.querySelector('button');
+        i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); L.send(); } };
+        i.onfocus = () => kb(true); i.onblur = () => kb(false);
+        b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => L.send();   /* 보내도 키보드가 안 내려가게 */
+    }
+    const touch = () => { try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } };
+    function kb(on){ const s = here(); if(!s || !touch()) return; clearTimeout(L._kb); L._kb = setTimeout(() => { if(!s.isConnected) return; s.classList.toggle('kb', on && document.activeElement === $('l-msg')); try{ WG.fit(); }catch(e){} const b = $('l-log'); if(b) b.scrollTop = 1e6; stage(); }, on ? 60 : 180); }
+    if(window.visualViewport) visualViewport.addEventListener('resize', () => { if(!here()) return; try{ WG.fit(); }catch(e){} const b = $('l-log'); if(b && here().classList.contains('kb')) b.scrollTop = 1e6; });
+    window.addEventListener('resize', () => { if(here()) setTimeout(stage, 60); });
+    let lastAt = 0, lastT = '', lastTA = 0;
+    L.send = async function(){
+        const i = $('l-msg'); if(!i) return; const t = i.value.replace(/\s+/g, ' ').trim().slice(0, CFG.len); if(!t) return;
+        if(CFG.needAtt && !linked() && !WG.ISGM) return drawIn();
+        const id = Online.ensureMyId(), T = Date.now();
+        const mu = num(L.mute[id]); if(mu > now()) return toast(`채팅이 ${Math.ceil((mu - now()) / 60000)}분 동안 멈췄어요`);
+        const why = L.bad(t); if(why) return toast(why);
+        if(L.bad(WG.myName())) return toast('이름을 바꾸면 채팅할 수 있어요');
+        if(T - lastAt < CFG.gap) return toast('조금 천천히 보내 주세요');
+        if(t === lastT && T - lastTA < CFG.same) return toast('같은 말은 잠시 뒤에 보낼 수 있어요');
+        if(!db) return toast('아직 연결하는 중이에요');
+        lastAt = lastTA = T; lastT = t; i.value = '';
+        const v = { n: String(WG.myName()).slice(0, 12), id, t, at: stamp() }; if(WG.ISGM) v.gm = 1;
+        try{ await (v.gm ? gmDb() : db).ref('lounge/chat').push(v); }catch(e){ if(!i.value) i.value = t; lastT = ''; toast('채팅을 보내지 못했어요'); }
+    };
+
+    /* ---------- 작은 창 ---------- */
+    const pop = (h, f) => WG.pop(`<div class="l-pop">${h}</div>`, f || '<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>');
+    L.msgPop = function(k){ const m = L.msgs.find(x => x.k === k); if(!m) return; if(m.id === Online.ensureMyId() && !WG.ISGM) return; act(m.id, m.n, m); };
+    L.whoPop = function(id){ const p = L.on[id]; if(p) act(id, p.n, L.msgs.filter(m => m.id === id).pop()); };
+    function act(id, n, m){
+        const other = id !== Online.ensureMyId();
+        pop(`<h3>${esc(n)}</h3>${m ? `<p class="l-q">${esc(m.t)}</p>` : ''}<div class="l-bt">${other ? `${m ? '<button type="button" class="d" data-a="rep">신고</button>' : ''}<button type="button" data-a="hide">채팅 차단</button>` : ''}
+            ${WG.ISGM ? `${m ? '<button type="button" class="d" data-a="del">글 지우기</button>' : ''}${other ? '<button type="button" class="d" data-a="mute">10분 채팅 정지</button>' : ''}` : ''}</div>`);
+        document.querySelectorAll('#wg-pop [data-a]').forEach(b => { b.onclick = async () => { const a = b.dataset.a; WG.closePop();
+            try{
+                if(a === 'hide'){ const o = block(); o[id] = n; localStorage.setItem('wg_lg_block', JSON.stringify(o)); drawLog(); chat(); toast(n + ' 님 채팅을 차단했어요'); }
+                if(a === 'rep'){ if(L['r' + m.k]) return toast('이미 신고했어요'); await db.ref('lounge/rep').push({ k: m.k, id, n: m.n, t: m.t, by: String(WG.myName()).slice(0, 12), at: stamp() }); L['r' + m.k] = 1; toast('신고했어요'); }
+                if(a === 'del'){ await gmDb().ref('lounge/chat/' + m.k).remove(); toast('글을 지웠어요'); }
+                if(a === 'mute'){ await gmDb().ref('lounge/mute/' + id).set(now() + CFG.mute); toast(n + ' 님 채팅을 10분 멈췄어요'); }
+            }catch(e){ toast('처리하지 못했어요. 다시 눌러 주세요'); } }; });
+    }
+    L.listPop = function(){
+        const P = Object.values(L.on).sort((a, b) => a.n < b.n ? -1 : 1), B = block(), li = (p, x) => `<div class="l-li">${WG.avHTML({ av: p.av, name: p.n })}<span>${esc(p.n)}<small>${p.lv}계급</small></span>${x}</div>`;
+        let r = { level: 1 }; try{ r = myRankInfo(WG.myName()); }catch(e){}
+        pop(`<h3>대기실 ${P.length + 1}명</h3><div class="l-list">${li({ av: WG._avNew, n: WG.myName(), lv: r.level }, '')}${P.map(p => li(p, `<button type="button" data-w="${esc(p.id)}">보기</button>`)).join('')}
+            ${Object.keys(B).map(id => `<div class="l-li"><span>${esc(B[id])}<small>차단함</small></span><button type="button" data-u="${esc(id)}">차단 풀기</button></div>`).join('')}</div>`,
+            `${WG.ISGM ? '<button type="button" class="wg-btn wg-gold" onclick="WG.lounge.repPop()">신고 보기</button>' : ''}<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`);
+        document.querySelectorAll('#wg-pop [data-w]').forEach(b => { b.onclick = () => L.whoPop(b.dataset.w); });
+        document.querySelectorAll('#wg-pop [data-u]').forEach(b => { b.onclick = () => { const o = block(); delete o[b.dataset.u]; localStorage.setItem('wg_lg_block', JSON.stringify(o)); chat(); L.listPop(); }; });
+    };
+    L.repPop = async function(){
+        if(!WG.ISGM || !db) return; let a = []; try{ const s = await gmDb().ref('lounge/rep').limitToLast(30).get(); s.forEach(c => { a.push(Object.assign({ rk: c.key }, c.val())); }); }catch(e){ return toast('불러오지 못했어요'); }
+        a.reverse(); pop(`<h3>신고 ${a.length}건</h3><div class="l-list">${a.map((r, i) => `<div class="l-li"><span>${esc(r.t)}<small>쓴 사람 ${esc(r.n)} · 신고 ${esc(r.by)}</small></span><button type="button" class="d" data-d="${i}">지우기</button></div>`).join('') || '<div class="l-li"><span>신고가 없어요</span></div>'}</div>`);
+        document.querySelectorAll('#wg-pop [data-d]').forEach(b => { b.onclick = async () => { const r = a[b.dataset.d]; try{ if(/^[-\w]+$/.test(r.k || '')) await gmDb().ref('lounge/chat/' + r.k).remove(); await gmDb().ref('lounge/rep/' + r.rk).remove(); L.repPop(); }catch(e){ toast('지우지 못했어요'); } }; });
+    };
+    L.myPop = function(){
+        const n = WG.myName(); let r = { level: 1 }; try{ r = myRankInfo(n); }catch(e){}
+        pop(`<h3>${esc(n)}</h3><div class="l-row"><span>계급</span><b>${r.level}계급</b></div><div class="l-row"><span>전적</span><b id="wg-my-wl">-</b></div><div class="l-row"><span>출석</span><b class="q-att">${WG.attLabel ? WG.attLabel() : '-'}</b></div>
+            <div class="l-bt" style="margin-top:14px"><button type="button" data-m="name">이름 바꾸기</button><button type="button" data-m="bag">분장실</button><button type="button" data-m="gm" class="q-gm">${WG.ISGM ? 'GM 메뉴' : '운영자'}</button><button type="button" data-m="rank">랭킹</button></div>`);
+        try{ WG.loadMyRecord(n); }catch(e){}
+        const F = { name: () => { L.stop(); OnlineUI.W.role = 'lobby'; OnlineUI.wName(); }, bag: () => WG.shopOpen && WG.shopOpen('bag'), gm: () => WG.gmOpen && WG.gmOpen(), rank: () => OnlineUI.renderRanking() };
+        document.querySelectorAll('#wg-pop [data-m]').forEach(b => { b.onclick = () => { WG.closePop(); F[b.dataset.m](); }; });
+    };
+
+    /* ---------- 화면 ---------- */
+    const TH = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
+    const SIDE = { nb: { nm: 'NIGHT BEAT', ic: 'assets/arcade/nb_ic.webp', sub: '노래에 맞춰 치는 리듬게임' }, ys: { nm: '야식골목', ic: 'assets/arcade/ys_ic.webp', sub: '붕어빵 포장마차' }, bt: { nm: '정도 원정대', ic: 'assets/arcade/bt_ic.webp', sub: '내 포켓몬 카드로 배틀' }, so: { nm: '포켓몬 축구', ic: 'assets/arcade/so_ic.webp', sub: '내 카드로 팀 짜서 축구' } };
+    const pic = k => k === 'en' ? 'assets/arcade/arc_wordchain.png' : TH[k] ? 'assets/l2/th_' + k + '.webp' : (SIDE[k] || GAMES[k] || GAMES.word).ic;
+    const nmOf = k => k === 'en' ? '영어 끝말잇기' : k === 'word' ? '끝말잇기' : (SIDE[k] || GAMES[k] || {}).nm || '';
+    const IC = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+    const _lob = WG.renderLobby;
+    WG.renderLobby = function(){
+        if(!WG.myName()) return _lob.apply(this, arguments);
+        /* 예전 첫 화면이 하던 준비(테마·계급·감시 끄기)는 그대로 두고 화면만 새로 그림 */
+        const watch = WG.startLobbyWatch; WG.startLobbyWatch = () => {}; try{ _lob.apply(this, arguments); }finally{ WG.startLobbyWatch = watch; }
+        let rk = { level: 1, badge: '' }; try{ rk = myRankInfo(WG.myName()); }catch(e){}
+        let g = null; try{ if(window.LOOT && LOOT.goldOk) g = LOOT.gold; }catch(e){}
+        Object.keys(slot).forEach(k => delete slot[k]); L.say = {};
+        $('online-content').innerHTML = `<div class="wg-scr wg-b wgQ wgR wgL">
+            <header class="r-top"><h1>끝말 오락실</h1>
+                <button type="button" class="r-ib" onclick="WG.lkOpen && WG.lkOpen()" aria-label="사전">${IC('<path d="M12 6q-4-2.500-8-1.500v13q4-1 8 1.500 4-2.500 8-1.500v-13q-4-1-8 1.500zM12 6v13"/>')}<i>사전</i></button>
+                <button type="button" class="r-ib" onclick="OnlineUI.renderRanking()" aria-label="랭킹"><img src="assets/arcade/md_trophy.png" alt=""><i>랭킹</i></button>
+                <button type="button" class="r-ib q-cardx" onclick="window.JDCX && JDCX.cards()" aria-label="정도 카드"><img src="assets/arcade/arc_cards.png" alt=""><i>카드</i></button>
+                <button type="button" class="r-ib" onclick="WG.sndPop && WG.sndPop()" aria-label="소리">${IC('<path d="M4 9.500h4l5-4v13l-5-4H4z" fill="currentColor"/><path d="M16.500 9.500q2 2.500 0 5M19 7q4 5 0 10"/>')}<i>소리</i></button>
+                <button type="button" class="r-ib" onclick="WG.themePop && WG.themePop()" aria-label="배경 색">${IC('<path d="M12 4a8 8 0 1 0 0 16c2 0 1.500-2 1-3s0-2.500 2-2.500h2.500A2.500 2.500 0 0 0 20 12c0-4.500-3.500-8-8-8z"/><path d="M8 10h.01M12 8h.01M16 10h.01M8 14h.01" stroke-width="3"/>')}<i>색</i></button></header>
+            <section class="l-room"><div class="l-stage" id="l-stage">
+                    <button type="button" class="l-pill l-info" onclick="WG.lounge.myPop()">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}${rk.level}계급${g != null ? `<img src="assets/arcade/shop_gold_coin.png" alt="골드">${Number(g).toLocaleString()}` : ''}</button>
+                    <button type="button" class="l-pill l-cnt" id="wg-online" onclick="WG.lounge.listPop()">대기실 1명</button></div>
+                <div class="l-log" id="l-log" role="log" aria-label="대기실 채팅"><div></div></div><div class="l-in" id="l-in"></div></section>
+            <div class="l-rooms" id="wg-rooms"></div>
+            <div class="r-go"><button type="button" class="r-b y" onclick="WG.solo = false; WG.pickGame()">방 만들기</button><button type="button" class="r-b g" onclick="WG.quickJoin()">바로 입장</button><button type="button" class="r-b b" onclick="WG.codePop()">번호 입장</button></div>
+            <div class="l-tools"><button type="button" onclick="WG.solo = true; WG.pickGame()">${IC('<circle cx="12" cy="8" r="4"/><path d="M5 20q0-6 7-6t7 6"/>')}<b>연습</b></button>
+                <button type="button" onclick="WG.shopOpen && WG.shopOpen('bag')"><img src="assets/arcade/shop_hanger.png" alt=""><b>분장실</b></button>
+                <button type="button" onclick="WG.shopOpen && WG.shopOpen()"><img src="assets/arcade/shop_cart.png" alt=""><b>상점</b></button>
+                <button type="button" onclick="WG.attOpen && WG.attOpen()">${IC('<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>')}<b>출석</b></button></div>
+        </div>`;
+        $('l-log').onclick = e => { const m = e.target.closest('.l-m'); if(m) L.msgPop(m.dataset.k); };
+        WG.filter = 'all'; WG.solo = false; WG.fit(); drawIn(); drawLog(); stage(); WG.drawRooms(); WG.startLobbyWatch();
+    };
+    /* 출석을 연결하거나 끊으면 채팅 칸을 바로 바꿈 */
+    setInterval(() => { const w = $('l-in'); if(!w) return; const ok = !CFG.needAtt || linked() || WG.ISGM; if(ok === !!w.querySelector('.l-att')){ w.innerHTML = ''; drawIn(); } }, 700);
+
+    /* 방 목록: 두 줄로 */
+    const _dr = WG.drawRooms;
+    WG.drawRooms = function(msg){
+        const box = $('wg-rooms'); if(!box || !box.closest('.wgL')) return _dr.apply(this, arguments);
+        const R = (WG.rooms || []).slice().sort((a, b) => (a.s === 'waiting' && a.c < a.x ? 0 : 1) - (b.s === 'waiting' && b.c < b.x ? 0 : 1) || (b.at || 0) - (a.at || 0));
+        let h = R.map(r => { const see = r.s === 'playing' || r.c >= r.x, k = r.g || 'word';
+            return `<button type="button" class="l-r ${see ? 'see' : ''}" onclick="WG.tryJoin('${esc(r.code)}')"><img src="${esc(pic(k))}" alt=""><span><b>${r.l ? '<i class="q-lock"></i>' : ''}<u>${esc(r.t || nmOf(k))}</u></b><small>${esc(r.code)}번 ${esc(nmOf(k))}</small></span><em>${see ? '구경' : `${r.c || 0}/${r.x || 4}`}</em></button>`; }).join('');
+        if(R.length < 4) h += ['word', 'olla', 'omok', 'rk'].filter(k => GAMES[k]).slice(0, 4 - R.length).map(k => `<button type="button" class="l-r new" onclick="WG.solo = false; WG.mkOpen('${k}')"><img src="${esc(pic(k))}" alt=""><span><b><u>${esc(nmOf(k))}</u></b><small>방 열기</small></span></button>`).join('');
+        if(box._h !== h){ box._h = h; box.innerHTML = h; }
+        if(msg) toast(msg);
+    };
+
+    /* ---------- 방 만들기: 게임 그림을 누르면 아래 설정이 바뀜 ---------- */
+    const TAB = [['끝말', ['word', 'en', 'raid', 'wd']], ['퀴즈', ['olla', 'ot', 'bell', 'ox', 'tz', 'cw']], ['보드', ['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'rk', 'tt', 'sc', 'bb']], ['포켓몬', ['pg', 'dl', 'at', 'bt', 'so']], ['파티', ['cm', 'bg', 'ly', 'mf', 'nb', 'ys']]];
+    const has = k => k === 'en' || !!SIDE[k] || !!(GAMES[k] && GAMES[k].ready);
+    const MK = { tab: '전체', top: 0, k: 'word', long: {} };
+    const cur = () => MK.side || (WG._mkWord ? (WG.cr.mode === 'en' ? 'en' : 'word') : (WG.qc || {}).game) || 'word';
+    WG.mkOpen = function(k){
+        WG.stopLobbyWatch(); MK.k = k;
+        if(SIDE[k]){ MK.side = k; return side(k); }
+        MK.side = '';
+        if(k === 'en') WG.cr.mode = 'en'; else if(k === 'word' && WG.cr.mode === 'en') WG.cr.mode = 'shiri';
+        WG.gameSet(k === 'en' ? 'word' : k);
+    };
+    WG.pickGame = function(){ const ov = $('online-ov'); if(ov) ov.classList.remove('has-missions', 'wg3', 'wgraid'); OnlineUI._view = 'home'; try{ WG.applyTheme(); }catch(e){} WG.mkOpen(has(MK.k) ? MK.k : 'word'); };
+    function side(k){
+        const g = SIDE[k]; $('online-content').innerHTML = `<div class="wg-scr wg-a"><header class="wga-head"><button type="button" class="wga-back" aria-label="대기실로"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.500 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1></h1></header>
+            <div class="wga-body"><div class="wgq-hero"><img src="${g.ic}" alt=""><span><b>${esc(g.nm)}</b><small>${esc(g.sub)}</small></span></div></div><div class="wga-foot"><button type="button" class="wga-go" onclick="WG.sideOpen('${k}')">시작</button></div></div>`;
+        dress(); WG.fit();
+    }
+    function dress(){
+        const s = document.querySelector('#online-content>.wg-a'); if(!s || s.querySelector('.mk-pick')) return;
+        const k = cur(), solo = !!WG.solo; MK.k = k; s.classList.add('mk');
+        const h1 = s.querySelector('.wga-head h1'); if(h1) h1.textContent = solo ? '혼자 연습' : '방 만들기';
+        s.querySelector('.wga-back').setAttribute('onclick', 'WG.renderLobby()');
+        s.querySelectorAll('.wght-btn').forEach(b => b.remove());
+        const go = s.querySelector('.wga-go'); if(go && solo && !MK.side) go.textContent = '연습 시작';
+        const body = s.querySelector('.wga-body'); let hero = body.querySelector('.wgq-hero');
+        if(!hero){ body.insertAdjacentHTML('afterbegin', '<div class="wgq-hero"><img alt=""><span><b></b><small></small></span></div>'); hero = body.querySelector('.wgq-hero'); }
+        const sm = hero.querySelector('small'); if(!SIDE[k] && k !== 'word' && k !== 'en') MK.long[k] = sm.textContent;
+        hero.querySelector('img').src = pic(k); hero.querySelector('b').textContent = nmOf(k);
+        sm.textContent = k === 'en' ? '영어 단어로 이어 가기' : (SIDE[k] || GAMES[k]).sub;
+        const how = (k === 'word' || TH[k]) && WG.howto ? () => WG.howto(k) : MK.long[k] ? () => pop(`<h3>${esc(nmOf(k))}</h3><p class="l-q">${esc(MK.long[k])}</p>`) : null;
+        const bt = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mk-how'; b.textContent = t; b.onclick = f; hero.appendChild(b); };
+        if(how) bt('방법', how); if(k === 'raid' && WG.gearOpen) bt('장비', () => WG.gearOpen());
+        const pick = document.createElement('div'); pick.className = 'mk-pick';
+        const grid = () => (MK.tab === '전체' ? [].concat(...TAB.map(t => t[1])) : (TAB.find(t => t[0] === MK.tab) || TAB[0])[1]).filter(has).map(x => `<button type="button" class="mk-g ${x === k ? 'on' : ''}" data-g="${x}" aria-pressed="${x === k}"><img class="${/^(tt|sc|bb)$/.test(x) ? 'fit' : ''}" src="${esc(pic(x))}" alt=""><b>${esc(nmOf(x))}</b></button>`).join('');
+        pick.innerHTML = `<div class="mk-tabs">${['전체'].concat(TAB.map(t => t[0])).map(t => `<button type="button" class="${t === MK.tab ? 'on' : ''}" data-t="${t}">${t}</button>`).join('')}</div><div class="mk-grid">${grid()}</div>`;
+        body.before(pick); const G = pick.querySelector('.mk-grid'); G.scrollTop = MK.top;
+        const on = G.querySelector('.on'); if(on && !MK.keep && (on.offsetTop < G.scrollTop || on.offsetTop + on.offsetHeight > G.scrollTop + G.clientHeight)) G.scrollTop = on.offsetTop - 8;
+        MK.keep = 0; G.onscroll = () => { MK.top = G.scrollTop; };
+        pick.onclick = e => { const g = e.target.closest('[data-g]'), t = e.target.closest('[data-t]');
+            if(t){ MK.tab = t.dataset.t; MK.top = 0; pick.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b === t)); G.innerHTML = grid(); G.scrollTop = 0; }
+            if(g && g.dataset.g !== k){ MK.top = G.scrollTop; MK.keep = 1; WG.mkOpen(g.dataset.g); } };
+    }
+    const _rc = WG.renderCreate; WG.renderCreate = function(){ WG._mkWord = 1; MK.side = ''; const y = keepY(); const r = _rc.apply(this, arguments); dress(); y(); return r; };
+    /* 파티 게임 도우미가 늦게 감싸도 마지막에 꾸미도록, 부를 때마다 맨 바깥에서 처리 */
+    const wrapQ = () => { const f = WG.renderQuizCreate; if(!f || f._mk) return; const w = function(){ WG._mkWord = 0; MK.side = ''; const y = keepY(); const r = f.apply(this, arguments); dress(); y(); return r; }; w._mk = 1; WG.renderQuizCreate = w; };
+    const keepY = () => { const b = document.querySelector('#online-content>.mk .wga-body'), t = b ? b.scrollTop : 0, k = MK.k; return () => { const c = document.querySelector('#online-content>.mk .wga-body'); if(c && k === MK.k) c.scrollTop = t; }; };
+    wrapQ(); [300, 900, 2000].forEach(t => setTimeout(wrapQ, t));
+    if(document.querySelector('#online-ov .wgR')) WG.renderLobby();
+})();
+</script>
+<!-- /LOUNGE -->
 </body></html>
