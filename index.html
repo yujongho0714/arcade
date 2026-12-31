@@ -19865,6 +19865,79 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgQ .q-row{display:flex;justify-content:space-between;align-items:center;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px;color:#d6ecff}
 #online-ov .wgQ .q-row b{font:400 14px 'Black Han Sans';color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
 #online-ov .wgQ .q-wide{width:100%}
+/* ===== [v461] 첫 화면 '다': 방 목록 + 내 캐릭터 (종호 님 12/31 "좋아") ===== */
+#online-ov .wg-b.wgQ.wgR{--r1:#1f6fb2;--r2:#134a7c;--r3:#0c3154;--r4:#2c7cc4;gap:0;padding:0 12px calc(env(safe-area-inset-bottom) + 10px);background:var(--r1)!important;font-family:'Do Hyeon','Jua',sans-serif}
+#online-ov .wgR::before{display:none}
+#online-ov .wgR button{font-family:inherit;color:#fff;padding:0;font-weight:400}
+#online-ov .wgR :is(b,i,em,span,small,p,h1,button){font-family:'Do Hyeon','Jua',sans-serif}
+#online-ov .wgR b{font-weight:400}#online-ov .wgR i,#online-ov .wgR em{font-style:normal}
+#online-ov .wgR .r-top{display:flex;align-items:center;gap:7px;padding:9px 0 0}
+#online-ov .wgR .r-top h1{margin:0;font:400 27px/1.1 'Do Hyeon','Jua',sans-serif;color:#fff;white-space:nowrap}
+#online-ov .wgR .r-on{flex:1;min-width:0;font-size:14px;color:#cfe6fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgR .r-ib{flex:none;width:48px;height:48px;border-radius:10px;background:var(--r2);box-shadow:0 3px 0 var(--r3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px}
+#online-ov .wgR .r-ib svg{width:22px;height:22px;color:#d5eaff}
+#online-ov .wgR button:active{transform:translateY(3px)!important}
+#online-ov .wgR .r-main{flex:1;min-height:0;display:flex;flex-direction:column}
+#online-ov .wgR .r-tabs{display:flex;gap:6px;padding:10px 0 9px}
+#online-ov .wgR .q-tab{flex:1;height:44px;border-radius:9px;background:#175a94;color:#cfe6fa;font-size:17px;box-shadow:none}
+#online-ov .wgR .q-tab.sel{background:#fff;color:var(--r2);box-shadow:none}
+#online-ov .wgR .r-rooms{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;grid-auto-rows:max-content;padding:0 0 6px;scrollbar-width:none}
+#online-ov .wgR .r-rooms::-webkit-scrollbar{display:none}
+#online-ov .wgR .r-room{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 9px 8px 8px;border-radius:12px;background:#f3f7fb;color:#15304c;box-shadow:0 4px 0 #10406c;animation:none;margin-bottom:2px}
+#online-ov .wgR .r-room:active{transform:translateY(3px);box-shadow:0 1px 0 #10406c}
+#online-ov .wgR .r-room.play,#online-ov .wgR .r-room.full{background:#dbe4ed}
+#online-ov .wgR .r-g{flex:none;width:68px;height:68px;object-fit:cover;border-radius:9px}
+#online-ov .wgR .r-mid{flex:1;min-width:0}
+#online-ov .wgR .r-tt{display:flex;align-items:center;gap:5px;font-size:18px;line-height:1.15}
+#online-ov .wgR .r-tt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgR .r-room .q-lock{background-image:linear-gradient(#c78a00,#c78a00)}#online-ov .wgR .r-room .q-lock::before{border-color:#c78a00}
+#online-ov .wgR .r-sub{display:flex;gap:6px;font-size:13px;line-height:1.3;color:#4a6480}
+#online-ov .wgR .r-sub span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#online-ov .wgR .r-sub i{flex:none}
+#online-ov .wgR .r-seats{display:flex;gap:4px;margin-top:4px}
+#online-ov .wgR .r-seat{position:relative;flex:1 1 0;max-width:50px;height:50px;border-radius:8px;border:2px dashed #b4c6d8;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#online-ov .wgR .r-seat.on{border:0;background:#c5dbee}
+#online-ov .wgR .r-seat .q-face{position:absolute;left:0;top:-1px;width:100%;height:42px;object-fit:cover;object-position:50% 12%}
+#online-ov .wgR .r-seat em{position:absolute;left:0;right:0;bottom:0;font-size:12px;letter-spacing:-.6px;line-height:15px;height:15px;text-align:center;color:#fff;background:#1c3f63;white-space:nowrap;overflow:hidden}
+#online-ov .wgR .r-act{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#online-ov .wgR .r-act>b{font-size:16px;color:#15304c}
+#online-ov .wgR .r-act span{width:100%;height:46px;border-radius:9px;background:#1f9d55;box-shadow:0 3px 0 #12693a;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}
+#online-ov .wgR .r-act span.see{background:#74879b;box-shadow:0 3px 0 #4d5e70}
+#online-ov .wgR .r-act small{font-size:12px;color:#5a6d80;min-height:0}#online-ov .wgR .r-act small:empty{display:none}
+#online-ov .wgR .r-msg{padding:26px 10px;text-align:center;font-size:17px;color:#e2f0fc}
+#online-ov .wgR .r-q p{margin:4px 2px 8px;font-size:17px;color:#e2f0fc;text-align:center}
+#online-ov .wgR .r-q>div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#online-ov .wgR .r-q button{border-radius:12px;background:var(--r2);box-shadow:0 4px 0 var(--r3);padding:0 0 7px;margin-bottom:4px}
+#online-ov .wgR .r-q img{display:block;width:100%;aspect-ratio:1/.8;object-fit:cover;margin-bottom:6px}
+#online-ov .wgR .r-q b{font-size:16px;white-space:nowrap}
+#online-ov .wgR .r-go{display:flex;gap:8px;padding:9px 0 14px}
+#online-ov .wgR .r-b{flex:1.15;height:54px;border-radius:12px;font-size:20px}
+#online-ov .wgR .r-b.y{background:#ffc21f;color:#3a2200;box-shadow:0 5px 0 #b87400,inset 0 3px 0 #ffe48f}
+#online-ov .wgR .r-b.g{background:#35b562;box-shadow:0 5px 0 #1b7039,inset 0 3px 0 #8fe0ac}
+#online-ov .wgR .r-b.b{flex:1;background:var(--r4);box-shadow:0 5px 0 var(--r3),inset 0 3px 0 #7dbcf0;font-size:18px}
+#online-ov .wgR .r-low{flex:none;display:flex;flex-direction:column;gap:9px}
+#online-ov .wgR .r-me{display:flex;border-radius:14px;background:var(--r2);overflow:hidden;box-shadow:0 4px 0 var(--r3)}
+#online-ov .wgR .r-av{flex:none;width:122px;min-height:136px;background:#0f3b64;border-radius:0}
+#online-ov .wgR .r-av .wgav-mini{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background-color:transparent!important;background-size:cover}
+#online-ov .wgR .r-av img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:qbreathe 3.2s ease-in-out infinite}
+#online-ov .wgR .r-info{flex:1;min-width:0;padding:8px;display:flex;flex-direction:column;gap:6px}
+#online-ov .wgR .r-nm{display:flex;align-items:center;gap:6px;height:42px;padding:0 8px;border-radius:8px;background:#fff;color:#15304c;font-size:18px}
+#online-ov .wgR .r-nm img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated;flex:none}
+#online-ov .wgR .r-nm b{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgR .r-nm em{flex:none;font-size:14px;color:#3b6a96}
+#online-ov .wgR .r-st{display:flex;align-items:center;gap:5px;padding:0 3px;font-size:14px;color:#a9cbea;white-space:nowrap}
+#online-ov .wgR .r-st b{color:#fff;overflow:hidden;text-overflow:ellipsis}#online-ov .wgR .r-st b:nth-child(2){margin-right:auto}
+#online-ov .wgR .r-two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:50px}
+#online-ov .wgR .r-two button{border-radius:10px;background:var(--r4);box-shadow:0 4px 0 var(--r3);margin-bottom:4px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:5px}
+#online-ov .wgR .r-two img{height:32px;width:32px;object-fit:contain}
+#online-ov .wgR .r-tools{display:flex;gap:6px;padding-bottom:4px}
+#online-ov .wgR .r-tools button{flex:1 1 0;min-width:0;height:58px;border-radius:10px;background:var(--r2);box-shadow:0 4px 0 var(--r3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#online-ov .wgR .r-tools b{font-size:14px;white-space:nowrap;letter-spacing:-.3px}
+#online-ov .wgR .r-tools svg,#online-ov .wgR .r-tools img{height:26px;width:28px;object-fit:contain;color:#cfe6fa}
+@media (max-height:760px) and (orientation:portrait){#online-ov .wgR .r-av{min-height:112px;width:104px}#online-ov .wgR .r-two{min-height:42px}#online-ov .wgR .r-nm{height:36px}#online-ov .wgR .r-tools button{height:50px}#online-ov .wgR .r-go{padding:7px 0 11px}#online-ov .wgR .r-b{height:50px}#online-ov .wgR .r-low{gap:8px}#online-ov .wgR .r-tabs{padding:7px 0}}
+@media (max-height:760px) and (orientation:portrait){#online-ov .wgR .r-q img{aspect-ratio:auto;height:60px;margin-bottom:4px}#online-ov .wgR .r-q p{margin:2px 2px 6px;font-size:15px}}
+@media (max-width:385px){#online-ov .wgR .r-g{width:52px;height:52px}#online-ov .wgR .r-room{gap:8px;padding:8px}#online-ov .wgR .r-act{width:58px}}
+@media (min-width:680px) and (min-height:561px){#online-ov .wgR .r-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}#online-ov .wgR .r-q,#online-ov .wgR .r-msg{grid-column:1/-1}#online-ov .wgR .r-q>div{grid-template-columns:repeat(6,1fr)}}
+@media (max-height:560px) and (orientation:landscape){#online-ov .wg-b.wgQ.wgR{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:auto minmax(0,1fr);column-gap:12px}#online-ov .wgR .r-top{grid-column:1/-1;padding-top:12px}#online-ov .wgR .r-top h1{font-size:22px}#online-ov .wgR .r-ib{height:40px;flex-direction:row;width:auto;padding:0 10px!important;gap:5px;font-size:14px}#online-ov .wgR .r-tabs{padding:7px 0}#online-ov .wgR .q-tab{height:36px}#online-ov .wgR .r-go{padding:6px 0 8px}#online-ov .wgR .r-b{height:44px}#online-ov .wgR .r-low{padding-top:7px;overflow-y:auto;scrollbar-width:none}#online-ov .wgR .r-av{min-height:112px;width:104px}#online-ov .wgR .r-two{min-height:42px}#online-ov .wgR .r-nm{height:36px}#online-ov .wgR .r-tools{flex-wrap:wrap}#online-ov .wgR .r-tools button{flex:1 1 30%;height:50px}#online-ov .wgR .r-q>div{grid-template-columns:repeat(6,1fr)}#online-ov .wgR .r-q b{font-size:13px}}
 /* ===== [v233] 게임 고르기 · 방 만들기 · 대기실도 큐플레이식 ===== */
 html.wgQP #online-ov :is(.wgp,.wg-a){--q1:#0b4a6e;--q2:#1d82b8;--q3:#3aa9dc;background:radial-gradient(120% 60% at 50% 0%,#18b4ea,#0598cf 60%)!important;color:#fff;font-family:'Do Hyeon','Black Han Sans',sans-serif;position:relative;overflow:hidden}
 html.wgQP #online-ov :is(.wgp,.wg-a)::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px);animation:qbg 18s linear infinite;pointer-events:none;z-index:0}
@@ -31218,6 +31291,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
     }, true);
 
     const TABS = [['all', '전체'], ['word', '끝말'], ['quiz', '퀴즈'], ['board', '보드·액션']];
+    const QUICK = ['word', 'olla', 'ox', 'omok', 'blocks', 'rk', 'bell', 'cw', 'tz', 'ot', 'cards', 'mem', 'wd'], L2TH = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
     WG.renderLobby = (function(_old){
         return function(){
             const name = WG.myName();
@@ -31227,41 +31301,44 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
             let rk = { level: 1, badge: '' }; try{ rk = myRankInfo(name); }catch(e){}
             WG.loadMyRecord && WG.loadMyRecord(name);
             WG.filter = WG.filter || 'all';
-            $('online-content').innerHTML = `<div class="wg-scr wg-b wgQ">
-                <header class="q-top">
-                    <h1 class="q-logo">끝말 오락실</h1><span class="q-on" id="wg-online">불러오는 중</span>
-                    <button type="button" class="q-pill" onclick="WG.lkOpen && WG.lkOpen()">사전</button>
-                    <button type="button" class="q-pill" onclick="OnlineUI.renderRanking()">랭킹</button>
-                    <button type="button" class="q-pill q-ic" onclick="WG.themePop && WG.themePop()" aria-label="배경 색">색</button>
+            const IC = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+            const I = { book: IC('<path d="M12 6q-4-2.500-8-1.500v13q4-1 8 1.500 4-2.500 8-1.500v-13q-4-1-8 1.500zM12 6v13"/>'), snd: IC('<path d="M4 9.500h4l5-4v13l-5-4H4z" fill="currentColor"/><path d="M16.500 9.500q2 2.500 0 5M19 7q4 5 0 10"/>'),
+                pal: IC('<path d="M12 4a8 8 0 1 0 0 16c2 0 1.500-2 1-3s0-2.500 2-2.500h2.500A2.500 2.500 0 0 0 20 12c0-4.500-3.500-8-8-8z"/><path d="M8 10h.01M12 8h.01M16 10h.01M8 14h.01" stroke-width="3"/>'), solo: IC('<circle cx="12" cy="8" r="4"/><path d="M5 20q0-6 7-6t7 6"/>'),
+                cal: IC('<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'), gm: IC('<path d="M12 3l7.500 3v5.500c0 4.500-3 7.500-7.500 9.500-4.500-2-7.500-5-7.500-9.500V6z"/><path d="M9 12l2 2 4-4"/>') };
+            $('online-content').innerHTML = `<div class="wg-scr wg-b wgQ wgR">
+                <header class="r-top">
+                    <h1>끝말 오락실</h1><span class="r-on" id="wg-online">불러오는 중</span>
+                    <button type="button" class="r-ib" onclick="WG.lkOpen && WG.lkOpen()" aria-label="사전">${I.book}<i>사전</i></button>
+                    <button type="button" class="r-ib" onclick="WG.themePop && WG.themePop()" aria-label="배경 색">${I.pal}<i>색</i></button>
+                    <button type="button" class="r-ib" onclick="WG.sndPop && WG.sndPop()" aria-label="소리">${I.snd}<i>소리</i></button>
                 </header>
-                <section class="q-frame q-roomsF">
-                    <div class="q-tabs">${TABS.map(t => `<button type="button" class="q-tab ${WG.filter === t[0] ? 'sel' : ''}" data-k="${t[0]}" onclick="WG.setFilter('${t[0]}')">${t[1]}</button>`).join('')}</div>
-                    <div class="q-rooms" id="wg-rooms"></div>
-                    <div class="q-roombar">
-                        <button type="button" class="q-btn q-blue" onclick="WG.pickGame()">방만들기</button>
-                        <button type="button" class="q-btn q-green" onclick="WG.quickJoin()">방 바로가기</button>
+                <section class="r-main">
+                    <div class="r-tabs">${TABS.map(t => `<button type="button" class="q-tab ${WG.filter === t[0] ? 'sel' : ''}" data-k="${t[0]}" onclick="WG.setFilter('${t[0]}')">${t[1]}</button>`).join('')}</div>
+                    <div class="r-rooms" id="wg-rooms"></div>
+                    <div class="r-go">
+                        <button type="button" class="r-b y" onclick="WG.pickGame()">방 만들기</button>
+                        <button type="button" class="r-b g" onclick="WG.quickJoin()">바로 입장</button>
+                        <button type="button" class="r-b b" onclick="WG.codePop()">번호 입장</button>
                     </div>
                 </section>
-                <section class="q-low">
-                    <div class="q-left">
-                        <button type="button" class="q-btn q-blue2" onclick="WG.codePop()">번호로 입장</button>
-                        <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
-                        <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
-                        <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button><button type="button" class="q-btn q-blue2 q-cardx" onclick="window.JDCX && JDCX.cards()">정도 카드</button>
-                        <button type="button" class="q-btn q-blue2 q-gm" onclick="WG.gmOpen && WG.gmOpen()">${WG.ISGM ? 'GM 메뉴' : '운영자'}</button>
-                    </div>
-                    <div class="q-me">
-                        <div class="q-frame q-card">
-                            <button type="button" class="q-av" aria-label="캐릭터 분장실" onclick="WG.shopOpen && WG.shopOpen('bag')">${WG.meAvHTML ? WG.meAvHTML() : ''}</button>
-                            <div class="q-info">
-                                <button type="button" class="q-nm" onclick="OnlineUI.W.role='lobby'; OnlineUI.wName()">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<b>${esc(name)}</b></button>
-                                <div class="q-row"><span>계급</span><b>${rk.level}</b></div>
-                                <div class="q-row"><span>전적</span><b id="wg-my-wl" class="q-wl">-</b></div>
-                                <div class="q-row"><span>출석</span><b class="q-att">${WG.attLabel ? WG.attLabel() : '-'}</b></div>
+                <section class="r-low">
+                    <div class="r-me">
+                        <button type="button" class="r-av" aria-label="캐릭터 분장실" onclick="WG.shopOpen && WG.shopOpen('bag')">${WG.meAvHTML ? WG.meAvHTML() : ''}</button>
+                        <div class="r-info">
+                            <button type="button" class="r-nm" onclick="OnlineUI.W.role='lobby'; OnlineUI.wName()">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<b>${esc(name)}</b><em>${rk.level}계급</em></button>
+                            <div class="r-st"><span>전적</span><b id="wg-my-wl" class="q-wl">-</b><span>출석</span><b class="q-att">${WG.attLabel ? WG.attLabel() : '-'}</b></div>
+                            <div class="r-two">
+                                <button type="button" onclick="WG.shopOpen && WG.shopOpen('bag')"><img src="assets/arcade/shop_hanger.png" alt=""><b>분장실</b></button>
+                                <button type="button" onclick="WG.shopOpen && WG.shopOpen()"><img src="assets/arcade/shop_cart.png" alt=""><b>상점</b></button>
                             </div>
                         </div>
-                        <button type="button" class="q-btn q-blue q-wide" onclick="WG.shopOpen && WG.shopOpen('bag')">캐릭터 분장실</button>
-                        <button type="button" class="q-btn q-green q-wide" onclick="WG.shopOpen && WG.shopOpen()">아이템 쇼핑</button>
+                    </div>
+                    <div class="r-tools">
+                        <button type="button" onclick="WG.solo = true; WG.pickGame()">${I.solo}<b>혼자 연습</b></button>
+                        <button type="button" onclick="WG.attOpen && WG.attOpen()">${I.cal}<b>출석 연결</b></button>
+                        <button type="button" class="q-cardx" onclick="window.JDCX && JDCX.cards()"><img src="assets/arcade/arc_cards.png" alt=""><b>정도 카드</b></button>
+                        <button type="button" onclick="OnlineUI.renderRanking()"><img src="assets/arcade/md_trophy.png" alt=""><b>랭킹</b></button>
+                        <button type="button" onclick="WG.gmOpen && WG.gmOpen()">${I.gm}<b class="q-gm">${WG.ISGM ? 'GM 메뉴' : '운영자'}</b></button>
                     </div>
                 </section>
             </div>`;
@@ -31283,22 +31360,27 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
         const cnt = $('wg-online'); if(cnt){ const ppl = rooms.reduce((a, r) => a + (r.c || 0) + (r.sp || 0), 0); cnt.textContent = `방 ${rooms.length} · ${ppl}명`; }
         const seats = (r) => { const n = Math.max(2, Math.min(6, r.x || 4)), ps = r.ps || [];
             return Array.from({ length: n }, (_, k) => { const p = ps[k];
-                if(p) return `<span class="q-seat on">${(p.av || p.cpu) && WG.avHTML ? WG.avHTML(p, 'q-face') : '<i class="q-who"></i>'}<em>${esc(p.n)}</em></span>`;
-                if(k < (r.c || 0)) return `<span class="q-seat on"><i class="q-who"></i></span>`;
-                return `<span class="q-seat"><i class="q-empty">EMPTY</i></span>`; }).join(''); };
-        const empty = (i) => `<div class="q-room q-blank" style="animation-delay:${i * .07}s"><div class="q-rh"><span class="q-no">${String(i + 1).padStart(3, '0')}</span><span class="q-tt">빈 방</span></div><div class="q-seats">${Array.from({ length: 6 }, () => '<span class="q-seat"><i class="q-empty">EMPTY</i></span>').join('')}<button type="button" class="q-btn q-blue q-mk" onclick="event.stopPropagation(); WG.pickGame()">방만들기</button></div></div>`;
-        if(msg){ box.innerHTML = `<div class="q-msg">${esc(msg)}</div>` + [0, 1].map(empty).join(''); return; }
-        let html = list.map((r, i) => {
-            const GM = (window.WG_GAMES || {})[r.g || 'word'];
-            const playing = r.s === 'playing', full = (r.c || 0) >= (r.x || 4);
+                if(p) return `<span class="r-seat on">${(p.av || p.cpu) && WG.avHTML ? WG.avHTML(p, 'q-face') : '<i class="q-who"></i>'}<em>${esc(p.n)}</em></span>`;
+                if(k < (r.c || 0)) return `<span class="r-seat on"><i class="q-who"></i></span>`;
+                return '<span class="r-seat"></span>'; }).join(''); };
+        const GMS = window.WG_GAMES || {}, th = k => { const e = L2TH[k] ? 'assets/l2/th_' + k + '.webp' : (GMS[k] || {}).ic; return e || 'assets/arcade/arc_wordchain.png'; };
+        /* 방이 없거나 적을 때: 게임 그림을 눌러 바로 방 열기 */
+        const quick = () => { const ks = QUICK.filter(k => GMS[k] && GMS[k].ready && (WG.filter === 'all' || GMS[k].cat === WG.filter)).slice(0, list.length ? 3 : 6);
+            return ks.length ? `<div class="r-q"><p>${list.length ? '새 방 열기' : '아직 열린 방이 없어요. 하나 열어 볼까요?'}</p><div>${ks.map(k => `<button type="button" onclick="WG.solo = false; WG.stopLobbyWatch(); WG.gameSet('${k}')"><img src="${esc(th(k))}" alt=""><b>${esc(GMS[k].nm.replace('끝말잇기 대전', '끝말잇기'))}</b></button>`).join('')}</div></div>` : ''; };
+        const put = h => { if(box._h === h && box.firstChild) return; box._h = h; box.innerHTML = h; };   /* 바뀐 게 없으면 다시 그리지 않음(깜빡임 방지) */
+        if(msg){ put(`<div class="r-msg">${esc(msg)}</div>`); return; }
+        const html = list.map((r) => {
+            const k = r.g || 'word', GM = GMS[k];
+            const playing = r.s === 'playing', full = (r.c || 0) >= (r.x || 4), see = playing || full;
             const nm = (r.g && r.g !== 'word' && GM) ? GM.nm : (typeof ONLINE_MODE_LABEL !== 'undefined' && ONLINE_MODE_LABEL[r.m] || '끝말잇기').replace(' · 모든 단어', '');
-            return `<div class="q-room ${playing ? 'play' : ''} ${full ? 'full' : ''}" style="animation-delay:${i * .07}s" onclick="WG.tryJoin('${esc(r.code)}')">
-                <div class="q-rh"><span class="q-no">${esc(r.code)}</span><span class="q-tt">${r.l ? '<i class="q-lock"></i>' : ''}${esc(r.t)}</span><span class="q-st">${playing ? '게임 중' : full ? '꽉 참' : '대기'}</span></div>
-                <div class="q-sub">${GM && GM.ic ? `<img src="${esc(GM.ic)}" alt="">` : ''}<span>${esc(nm)}${r.qn ? ' · ' + r.qn + '문제' : ''}</span><b>${r.c || 0}/${r.x || 4}</b></div>
-                <div class="q-seats">${seats(r)}</div></div>`;
-        }).join('');
-        for(let i = list.length; i < 3; i++) html += empty(i);
-        box.innerHTML = html;
+            return `<div class="q-room r-room ${playing ? 'play' : ''} ${full ? 'full' : ''}" role="button" tabindex="0" onclick="WG.tryJoin('${esc(r.code)}')">
+                <img class="r-g" src="${esc(th(k))}" alt="">
+                <div class="r-mid"><div class="r-tt">${r.l ? '<i class="q-lock"></i>' : ''}<b>${esc(r.t || nm)}</b></div>
+                    <div class="r-sub"><span>${esc(nm)}${r.qn ? ' · ' + r.qn + '문제' : ''}</span><i>${esc(r.code)}번</i></div>
+                    <div class="r-seats">${seats(r)}</div></div>
+                <div class="r-act"><b>${r.c || 0}/${r.x || 4}</b><span class="${see ? 'see' : ''}">${see ? '구경' : '입장'}</span><small>${playing ? '게임 중' : full ? '꽉 참' : ''}</small></div></div>`;
+        }).join('') + (list.length < 3 ? quick() : '');
+        put(html || '<div class="r-msg">이 분류에는 열린 방이 없어요</div>');
         if(WG.avSrcRefresh) try{ WG.avSrcRefresh(); }catch(e){}
     };
 })();
