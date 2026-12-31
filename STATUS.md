@@ -84,6 +84,11 @@
 - 화면 문구·디자인은 AI 티·이모지 금지
 
 
+## v466 두 번째 묶음 28개, 갸름한 얼굴형 (2027-01-01, 아직 배포 전)
+- 얼굴 f107~f110 은 턱이 갸름한 새 얼굴형. 턱 옆에 비는 칸은 avCompose5 가 옆 머리색으로 메움. 얼굴 f111~f114, 머리 h105~h108, 옷 c104~c111, 머리핀 wing chick bfly gem, 손 candy pizza lens fan
+- 얼굴 f51~f106 에 묻어 있던 검은 옷깃 조각을 지움(55개)
+- 시험: 아바타 34개, 대기실 32개 통과. 새 얼굴형 x 머리, 모자, 염색, 피부색, 렌즈, 안경 20조합 눈으로 확인. GPT 검수 3개 고침. 진짜 폰은 확인 못 함
+
 ## v466 아바타 물건 32개 더 (2027-01-01, 아직 배포 전)
 - 머리 h101~h104, 옷 c100~c103, 머리띠 devil tiara ribbon cake, 안경 swim cinema flower pixel, 등 ice surf rainbow brush, 손 trophy bung pinwheel book, 펫 panda foxy duck slime, 효과 snow butterfly gold fire
 - 시험: 가짜 서버로 아바타 38개, 대기실 32개 통과. 모자 40조합 눈으로 확인. GPT 검수 2개(바람개비, 무지개) 고침. 진짜 폰은 확인 못 함
