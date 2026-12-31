@@ -84,6 +84,11 @@
 - 화면 문구·디자인은 AI 티·이모지 금지
 
 
+## v466 아바타 물건 32개 더 (2027-01-01, 아직 배포 전)
+- 머리 h101~h104, 옷 c100~c103, 머리띠 devil tiara ribbon cake, 안경 swim cinema flower pixel, 등 ice surf rainbow brush, 손 trophy bung pinwheel book, 펫 panda foxy duck slime, 효과 snow butterfly gold fire
+- 시험: 가짜 서버로 아바타 38개, 대기실 32개 통과. 모자 40조합 눈으로 확인. GPT 검수 2개(바람개비, 무지개) 고침. 진짜 폰은 확인 못 함
+- v465 배포 확인: 실제 주소에서 새 그림 185장 200, sw v465
+
 ## v465 두 번째 묶음 32개, 새 칸 "효과" (2026-12-31, 아래 v465와 함께 배포)
 - 얼굴 f103~f106, 머리 h97~h100, 옷 c92~c99, 등 phoenix teddy guitar moon, 손 mic bouquet ice pencil, 펫 hedgehog pengu hamster ghost, 새 칸 p_fx: sakura heart note star(전신에서만 보임, px 값 [4]의 11번째).
 - body_f 의 목 위 3줄이 비어 있던 것을 body_m 목으로 채움(예전부터 있던 흠).
