@@ -84,6 +84,12 @@
 - 화면 문구·디자인은 AI 티·이모지 금지
 
 
+## v465 아바타 새 물건 32개, 새 칸 "손"과 "펫" (2026-12-31)
+- 종호 님 22:24 "응 더다양하게". 제미나이로 뽑음(0원)
+- 얼굴 f99~f102, 머리 h89~h96, 옷 c88~c91, 머리띠 tophat·party·alien·nest, 손(p_hand) star·lolli·sword·balloon, 펫(p_pet) corgi·kitty·redpanda·seal·tiger·drake·robot·rabbit
+- 손은 hand_, 펫은 pet_ 그림으로 맨 앞에 그림. 펫은 발이 보이는 전신(full)에서만 나옴. 상점 펫 칸은 전신 미리보기
+- px 다섯째 묶음의 9번째가 손, 10번째가 펫
+
 ## v464 아바타 새 물건 59개 (2026-12-31)
 - 종호 님 21:00 "이제 아바타 더 뽑자 머리 모자 악세사리 옷 등". 제미나이로 뽑음(0원)
 - 머리 h77~h80, 옷 c76~c79(정도 도복 = 노란 상의 검정 바지), 모자 sheep·penguin·wizard·chef, 머리띠 crown·cat·bunny·phone(모자 칸, 머리 그림은 그대로), 새 칸 p_back(등) bag·bat·cape·angel

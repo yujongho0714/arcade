@@ -28886,7 +28886,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     function kickPx(av){
         if(RUN[av]) return;
         RUN[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return paint(av, TRANSP); }
-            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '', p_hat: (a[4] || [])[4] || '', p_gls: (a[4] || [])[5] || '', p_pin: (a[4] || [])[6] || '', p_back: (a[4] || [])[7] || '' } }, 146);
+            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '', p_hat: (a[4] || [])[4] || '', p_gls: (a[4] || [])[5] || '', p_pin: (a[4] || [])[6] || '', p_back: (a[4] || [])[7] || '', p_hand: (a[4] || [])[8] || '', p_pet: (a[4] || [])[9] || '' } }, 146);
             paint(av, c.toDataURL('image/png')); })().catch(() => { RUN[av] = null; });
     }
     WG.avSrc = function(av){
@@ -28900,7 +28900,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.avFullSrc = function(av){
         if(RESF[av]) return RESF[av];
         if(!RUNF[av]) RUNF[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return; }
-            const c = await WG.avCompose5({ g: a[0] === 'f' ? 'f' : 'm', full: 1, eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '', p_hat: (a[4] || [])[4] || '', p_gls: (a[4] || [])[5] || '', p_pin: (a[4] || [])[6] || '', p_back: (a[4] || [])[7] || '' } });
+            const c = await WG.avCompose5({ g: a[0] === 'f' ? 'f' : 'm', full: 1, eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '', p_hat: (a[4] || [])[4] || '', p_gls: (a[4] || [])[5] || '', p_pin: (a[4] || [])[6] || '', p_back: (a[4] || [])[7] || '', p_hand: (a[4] || [])[8] || '', p_pet: (a[4] || [])[9] || '' } });
             const url = c.toDataURL('image/png'); RESF[av] = url;
             document.querySelectorAll('img[data-avf]').forEach(im => { if(im.dataset.avf === av) im.src = url; });
         })().catch(() => { RUNF[av] = null; });
@@ -29157,6 +29157,10 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_f96', 'p_face', '', 'f96', { nm: '빵 터진 얼굴', g: 'r' }],
         ['p_f97', 'p_face', '', 'f97', { nm: '금화 눈', g: 'e' }],
         ['p_f98', 'p_face', '', 'f98', { nm: '달빛 눈', g: 'l' }],
+        ['p_f99', 'p_face', '', 'f99', { nm: '토끼 분장', g: 'r' }],
+        ['p_f100', 'p_face', '', 'f100', { nm: '볼 빵빵 삐짐', g: 'r' }],
+        ['p_f101', 'p_face', '', 'f101', { nm: '하트 스티커 윙크', g: 'e' }],
+        ['p_f102', 'p_face', '', 'f102', { nm: '냠냠 얼굴', g: 'r' }],
         ['p_h1', 'p_hair', '', 'h1', { nm: '검정 투블럭', g: 'n', free: 1 }],
         ['p_h2', 'p_hair', '', 'h2', { nm: '밤색 긴 생머리', g: 'n', free: 1 }],
         ['p_h3', 'p_hair', '', 'h3', { nm: '바람머리', g: 'e' }],
@@ -29245,6 +29249,14 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_h86', 'p_hair', '', 'h86', { nm: '아이돌 가르마', g: 'r' }],
         ['p_h87', 'p_hair', '', 'h87', { nm: '얼음 수정 머리', g: 'e' }],
         ['p_h88', 'p_hair', '', 'h88', { nm: '딸기우유 리본 머리', g: 'e' }],
+        ['p_h89', 'p_hair', '', 'h89', { nm: '보라 울프컷', g: 'e' }],
+        ['p_h90', 'p_hair', '', 'h90', { nm: '드레드 업 머리', g: 'e' }],
+        ['p_h91', 'p_hair', '', 'h91', { nm: '선비 상투', g: 'r' }],
+        ['p_h92', 'p_hair', '', 'h92', { nm: '반반 곱슬', g: 'l' }],
+        ['p_h93', 'p_hair', '', 'h93', { nm: '금발 롤 양갈래', g: 'l' }],
+        ['p_h94', 'p_hair', '', 'h94', { nm: '시크릿 블루 단발', g: 'e' }],
+        ['p_h95', 'p_hair', '', 'h95', { nm: '라벤더 버블 땋기', g: 'e' }],
+        ['p_h96', 'p_hair', '', 'h96', { nm: '해바라기 웨이브', g: 'r' }],
         ['p_c4', 'p_cloth', '', 'c4', { nm: '교복 블레이저', g: 'r' }],
         ['p_c5', 'p_cloth', '', 'c5', { nm: '세일러 교복', g: 'r' }],
         ['p_c6', 'p_cloth', '', 'c6', { nm: '민트 후드티', g: 'n' }],
@@ -29329,6 +29341,10 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_c85', 'p_cloth', '', 'c85', { nm: '딸기 원피스', g: 'r' }],
         ['p_c86', 'p_cloth', '', 'c86', { nm: '은빛 무대 의상', g: 'e' }],
         ['p_c87', 'p_cloth', '', 'c87', { nm: '아기 펭귄 잠옷', g: 'r' }],
+        ['p_c88', 'p_cloth', '', 'c88', { nm: '화랑 무사복', g: 'l' }],
+        ['p_c89', 'p_cloth', '', 'c89', { nm: '발레 튀튀', g: 'e' }],
+        ['p_c90', 'p_cloth', '', 'c90', { nm: '우파루파 잠옷', g: 'r' }],
+        ['p_c91', 'p_cloth', '', 'c91', { nm: '마술사 턱시도', g: 'e' }],
         ['p_c1', 'p_cloth', '', 'c1', { nm: '흰 도복', g: 'n', free: 1 }],
         ['p_c2', 'p_cloth', '', 'c2', { nm: '보라 마법사 코트', g: 'e' }],
         ['p_c3', 'p_cloth', '', 'c3', { nm: '남색 선장 재킷', g: 'e' }]);
@@ -29350,11 +29366,14 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
       const LB = {}; LENSC.forEach(c => { LB[c.id] = c.spec; });
       ODD.forEach(([id, nm, g, a, b]) => add2('p_odd', { id, nm, g, sl: LB[a], sr: LB[b] }));
       /* [v460] 모자: hat_<k>.png + 모자에 맞춰 옮긴 머리 hair_<머리>__<k>.png (assets/arcade/px) */
-      [['p_hat_cap', 'cap', '별 야구 모자', 'r'], ['p_hat_beanie', 'beanie', '방울 비니', 'r'], ['p_hat_bucket', 'bucket', '별 벙거지', 'r'], ['p_hat_chick', 'chick', '병아리 비니', 'r'], ['p_hat_bear', 'bear', '아기곰 비니', 'e'], ['p_hat_santa', 'santa', '산타 모자', 'e'], ['p_hat_sheep', 'sheep', '아기 양 비니', 'e'], ['p_hat_penguin', 'penguin', '펭귄 비니', 'r'], ['p_hat_wizard', 'wizard', '마법사 모자', 'e'], ['p_hat_chef', 'chef', '요리사 모자', 'r'], ['p_hat_cat', 'cat', '고양이 귀', 'r'], ['p_hat_bunny', 'bunny', '토끼 귀', 'r'], ['p_hat_phone', 'phone', '게이밍 헤드폰', 'e'], ['p_hat_crown', 'crown', '황금 왕관', 'l'], ['p_hat_halo', 'halo', '천사 링', 'e'], ['p_hat_rose', 'rose', '장미 화관', 'r'], ['p_hat_foxear', 'foxear', '여우 귀', 'r'], ['p_hat_uni', 'uni', '유니콘 뿔', 'e']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_hat', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
+      [['p_hat_cap', 'cap', '별 야구 모자', 'r'], ['p_hat_beanie', 'beanie', '방울 비니', 'r'], ['p_hat_bucket', 'bucket', '별 벙거지', 'r'], ['p_hat_chick', 'chick', '병아리 비니', 'r'], ['p_hat_bear', 'bear', '아기곰 비니', 'e'], ['p_hat_santa', 'santa', '산타 모자', 'e'], ['p_hat_sheep', 'sheep', '아기 양 비니', 'e'], ['p_hat_penguin', 'penguin', '펭귄 비니', 'r'], ['p_hat_wizard', 'wizard', '마법사 모자', 'e'], ['p_hat_chef', 'chef', '요리사 모자', 'r'], ['p_hat_cat', 'cat', '고양이 귀', 'r'], ['p_hat_bunny', 'bunny', '토끼 귀', 'r'], ['p_hat_phone', 'phone', '게이밍 헤드폰', 'e'], ['p_hat_crown', 'crown', '황금 왕관', 'l'], ['p_hat_halo', 'halo', '천사 링', 'e'], ['p_hat_rose', 'rose', '장미 화관', 'r'], ['p_hat_foxear', 'foxear', '여우 귀', 'r'], ['p_hat_uni', 'uni', '유니콘 뿔', 'e'], ['p_hat_tophat', 'tophat', '꼬마 실크햇', 'e'], ['p_hat_party', 'party', '생일 고깔', 'r'], ['p_hat_alien', 'alien', '외계인 더듬이', 'r'], ['p_hat_nest', 'nest', '병아리 둥지', 'l']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_hat', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
       /* [v462] 안경(glsf_ 앞, glsb_ 다리는 머리 뒤) · 머리핀(pin_) */
       [['p_gls_black', 'black', '선글라스', 'r'], ['p_gls_swirl', 'swirl', '뱅글이 안경', 'r'], ['p_gls_heart', 'heart', '하트 안경', 'e'], ['p_gls_star', 'star', '별 안경', 'e'], ['p_gls_visor', 'visor', '사이버 바이저', 'e'], ['p_gls_gold', 'gold', '금테 안경', 'r'], ['p_gls_patch', 'patch', '별 안대', 'r'], ['p_gls_sunset', 'sunset', '노을 선글라스', 'e']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_gls', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
       /* [v464] 등: back_ 는 몸 뒤, backf_ 는 어깨끈처럼 옷 위 */
       [['p_back_bag', 'bag', '하늘 책가방', 'r'], ['p_back_bat', 'bat', '박쥐 날개', 'e'], ['p_back_cape', 'cape', '히어로 망토', 'e'], ['p_back_angel', 'angel', '천사 날개', 'l'], ['p_back_fairy', 'fairy', '나비 날개', 'l'], ['p_back_jet', 'jet', '로켓 배낭', 'e'], ['p_back_dragon', 'dragon', '용 날개', 'l'], ['p_back_fox', 'fox', '여우 꼬리', 'l']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_back', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
+      /* [v465] 손: 왼쪽 주먹에 쥔 물건 / 펫: 발 옆에 앉음 */
+      [['p_hand_lolli', 'lolli', '왕 막대사탕', 'r'], ['p_hand_star', 'star', '별빛 마법봉', 'e'], ['p_hand_sword', 'sword', '기사 장난감 검', 'e'], ['p_hand_balloon', 'balloon', '풍선 다발', 'r']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_hand', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
+      [['p_pet_corgi', 'corgi', '아기 코기', 'e'], ['p_pet_kitty', 'kitty', '까만 고양이', 'e'], ['p_pet_rabbit', 'rabbit', '하얀 토끼', 'e'], ['p_pet_redpanda', 'redpanda', '레서판다', 'e'], ['p_pet_seal', 'seal', '아기 물범', 'e'], ['p_pet_tiger', 'tiger', '아기 호랑이', 'l'], ['p_pet_robot', 'robot', '꼬마 로봇', 'l'], ['p_pet_drake', 'drake', '아기 용', 'l']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_pet', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
       [['p_pin_berry', 'berry', '딸기 핀', 'r'], ['p_pin_flower', 'flower', '벚꽃 핀', 'r'], ['p_pin_star', 'star', '별 핀', 'r'], ['p_pin_ribbon', 'ribbon', '땡땡이 리본', 'e']].forEach(([id, k, nm, g]) => { const it = { id, slot: 'p_pin', k, nm, g, free: 0, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; }); }
     const NVREADY = {}; ['n_mfaceb', 'n_ffaceb', 'n_cldbm', 'n_cldbf', 'n_hm1', 'n_hm8', 'n_hf0', 'n_mface0', 'n_mface5', 'n_mface7', 'n_fface0', 'n_cl0', 'n_cl27', 'n_cl32', 'n_hmsp', 'n_hfbr', 'n_mfacebd', 'n_ffacevi', 'n_clzip', 'n_clcar', 'n_cap1', 'n_hood1', 'n_hm0', 'n_hm2', 'n_hm3', 'n_hm4', 'n_hm5', 'n_hm6', 'n_hm7', 'n_hf1'].forEach(k => { NVREADY[k] = 1; });   /* 그림 다 된 것만 상점에 보임 */
     WG.avNVREADY = NVREADY;
@@ -29489,10 +29508,11 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(!look.noface) L.push('face_' + (kOf5(e.p_face, 'p_face') || kOf5(D.p_face, 'p_face')));
         const hk = kOf5(e.p_hat, 'p_hat'), gk = kOf5(e.p_gls, 'p_gls'), nk = kOf5(e.p_pin, 'p_pin');
         if(gk) L.push('glsb_' + gk);
-        if(!look.nohair) L.push('hair_' + (kOf5(e.p_hair, 'p_hair') || kOf5(D.p_hair, 'p_hair')) + (hk && !/^(crown|cat|bunny|phone|halo|rose|foxear|uni)$/.test(hk) ? '__' + hk : ''));   /* 왕관·귀·헤드폰은 머리를 그대로 두고 위에 얹음 */
+        if(!look.nohair) L.push('hair_' + (kOf5(e.p_hair, 'p_hair') || kOf5(D.p_hair, 'p_hair')) + (hk && !/^(crown|cat|bunny|phone|halo|rose|foxear|uni|tophat|party|alien|nest)$/.test(hk) ? '__' + hk : ''));   /* 왕관·귀·헤드폰은 머리를 그대로 두고 위에 얹음 */
         if(gk) L.push('glsf_' + gk);
         if(hk) L.push('hat_' + hk);
         if(nk) L.push('pin_' + nk);
+        { const h1 = kOf5(e.p_hand, 'p_hand'), pt = kOf5(e.p_pet, 'p_pet'); if(h1) L.push('hand_' + h1); if(pt && look.full) L.push('pet_' + pt); }   /* [v465] 펫은 발이 보이는 전신에서만 */
         if(bk) L.unshift('back_' + bk);
         if(hk === 'bucket' || hk === 'wizard') L.unshift('hatb_' + hk);   /* 챙이 넓은 모자: 챙 안쪽 그늘은 머리 뒤에 */
         const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -29613,7 +29633,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             let u;
             if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]);
                 if(WG.QP && WG.QP.ok){ try{ const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed(u, o.toDataURL('image/png')); }catch(e){} } }   /* [v223] 내 종이인형은 내 기기에서 바로 그려 둠 */
-            else if(S.eq.v5){ u = 'px:' + JSON.stringify([S.g, S.eq.p_face || '', S.eq.p_hair || '', S.eq.p_cloth || ''].concat(S.eq.p_dye || S.eq.p_lens || S.eq.p_odd || S.eq.p_skin || S.eq.p_hat || S.eq.p_gls || S.eq.p_pin || S.eq.p_back ? [[S.eq.p_dye || '', S.eq.p_lens || '', S.eq.p_odd || '', S.eq.p_skin || ''].concat(S.eq.p_back ? [S.eq.p_hat || '', S.eq.p_gls || '', S.eq.p_pin || '', S.eq.p_back] : S.eq.p_gls || S.eq.p_pin ? [S.eq.p_hat || '', S.eq.p_gls || '', S.eq.p_pin || ''] : S.eq.p_hat ? [S.eq.p_hat] : [])] : []));   /* [v296] 번호만 보내고 각자 그림 */
+            else if(S.eq.v5){ u = 'px:' + JSON.stringify([S.g, S.eq.p_face || '', S.eq.p_hair || '', S.eq.p_cloth || ''].concat(S.eq.p_dye || S.eq.p_lens || S.eq.p_odd || S.eq.p_skin || S.eq.p_hat || S.eq.p_gls || S.eq.p_pin || S.eq.p_back || S.eq.p_hand || S.eq.p_pet ? [[S.eq.p_dye || '', S.eq.p_lens || '', S.eq.p_odd || '', S.eq.p_skin || ''].concat(S.eq.p_hand || S.eq.p_pet ? [S.eq.p_hat || '', S.eq.p_gls || '', S.eq.p_pin || '', S.eq.p_back || '', S.eq.p_hand || '', S.eq.p_pet || ''] : S.eq.p_back ? [S.eq.p_hat || '', S.eq.p_gls || '', S.eq.p_pin || '', S.eq.p_back] : S.eq.p_gls || S.eq.p_pin ? [S.eq.p_hat || '', S.eq.p_gls || '', S.eq.p_pin || ''] : S.eq.p_hat ? [S.eq.p_hat] : [])] : []));   /* [v296] 번호만 보내고 각자 그림 */
                 const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed && WG.avSrcSeed(u, o.toDataURL('image/png')); }
             else { const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); u = o.toDataURL('image/png'); }
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
@@ -29808,18 +29828,18 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_hat', 'p_gls', 'p_pin', 'p_back', 'p_cloth', 'p_dye', 'p_lens', 'p_odd', 'p_skin']], ['bg', '배경·카드', ['bg', 'desk', 'cfr', 'bt']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['ds', 'fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_hat', 'p_gls', 'p_pin', 'p_back', 'p_hand', 'p_pet', 'p_cloth', 'p_dye', 'p_lens', 'p_odd', 'p_skin']], ['bg', '배경·카드', ['bg', 'desk', 'cfr', 'bt']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['ds', 'fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
-    Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_hat: '모자', p_gls: '안경', p_pin: '머리핀', p_back: '등', p_cloth: '옷', p_dye: '염색', p_lens: '렌즈', p_odd: '오드아이', p_skin: '피부색', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
+    Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_hat: '모자', p_gls: '안경', p_pin: '머리핀', p_back: '등', p_hand: '손', p_pet: '펫', p_cloth: '옷', p_dye: '염색', p_lens: '렌즈', p_odd: '오드아이', p_skin: '피부색', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
-    const NEW1 = {}; 'p_h77 p_h78 p_h79 p_h80 p_hat_sheep p_hat_penguin p_hat_wizard p_hat_chef p_hat_cat p_hat_bunny p_hat_phone p_hat_crown p_back_bag p_back_bat p_back_cape p_back_angel p_c76 p_c77 p_c78 p_c79 p_f87 p_f88 p_f89 p_f91 p_f92 p_f93 p_f94 p_f95 p_f96 p_f97 p_f98 p_h81 p_h82 p_h83 p_h84 p_h85 p_h86 p_h87 p_h88 p_c80 p_c81 p_c82 p_c83 p_c84 p_c85 p_c86 p_c87 p_hat_halo p_hat_rose p_hat_foxear p_hat_uni p_gls_visor p_gls_gold p_gls_patch p_gls_sunset p_back_fairy p_back_jet p_back_dragon p_back_fox'.split(' ').forEach(k => { NEW1[k] = 1; });   /* [v464] 새 물건은 앞쪽에 NEW */
+    const NEW1 = {}; 'p_h77 p_h78 p_h79 p_h80 p_hat_sheep p_hat_penguin p_hat_wizard p_hat_chef p_hat_cat p_hat_bunny p_hat_phone p_hat_crown p_back_bag p_back_bat p_back_cape p_back_angel p_c76 p_c77 p_c78 p_c79 p_f87 p_f88 p_f89 p_f91 p_f92 p_f93 p_f94 p_f95 p_f96 p_f97 p_f98 p_h81 p_h82 p_h83 p_h84 p_h85 p_h86 p_h87 p_h88 p_c80 p_c81 p_c82 p_c83 p_c84 p_c85 p_c86 p_c87 p_hat_halo p_hat_rose p_hat_foxear p_hat_uni p_gls_visor p_gls_gold p_gls_patch p_gls_sunset p_back_fairy p_back_jet p_back_dragon p_back_fox'.split(' ').forEach(k => { NEW1[k] = 1.5; }); 'p_f99 p_f100 p_f101 p_f102 p_h89 p_h90 p_h91 p_h92 p_h93 p_h94 p_h95 p_h96 p_c88 p_c89 p_c90 p_c91 p_hat_tophat p_hat_party p_hat_alien p_hat_nest p_hand_star p_hand_lolli p_hand_sword p_hand_balloon p_pet_corgi p_pet_kitty p_pet_redpanda p_pet_seal p_pet_tiger p_pet_drake p_pet_robot p_pet_rabbit'.split(' ').forEach(k => { NEW1[k] = 1; });   /* [v465] 이번 것이 맨 앞, 그다음 v464 */   /* [v464] 새 물건은 앞쪽에 NEW */
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
     WG.shopPage = d => { SH.page = Math.max(0, (SH.page || 0) + d); WG.shopDraw(); };
     WG.shopTry = function(){ const sel = SH.sel && BY[SH.sel]; if(!sel) return; if(SH.try && SH.try[sel.slot] === sel.id){ delete SH.try[sel.slot]; } else { SH.try = Object.assign({}, SH.try || {}); SH.try[sel.slot] = sel.id; } WG.shopDraw(); };
     WG.shopDraw = async function(){
         const o = $('wgav-shop'); if(!o) return;
         let list = I.filter(it => it.slot === SH.slot && (!it.only || it.only === S.g) && (!/^n_/.test(it.slot) || NVREADY[it.id]) && (SH.tab !== 'bag' || has(it.id)));
-        if(SH.tab !== 'bag'){ const sv = list.map((it, i) => [onSale(it) ? 0 : NEW1[it.id] ? 1 : 2, i, it]); sv.sort((x, y) => x[0] - y[0] || x[1] - y[1]); sv.forEach((v, i) => { list[i] = v[2]; }); }
+        if(SH.tab !== 'bag'){ const sv = list.map((it, i) => [onSale(it) ? 0 : NEW1[it.id] || 2, i, it]); sv.sort((x, y) => x[0] - y[0] || x[1] - y[1]); sv.forEach((v, i) => { list[i] = v[2]; }); }
         const sel = SH.sel && BY[SH.sel], G = grpOf(SH.slot);
         /* [v203] 한 쪽에 3줄(9개)씩 · 쪽 넘기기 */
         const PER = 9, pages = Math.max(1, Math.ceil(list.length / PER)); if((SH.page || 0) >= pages) SH.page = pages - 1; const pg = SH.page || 0;
@@ -29860,9 +29880,10 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             (WG.fxFonts() || []).forEach(f => { try{ document.fonts.load('500 30px "' + f + '"', '다음글자'); }catch(e){} });
             return;
         }
-        const bk = JSON.stringify([L.g, L.eq]); let bust;
+        const fullPv = L.eq.v5 && SH.slot === 'p_pet';   /* [v465] 펫은 전신으로 미리보기 */
+        const bk = JSON.stringify([L.g, L.eq, fullPv]); let bust;
         if(SH.bk === bk && SH.bcv){ bust = document.createElement('canvas'); bust.width = SH.bcv.width; bust.height = SH.bcv.height; bust.getContext('2d').drawImage(SH.bcv, 0, 0); }
-        else { bust = await WG.avBust(L, 220); const cp = document.createElement('canvas'); cp.width = bust.width; cp.height = bust.height; cp.getContext('2d').drawImage(bust, 0, 0); SH.bk = bk; SH.bcv = cp; }
+        else { bust = await WG.avBust(fullPv ? Object.assign({}, L, { full: 1 }) : L, 220); const cp = document.createElement('canvas'); cp.width = bust.width; cp.height = bust.height; cp.getContext('2d').drawImage(bust, 0, 0); SH.bk = bk; SH.bcv = cp; }
         bust.className = 'bust'; st.innerHTML = ''; st.appendChild(bust);
         if(L.eq.qface && L.eq.qbg && WG.QP && WG.QP.ok){   /* [v221] 움직이는 배경 */
             st.classList.add('qbg'); let busy = 0;
