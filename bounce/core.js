@@ -43,12 +43,12 @@ const BOSSAT = { ONIX: ['line', 'col', 'ring'], SNORLAX: ['ring', 'line', 'ring'
 const STAGE = [
   { f: ['RATTATA', 'ZUBAT'], n: 4, hp: 70, d: 15, map: 0 },
   { f: ['ODDISH', 'DIGLETT', 'RATTATA'], n: 5, hp: 94, d: 17, map: 0 },
-  { f: ['GEODUDE', 'ZUBAT', 'VOLTORB'], n: 6, hp: 114, d: 19, map: 1 },
-  { boss: ['ONIX', 'SNORLAX'], f: ['GEODUDE'], n: 2, hp: 109, bhp: 1030, d: 25, map: 1 },
-  { f: ['SANDSHREW', 'KOFFING', 'VOLTORB'], n: 6, hp: 208, d: 23, map: 2 },
-  { f: ['MACHOP', 'GASTLY', 'DIGLETT'], n: 7, hp: 247, d: 25, map: 2 },
-  { f: ['HAUNTER', 'GRAVELER', 'KOFFING'], n: 7, hp: 330, d: 25, map: 3 },
-  { boss: ['GENGAR', 'GYARADOS', 'MEWTWO'], f: ['GASTLY', 'VOLTORB'], n: 3, hp: 280, bhp: 2900, d: 27, map: 3 }
+  { f: ['GEODUDE', 'ZUBAT', 'VOLTORB'], n: 6, hp: 114, d: 20, map: 1 },
+  { boss: ['ONIX', 'SNORLAX'], f: ['GEODUDE'], n: 2, hp: 109, bhp: 1030, d: 26, map: 1 },
+  { f: ['SANDSHREW', 'KOFFING', 'VOLTORB'], n: 6, hp: 208, d: 24, map: 2 },
+  { f: ['MACHOP', 'GASTLY', 'DIGLETT'], n: 7, hp: 247, d: 26, map: 2 },
+  { f: ['HAUNTER', 'GRAVELER', 'KOFFING'], n: 7, hp: 330, d: 26, map: 3 },
+  { boss: ['GENGAR', 'GYARADOS', 'MEWTWO'], f: ['GASTLY', 'VOLTORB'], n: 3, hp: 280, bhp: 2900, d: 28, map: 3 }
 ];
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -72,6 +72,7 @@ function build(S){
   const nb = S.st < 1 ? 1 : 2 + (S.st > 4 ? 1 : 0);
   for(let i = 0; i < nb; i++){ let x, y, t = 0; do{ x = 50 + R() * (B.W - 100); y = 90 + R() * (B.H - 260); }while(!free(x, y, 17, 26) && ++t < 80); if(t < 80) S.obj.push({ x, y, r: 16, k: 'bump' }); }
   for(let i = 0; i < D.n; i++) put(D.f[i % D.f.length], Math.round(D.hp * (.9 + R() * .2)), D.d);
+  if(S.st === 0) S.en.forEach((e, i) => { e.cd = i ? 2 + i % 2 : 1; });   // 첫 판은 공격 예고 하나부터 (GPT 검수)
   S.ev.push({ t: 'stage', st: S.st });
 }
 /* 다음 공격 자리를 미리 정해 둠 (화면의 빨간 바닥 = 실제로 맞는 곳) */
