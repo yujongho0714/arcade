@@ -11662,7 +11662,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                             room.pauseUntil = n + 800; room.turnMs = onlineTurnDur(room);
                             room.turnDeadline = room.pauseUntil + onlineTurnMs(room);
                         }
-                        if(nord.length < 2){ room.status = 'ended'; room.endedAt = srvNow(); }
+                        if(nord.length < 2 && room.game !== 'bn'){ room.status = 'ended'; room.endedAt = srvNow(); }   /* 튕기기는 친구가 나가도 남은 사람이 이어서 함 */
                         return room;
                     }
                     room.order = nord;
@@ -27382,71 +27382,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.rnDbg = RN;
 })();
 
-/* ===== [2026-12-18] 모두의마블 (신의 손 & 파산대전) — AI와 한 판 =====
-   유종호 님이 만든 마블 파일을 그대로 방 안에서 엽니다 (marble/index.html).
-   끝나면 결과를 받아 골드·경험치·전적에 반영합니다. */
-(function(){
-    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
-    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
-    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
-    GAMES.mb = { nm: '모두의마블', ic: 'assets/arcade/mb_ic2.webp', cat: 'board', ready: true, sub: '땅 사고 건물 짓기 · 컴퓨터' };
-
-    const _rqc = WG.renderQuizCreate;
-    WG.renderQuizCreate = function(){
-        const C = WG.qc;
-        if(C.game === 'mb') C.max = 1;
-        _rqc();
-        if(C.game !== 'mb') return;
-        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '캐릭터를 고르고 컴퓨터와 땅따먹기를 해요. 파산시키거나 세 줄·세 관광지·세 곳 독점을 먼저 만들면 이겨요. 이기면 골드와 경험치를 조금 받아요.';
-        const row = document.querySelector('.wga-row2');
-        if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>컴퓨터 1~3명</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
-    };
-    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
-    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mb'){
-            /* 혼자 하는 게임: 방장이 들어오면 AI 자리(봇)를 한 칸 자동으로 채워 줌 */
-            try{ const pl = data.players || {}, hasBot = Object.keys(pl).some(k => pl[k] && pl[k].cpu);
-                if(Online.isHost && !hasBot && WG._mbBot !== Online.code){ WG._mbBot = Online.code; setTimeout(() => { try{ WG.addBot('normal'); }catch(e){} }, 300); } }catch(e){}
-            const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">모두의마블</span><span>혼자</span><span>컴퓨터 대결</span>'; } };
-
-    GM.mb = {
-        unit: '승',
-        start: async function(d){
-            const pl0 = d.players || {}, ord = (d.order || []).filter(id => !(pl0[id] || {}).cpu).slice(0, 1);
-            if(!ord.length) return toast('시작할 수 없어요');
-            const now = srvNow(), upd = { status: 'playing', seats: ord, mb: { at: now, w: 0, l: 0 }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
-            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
-        },
-        tick: function(){},
-        rank: function(d){ const m = d.mb || {}; return (d.seats || []).map(id => ({ id, v: m.w || 0, sub: (m.w || 0) + '승 ' + (m.l || 0) + '패' })); },
-        build: function(d){
-            OnlineUI._view = 'gm-mb';
-            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
-            $('online-content').innerHTML = `<div class="wg-scr wgmb" id="wgmb">
-                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
-                <iframe id="wgmb-fr" class="wgmb-fr" src="marble/index.html" title="모두의마블" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>
-            </div>`;
-            WG.fit();
-        },
-        update: function(){}
-    };
-    /* 한 판이 끝났을 때 (마블 화면이 알려 줌) → 결과 기록, 골드·경험치는 가볍게 */
-    addEventListener('message', e => {
-        const m = e.data; if(!m || m.wgMarble !== 'end') return;
-        const d = Online.lastData; if(!d || d.game !== 'mb' || !Online.roomRef) return;
-        const win = m.winner === 0, id = Online.myId, mb = d.mb || {};
-        const sig = (d.startedAt || 0) + ':' + ((mb.w || 0) + (mb.l || 0)); if(WG._mbSig === sig) return; WG._mbSig = sig;
-        const upd = {}; upd['mb/' + (win ? 'w' : 'l')] = (win ? (mb.w || 0) : (mb.l || 0)) + 1; if(win) upd['players/' + id + '/ok'] = 3;
-        Online.roomRef.update(upd).catch(() => {});
-        const gold = win ? 60 : 15, exp = win ? 40 : 15;
-        try{ WG.reward(gold, exp); }catch(_){}
-        try{ WG.stat('mb', g => { g.p = (g.p || 0) + 1; if(win) g.w = (g.w || 0) + 1; }); }catch(_){}
-        try{ WG.tkGameEnd && WG.tkGameEnd(); }catch(_){}
-        toast((win ? '이겼어요! ' : '아쉬워요. ') + '골드 +' + gold + ' · 경험치 +' + exp);
-    });
-    const _again = WG.gmAgain;
-    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'mb') await Online.roomRef.child('mb').remove(); }catch(e){} return _again.apply(this, arguments); };
-})();
+/* 모두의마블은 2027-01-02 종호 님 결정으로 지움 (마지막 모습: 커밋 cae1c45) */
 
 /* ===== [2026-12-19] 단어 대박 (발라트로식 단어 점수 게임) · 루미큐브 2.5D · 월드 보스 단어 대박 모드 =====
    wordatro/index.html, rummi/index.html 을 방 안에서 엽니다. 루미큐브 온라인 판은 방(rk)에 JSON으로 두고 이 코드가 중계해요. */
@@ -27520,7 +27456,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     const PKG = {
         pg: { nm: '포켓몬 주얼', file: 'gem/index.html', msg: 'wgGem', sub: '주얼 모아 카드 사기 · 전설 부르기 · 컴퓨터', hero: '주얼을 모아 진짜 포켓몬 카드를 사고, 카드가 모이면 전설 포켓몬이 찾아와요. 15점 먼저 내면 이겨요!', chip: '컴퓨터 1~3명' },
         dl: { nm: '포켓몬 듀엘', file: 'duel/index.html', msg: 'wgDuel', sub: '카드로 소환 · 칸 이동 전술 · 컴퓨터', hero: '카드로 포켓몬을 불러 판 위에서 움직이고 싸워요. 상대 대장 체력을 0으로 만들면 이겨요!', chip: '1대1 컴퓨터' },
-        bn: { nm: '포켓몬 튕기기', file: 'bounce/index.html', msg: 'wgBounce', sub: '당겼다 놓으면 튕기며 연타', hero: '포켓몬 둘을 골라 번갈아 쏴요. 벽과 적에 튕기며 연타! 한 판 깰 때마다 능력을 고르고 보스를 잡아요.', chip: '8판 · 보스 2번' },
+        bn: { nm: '포켓몬 튕기기', file: 'bounce/index.html', msg: 'wgBounce', sub: '당겼다 놓으면 튕기며 연타', hero: '포켓몬을 번갈아 쏴요. 벽과 적에 튕기며 연타! 한 판 깰 때마다 능력을 고르고 보스를 잡아요. 친구가 들어오면 한 마리씩 맡아 같이 싸워요.', chip: '8판 · 보스 2번', co: 1 },
         at: { nm: '포켓몬 오토배틀', file: 'tft/index.html', msg: 'wgTft', sub: '사고 배치하면 알아서 싸움 · 4명 생존', hero: '상점에서 포켓몬을 사서 판에 놓으면 알아서 싸워요. 같은 포켓몬 3마리면 별이 올라가요. 마지막까지 남으면 1등!', chip: '4명 생존전' }
     };
     WG.CAP = WG.CAP || {};
@@ -27531,7 +27467,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         GM[id] = {
             unit: '점',
             start: async function(d){
-                const pl0 = d.players || {}, ord = (d.order || []).filter(x => !(pl0[x] || {}).cpu).slice(0, 1);
+                const pl0 = d.players || {}, ord = (d.order || []).filter(x => !(pl0[x] || {}).cpu).slice(0, g.co ? 2 : 1);
                 if(!ord.length) return toast('시작할 수 없어요');
                 const now = srvNow(), upd = { status: 'playing', seats: ord, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
                 upd[id] = { at: now };
@@ -27540,21 +27476,21 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             },
             tick: function(){},
             rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(x => ({ id: x, v: (pl[x] || {}).score || 0, sub: ((pl[x] || {}).score || 0) + '점' })); },
-            build: function(){ frameScreen('gm-' + id, 'wg' + id, g.file); },
-            update: function(){}
+            build: function(){ const d = Online.lastData || {}, two = g.co && (d.seats || []).length > 1; WG._bnOn = two; frameScreen('gm-' + id, 'wg' + id, g.file + (two ? '?online=1' : '')); },
+            update: function(){ if(!g.co) return; const d = Online.lastData || {}, f = $('wg' + id + '-fr'); if(!WG._bnOn && (d.seats || []).length > 1 && f){ WG._bnOn = true; f.src = g.file + '?online=1'; return; } if(WG._bnOn) bnSend(); }   /* 자리 정보가 한 박자 늦게 오면 같이 하기로 다시 엶 */
         };
     });
     {
         const _rq = WG.renderQuizCreate;
         WG.renderQuizCreate = function(){
-            const C = WG.qc; if(PKG[C.game]) C.max = 1; _rq();
+            const C = WG.qc; if(PKG[C.game]) C.max = PKG[C.game].co ? 2 : 1; _rq();
             if(!PKG[C.game]) return; const g = PKG[C.game];
             const hero = document.querySelector('.wgq-hero small'), row = document.querySelector('.wga-row2');
             if(hero) hero.textContent = g.hero;
-            if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>${g.chip}</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
+            if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>${g.chip}</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>${g.co ? '혼자 · 친구와 2명' : '혼자'}</b></div></div>`; if(g.co && row) row.querySelector('.wg-lbl').textContent = '판';
         };
         const _wt = OnlineUI.renderWaiting.bind(OnlineUI);
-        OnlineUI.renderWaiting = function(data){ _wt(data); if(!data || !PKG[data.game]) return; soloBot(data, data.game); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">${PKG[data.game].nm}</span><span>혼자</span><span>${PKG[data.game].chip}</span>`; };
+        OnlineUI.renderWaiting = function(data){ _wt(data); if(!data || !PKG[data.game]) return; if(!PKG[data.game].co) soloBot(data, data.game); const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">${PKG[data.game].nm}</span><span>${PKG[data.game].co ? ((data.order || []).length > 1 ? '둘이 같이' : '혼자 · 친구가 오면 같이') : '혼자'}</span><span>${PKG[data.game].chip}</span>`; };
         addEventListener('message', e => {
             const m = e.data; if(!m || typeof m !== 'object') return;
             for(const id in PKG){
@@ -27573,6 +27509,18 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             }
         });
     }
+
+    /* 포켓몬 튕기기 같이 하기: 방(bn)에 판을 JSON으로 두고 중계. 쏜 사람만 v 를 하나 올림(먼저 올린 것만 인정) */
+    function bnSend(force){ const f = $('wgbn-fr'), d = Online.lastData; if(!f || !f.contentWindow || !d || d.game !== 'bn') return; const r = d.bn || {}, pl = d.players || {};
+        f.contentWindow.postMessage({ bn: 'state', force: !!force, s: r.s || null, v: r.v || 0, shot: r.shot || null, aim: r.aim || null, pk: r.pk || {}, me: Online.myId, host: !!Online.isHost, seats: (d.seats || []).map(id => ({ id, name: String((pl[id] || {}).name || '친구').replace(/·.*$/, ''), here: !!pl[id] && (d.order || []).includes(id) })) }, '*'); }
+    addEventListener('message', e => { const m = e.data; if(!m || !m.bn || !WG._bnOn) return; const d = Online.lastData; if(!d || d.game !== 'bn' || !Online.roomRef) return; const R = Online.roomRef.child('bn'), me = Online.myId;
+        if(m.bn === 'hello') return bnSend();
+        if(m.bn === 'pick') return R.child('pk/' + me).set(String(m.m).slice(0, 2)).catch(() => {});
+        if(m.bn === 'aim') return R.child('aim').set(Object.assign({}, m.g, { by: me })).catch(() => {});
+        if(m.bn === 'shot') return R.child('shot').set(Object.assign({}, m.x, { by: me })).catch(() => {});
+        if(m.bn === 'commit'){ R.transaction(r => { r = r || {}; if((r.v || 0) !== (m.v || 0)) return; r.s = m.s; r.v = (m.v || 0) + 1; r.shot = null; r.aim = null; return r; }).then(x => { if(!x || !x.committed) bnSend(1); }).catch(() => {}); } });
+    /* 튕기기는 혼자서도 바로 시작 */
+    { const _s0 = WG.start; WG.start = function(){ const d = Online.lastData; if(d && d.game === 'bn' && Online.isHost){ const ord = d.order || [], pl = d.players || {}, nr = ord.filter(id => id !== d.hostId && pl[id] && !pl[id].cpu && !pl[id].ready); if(nr.length) return toast(nr.map(id => pl[id].name).join(', ') + ' 님이 아직 준비 안 했어요'); return GM.bn.start(d); } return _s0.apply(this, arguments); }; }
 
     /* ======================= 루미큐브 ======================= */
     GAMES.rk = { nm: '루미큐브', ic: 'assets/arcade/rk_ic.webp', cat: 'board', ready: true, sub: '2.5D 숫자 패 · 컴퓨터 · 친구 2~4명' };

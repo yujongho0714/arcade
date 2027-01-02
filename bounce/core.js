@@ -51,13 +51,15 @@ const STAGE = [
   { boss: ['GENGAR', 'GYARADOS', 'MEWTWO'], f: ['GASTLY', 'VOLTORB'], n: 3, hp: 280, bhp: 2900, d: 28, map: 3 }
 ];
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/* 난수 상태(rs)를 판 안에 둬서 친구 폰에서도 똑같이 이어짐 */
+const seedR = S => { S.R = () => { S.rs = S.rs + 0x6D2B79F5 | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; return S; };
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const has = (S, c) => S.cards[c] || 0;
 
 function make(pair, seed){
-  const S = { seed, R: rng(seed), st: 0, turn: 0, n: 0, hp: B.hp, mhp: B.hp, cards: {}, ult: 0, lv: 0, evo: 0, score: 0, best: 0, kills: 0, en: [], obj: [], ev: [], id: 1, t: 0, ph: 'aim',
+  const S = { seed, rs: seed | 0, st: 0, turn: 0, n: 0, hp: B.hp, mhp: B.hp, cards: {}, ult: 0, lv: 0, evo: 0, score: 0, best: 0, kills: 0, en: [], obj: [], ev: [], id: 1, t: 0, ph: 'aim',
     balls: pair.map((m, i) => ({ i, m, x: B.W * (i ? .66 : .34), y: B.H - 62, vx: 0, vy: 0 })) };
-  build(S); return S;
+  seedR(S); build(S); return S;
 }
 const radius = (S, b) => B.r * MON[b.m].r * (1 + .12 * has(S, 'big')) * (b.cl ? .75 : 1) * (1 + .05 * S.evo);
 const attack = (S, b) => B.atk * MON[b.m].atk * (1 + .12 * has(S, 'big')) * (1 + .18 * has(S, 'pow')) * Math.pow(B.evoAtk, S.evo) * Math.pow(B.lvAtk, S.st) * (b.cl ? B.clone : 1);
@@ -144,7 +146,7 @@ function foe(S){
   S.ph = S.hp <= 0 ? 'lose' : !S.en.length ? (S.st >= STAGE.length - 1 ? 'win' : 'card') : 'aim'; S.turn = 1 - S.turn; return out;
 }
 function offer(S){ const P = Object.keys(CARD).filter(k => has(S, k) < CARD[k].max), o = []; while(o.length < 3 && P.length) o.push(P.splice(Math.floor(S.R() * P.length), 1)[0]); return o; }
-function pick(S, c){ S.cards[c] = has(S, c) + 1; if(c === 'heal') cure(S, S.mhp * B.heal); next(S); }
+function pick(S, c){ S.of = null; S.cards[c] = has(S, c) + 1; if(c === 'heal') cure(S, S.mhp * B.heal); next(S); }
 function next(S){ S.st++; if(has(S, 'heal')) cure(S, S.mhp * B.heal * S.cards.heal); cure(S, S.mhp * .12); let ev = 0; if(B.evo[S.evo] === S.st){ S.evo++; ev = 1; S.mhp += 20; S.hp += 20; }
   S.balls.forEach((b, i) => { b.x = B.W * (i ? .66 : .34); b.y = B.H - 62; b.vx = b.vy = 0; }); S.ph = 'aim'; build(S); if(ev) S.ev.push({ t: 'evo' }); return ev; }
 /* 조준선: 벽·적에 튕기는 길 미리 보기 */
@@ -157,8 +159,12 @@ function preview(S, ang, n){
   return P;
 }
 /* 시험용: 규칙만 빨리 돌리기 */
-function copy(S){ const c = JSON.parse(JSON.stringify({ ...S, R: 0, ev: [], run: null })); c.R = rng(S.seed + S.st * 77 + S.n); return c; }
+function copy(S){ return seedR(JSON.parse(JSON.stringify({ ...S, R: 0, ev: [], run: null }))); }
+/* 친구에게 보낼 만큼만 담기 */
+const r1 = v => Math.round(v * 100) / 100;
+function pack(S){ return JSON.stringify({ seed: S.seed, rs: S.rs, st: S.st, turn: S.turn, n: S.n, hp: S.hp, mhp: S.mhp, cards: S.cards, ult: S.ult, evo: S.evo, score: S.score, best: S.best, kills: S.kills, id: S.id, ph: S.ph, of: S.of || null, obj: S.obj.map(o => ({ x: r1(o.x), y: r1(o.y), r: o.r, k: o.k })), balls: S.balls.map(b => ({ i: b.i, m: b.m, x: r1(b.x), y: r1(b.y), vx: 0, vy: 0 })), en: S.en.filter(e => e.hp > 0).map(e => ({ id: e.id, k: e.k, x: r1(e.x), y: r1(e.y), r: e.r, hp: e.hp, mhp: e.mhp, d: e.d, boss: e.boss, burn: e.burn, no: e.no, cd: e.cd, z: e.z })) }); }
+function unpack(s){ const S = JSON.parse(s); S.cards = S.cards || {}; S.en = S.en || []; S.obj = S.obj || []; S.ev = []; S.t = 0; S.lv = 0; S.run = null; return seedR(S); }
 function settle(S){ while(step(S)) if(S.ev.length > 60) S.ev.length = 0; S.ev.length = 0; }
-const core = { B, MON, CARD, FOE, STAGE, make, shoot, step, foe, offer, pick, next, preview, inZone, radius, attack, monKey, near, copy, settle, rng };
+const core = { B, MON, CARD, FOE, STAGE, make, shoot, step, foe, offer, pick, next, preview, inZone, radius, attack, monKey, near, copy, pack, unpack, settle, rng };
 if(typeof module !== 'undefined' && module.exports) module.exports = core; else root.BN = core;
 })(typeof window !== 'undefined' ? window : globalThis);
