@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>포켓몬 튕기기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0f1c;font-family:'Do Hyeon',sans-serif;color:#fff;touch-action:none}
+#stage{position:absolute;left:50%;top:50%;width:420px;height:860px;transform-origin:50% 50%;overflow:hidden;background:#12172b}
+#cv{position:absolute;inset:0;width:420px;height:860px}
+b,h1,h2{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer}
+.ib{position:absolute;top:10px;width:44px;height:44px;border-radius:12px;background:linear-gradient(#4b5a8c,#2a3357);box-shadow:inset 0 2px 0 #8fa0d6,inset 0 -3px 0 #171d36,0 3px 0 #090c18;display:grid;place-items:center}
+.ib:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #8fa0d6,0 0 0 #090c18}
+.ib svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.big{display:block;width:280px;height:66px;margin:0 auto;border-radius:18px;font:32px 'Black Han Sans','Do Hyeon',sans-serif;color:#4a2200;background:linear-gradient(#ffe27a,#ffae2e);box-shadow:inset 0 3px 0 #fff6c8,inset 0 -6px 0 #d9771a,0 6px 0 #6a3208,0 10px 18px #0008}
+.big:active{transform:translateY(5px);box-shadow:inset 0 3px 0 #fff6c8,inset 0 -3px 0 #d9771a,0 1px 0 #6a3208}
+.big[disabled]{filter:grayscale(1) brightness(.7)}
+.scr{position:absolute;inset:0;display:none;z-index:80}.scr.on{display:block}
+#home{background:linear-gradient(#0b1230cc,#0b123033 30%,#0b1230dd 80%)}
+#home h1{position:absolute;left:0;right:0;top:78px;text-align:center;font-size:58px;line-height:1;color:#ffe27a;-webkit-text-stroke:10px #3a1a08;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #1a0b04)}
+#home p{position:absolute;left:0;right:0;top:150px;text-align:center;margin:0;font-size:20px;color:#dfe8ff;text-shadow:0 2px 0 #0009}
+#mons{position:absolute;left:18px;right:18px;top:206px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mon{position:relative;height:190px;border-radius:18px;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--c) 60%,#fff 10%),color-mix(in srgb,var(--c) 30%,#10162c) 70%);box-shadow:inset 0 0 0 4px #ffffff26,inset 0 -8px 0 #0004,0 5px 0 #070a16;text-align:center;overflow:hidden}
+.mon:active{transform:translateY(3px)}
+.mon .pd{position:absolute;left:50%;top:82px;width:0;height:0}
+.mon .pd .pks{position:absolute;left:0;bottom:0;image-rendering:pixelated}
+.mon b{position:absolute;left:0;right:0;bottom:34px;font-size:25px;-webkit-text-stroke:5px #10162c;paint-order:stroke fill}
+.mon small{position:absolute;left:0;right:0;bottom:13px;font-size:16px;color:#fff;text-shadow:0 1px 2px #000}
+.mon.on{box-shadow:inset 0 0 0 5px #ffe27a,inset 0 -8px 0 #0004,0 5px 0 #070a16,0 0 22px #ffe27a88}
+.mon .no{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;background:#ffe27a;color:#4a2200;font:22px/38px 'Black Han Sans','Do Hyeon',sans-serif;display:none}
+.mon.on .no{display:block}
+#home .big{position:absolute;left:70px;top:672px}
+#rec{position:absolute;left:0;right:0;top:766px;text-align:center;font-size:19px;color:#cfd8f4}
+#cards{background:#070a1ad9}
+#cards h2{position:absolute;top:96px;left:0;right:0;text-align:center;font-size:36px;color:#ffe27a;-webkit-text-stroke:7px #2a1206;paint-order:stroke fill}
+#cl{position:absolute;left:20px;right:20px;top:166px;display:grid;gap:14px}
+.card{position:relative;height:172px;border-radius:20px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 55%,#141a33),#1b2344 62%);box-shadow:inset 0 0 0 4px var(--c),inset 0 0 0 7px #0006,0 6px 0 #04060f;text-align:left;overflow:hidden;animation:cin .32s both cubic-bezier(.2,1.5,.5,1)}
+.card:active{transform:scale(.97)}
+.card.go{animation:cgo .42s forwards}
+@keyframes cin{from{transform:translateY(60px) scale(.8);opacity:0}}
+@keyframes cgo{40%{transform:scale(1.07);filter:brightness(1.7)}100%{transform:scale(1.15);opacity:0}}
+.card canvas{position:absolute;left:4px;top:6px;width:160px;height:160px;image-rendering:pixelated}
+.card b{position:absolute;left:172px;top:28px;font-size:31px}
+.card span{position:absolute;left:172px;top:72px;right:14px;font-size:19px;line-height:1.25;color:#dfe6ff}
+.card em{position:absolute;left:172px;bottom:22px;font-style:normal;font-size:21px;color:#ffe27a}
+.card i{position:absolute;right:16px;top:20px;display:flex;gap:4px}.card i u{width:13px;height:13px;border-radius:50%;background:#0007;box-shadow:inset 0 0 0 2px #fff5}.card i u.f{background:#ffe27a}
+#end{background:#070a1ad9;text-align:center}
+#end h1{margin-top:150px;font-size:72px;-webkit-text-stroke:12px #2a1206;paint-order:stroke fill;color:#ffe27a;animation:stamp .5s both cubic-bezier(.2,1.7,.4,1)}
+#end.lo h1{color:#b9c6ee;-webkit-text-stroke-color:#141a33}
+@keyframes stamp{from{transform:scale(2.6);opacity:0}}
+#end .sc{margin-top:24px;font:56px/1 'Black Han Sans','Do Hyeon',sans-serif}
+#end .nw{height:30px;font-size:22px;color:#ff8ad0}
+#end .row{display:flex;justify-content:center;gap:12px;margin:22px 0 40px}
+#end .row div{width:112px;height:92px;border-radius:16px;background:#1d2547;box-shadow:inset 0 0 0 3px #3d4b85;padding-top:14px;font-size:17px;color:#b9c6ee}
+#end .row b{display:block;font-size:31px;color:#fff;margin-top:4px}
+#end .big+.big{margin-top:16px;background:linear-gradient(#a9b9ef,#6c7fc4);color:#121a3a;box-shadow:inset 0 3px 0 #e6edff,inset 0 -6px 0 #43549a,0 6px 0 #1a2347}
+#tip{position:absolute;left:24px;right:24px;top:676px;z-index:40;text-align:center;font-size:21px;line-height:1.25;color:#fff;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none;transition:opacity .25s;opacity:0}
+#tip.on{opacity:1}
+#ult{position:absolute;right:14px;top:752px;width:92px;height:92px;border-radius:50%;z-index:30}
+#cutin{position:absolute;inset:0;z-index:75;pointer-events:none;overflow:hidden}
+.ci{position:absolute;left:-20px;right:-20px;top:300px;height:130px;transform:rotate(-7deg);background:linear-gradient(90deg,transparent,var(--c) 18%,#fff 50%,var(--c) 82%,transparent);animation:ci .75s forwards}
+.ci .pd{position:absolute;left:150px;bottom:64px}.ci .pks{position:absolute;left:0;bottom:0;image-rendering:pixelated}
+.ci b{position:absolute;left:226px;top:38px;font-size:40px;-webkit-text-stroke:8px #10162c;paint-order:stroke fill;white-space:nowrap}
+@keyframes ci{0%{clip-path:inset(50% 0)}16%{clip-path:inset(0)}80%{clip-path:inset(0);opacity:1}100%{clip-path:inset(50% 0);opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="fx" style="position:absolute;inset:0;z-index:20;pointer-events:none"></div>
+  <div id="tip"></div>
+  <button id="ult" aria-label="필살기"></button>
+  <div id="cutin"></div>
+  <div id="home" class="scr on"><h1>포켓몬 튕기기</h1><p>둘을 골라 번갈아 쏴요</p><div id="mons"></div><button class="big" id="go">시작</button><div id="rec"></div></div>
+  <div id="cards" class="scr"><h2>능력 고르기</h2><div id="cl"></div></div>
+  <div id="end" class="scr"></div>
+  <button class="ib" id="bx" style="left:10px;z-index:90" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="ib" id="bs" style="right:10px;z-index:90" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="bsw" d="M17 9q2 3 0 6"/></svg></button>
+</div>
+<script src="../errlog.js" data-g="bounce"></script>
+<script src="../pk/pklib.js?v=6"></script>
+<script src="../pk/pkmoves.js?v=2"></script>
+<script src="../../attack/poke/pkfx.js"></script>
+<script src="../pk/pkskill.js?v=2"></script>
+<script src="core.js?v=1"></script>
+<script src="view.js?v=1"></script>
+</body>
+</html>
